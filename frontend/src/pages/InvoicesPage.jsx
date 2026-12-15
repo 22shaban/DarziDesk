@@ -33,37 +33,31 @@ function InvoicesPage() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-center justify-content-between no-print">
+      <div className="d-flex align-items-end justify-content-between pb-2 no-print" style={{ borderBottom: '1px solid var(--dd-border)' }}>
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
-            Invoices
-          </h1>
-          <p className="text-muted small mb-0">
-            Select an order to preview or print a clean customer invoice
-          </p>
+          <div className="micro-label mb-1">Client Billing</div>
+          <h1 className="page-title mb-0">Invoices</h1>
         </div>
         {selectedOrder && (
           <button
             type="button"
-            className="btn-gold"
+            className="btn-atelier"
             onClick={() => window.print()}
           >
-            <FiPrinter size={16} />
+            <FiPrinter size={14} />
             <span>Print Invoice</span>
           </button>
         )}
       </div>
 
       {loading ? (
-        <div className="dd-card text-center py-4 text-muted">Loading invoices...</div>
+        <div className="dd-card text-center py-4 micro-label">Loading invoices...</div>
       ) : (
-        <div className="row g-3">
+        <div className="row g-4">
           {/* Order selector list (hidden when printing) */}
           <div className="col-4 no-print">
             <div className="dd-card">
-              <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-                Select Order
-              </h2>
+              <div className="section-title mb-3">Select Order</div>
               <div className="d-flex flex-column gap-2">
                 {orders.map((o) => {
                   const isSelected = selectedOrder?.id === o.id
@@ -71,22 +65,23 @@ function InvoicesPage() {
                     <button
                       key={o.id}
                       type="button"
-                      className={`text-start p-3 rounded border w-100 ${
-                        isSelected ? 'border-dark bg-light' : 'bg-white'
-                      }`}
-                      style={isSelected ? { borderColor: '#0f2140', borderWidth: 2 } : undefined}
+                      className="text-start p-3 w-100"
+                      style={{
+                        backgroundColor: isSelected ? '#f5f3ef' : '#ffffff',
+                        border: isSelected ? '1px solid #0d0d0d' : '1px solid #d9d5cd',
+                      }}
                       onClick={() => setSelectedOrder(o)}
                     >
                       <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span className="fw-bold small" style={{ color: '#0f2140' }}>
+                        <span className="fw-semibold small tabular-nums" style={{ color: '#0d0d0d' }}>
                           {o.order_number}
                         </span>
                         <span className={`status-badge ${STATUS_BADGE_MAP[o.status] || 'neutral'}`}>
                           {o.status}
                         </span>
                       </div>
-                      <div className="small text-dark">{o.customer_name}</div>
-                      <div className="text-muted" style={{ fontSize: '0.78rem' }}>
+                      <div className="small" style={{ color: '#0d0d0d' }}>{o.customer_name}</div>
+                      <div className="tabular-nums" style={{ fontSize: '12px', color: '#6e6a63' }}>
                         {o.garment_type} • {formatCurrency(o.total_amount)}
                       </div>
                     </button>
@@ -100,29 +95,29 @@ function InvoicesPage() {
           <div className="col-8">
             {selectedOrder ? (
               <div className="dd-card invoice-sheet">
-                <div className="d-flex justify-content-between align-items-start pb-4 mb-4" style={{ borderBottom: '1px solid var(--dd-border-strong)' }}>
+                <div className="d-flex justify-content-between align-items-start pb-4 mb-4" style={{ borderBottom: '1px solid #0d0d0d' }}>
                   <div className="d-flex align-items-center gap-3">
                     {profile?.logo_url ? (
                       <img
                         src={profile.logo_url}
                         alt={profile.shop_name}
-                        style={{ width: 56, height: 56, objectFit: 'contain', borderRadius: 4 }}
+                        style={{ width: 56, height: 56, objectFit: 'contain' }}
                       />
                     ) : (
                       <div
                         className="d-flex align-items-center justify-content-center"
-                        style={{ width: 52, height: 52, backgroundColor: '#0f2140', color: '#c8a24d', borderRadius: 4 }}
+                        style={{ width: 48, height: 48, backgroundColor: '#0d0d0d', color: '#ffffff' }}
                       >
-                        <FiScissors size={22} />
+                        <FiScissors size={20} />
                       </div>
                     )}
                     <div>
                       <div className="invoice-atelier-kicker mb-1">Bespoke Atelier</div>
-                      <h2 className="h3 fw-bold mb-1 invoice-atelier-title" style={{ color: '#0f2140' }}>
+                      <h2 className="h2 fw-normal mb-1 invoice-atelier-title" style={{ color: '#0d0d0d' }}>
                         {profile?.shop_name || "Royal Men's Tailor"}
                       </h2>
-                      <div className="text-muted small">{profile?.address || 'Shop Address'}</div>
-                      <div className="text-muted small tabular-nums">
+                      <div className="small" style={{ color: '#6e6a63' }}>{profile?.address || 'Shop Address'}</div>
+                      <div className="small tabular-nums" style={{ color: '#6e6a63' }}>
                         {profile?.phone}
                         {profile?.email ? ` • ${profile.email}` : ''}
                       </div>
@@ -131,10 +126,10 @@ function InvoicesPage() {
 
                   <div className="text-end">
                     <div className="invoice-atelier-kicker mb-1">Official Receipt</div>
-                    <div className="h4 fw-bold mb-1 tabular-nums" style={{ color: '#0f2140' }}>
+                    <div className="h3 fw-normal mb-1 tabular-nums editorial-heading" style={{ color: '#0d0d0d' }}>
                       #{selectedOrder.order_number}
                     </div>
-                    <div className="text-muted small tabular-nums">
+                    <div className="small tabular-nums" style={{ color: '#6e6a63' }}>
                       Delivery: {selectedOrder.delivery_date || '—'}
                     </div>
                   </div>

@@ -19,7 +19,7 @@ export const STATUS_BADGE_MAP = {
   Stitching: 'warning',
   'Quality Check': 'warning',
   Ready: 'success',
-  Delivered: 'success',
+  Delivered: 'neutral',
 }
 
 export const MEASUREMENT_TEMPLATES = {

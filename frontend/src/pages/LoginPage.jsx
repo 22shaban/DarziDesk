@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { FiLock, FiScissors, FiUser } from 'react-icons/fi'
 import apiClient, { authStorage } from '../api/client'
 
 function LoginPage() {
@@ -33,17 +32,14 @@ function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="text-center mb-4">
-          <div
-            className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-            style={{ width: 52, height: 52, backgroundColor: '#0f2140', color: '#c8a24d' }}
-          >
-            <FiScissors size={24} />
-          </div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
+        <div className="text-center mb-4 pb-3" style={{ borderBottom: '1px solid #d9d5cd' }}>
+          <div className="micro-label mb-2">Bespoke Atelier</div>
+          <h1 className="page-title mb-1" style={{ fontSize: '2.5rem' }}>
             DarziDesk
           </h1>
-          <p className="text-muted small mb-0">Tailor Shop Management System</p>
+          <p className="small mb-0" style={{ color: '#6e6a63' }}>
+            Tailor Shop Management System
+          </p>
         </div>
 
         {error && (
@@ -54,53 +50,43 @@ function LoginPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label htmlFor="username" className="form-label small fw-semibold text-secondary">
+            <label htmlFor="username" className="form-label micro-label">
               Username
             </label>
-            <div className="input-group">
-              <span className="input-group-text bg-light border-end-0 text-muted">
-                <FiUser />
-              </span>
-              <input
-                id="username"
-                type="text"
-                className="form-control border-start-0"
-                placeholder="Enter username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                autoFocus
-              />
-            </div>
+            <input
+              id="username"
+              type="text"
+              className="form-control"
+              placeholder="Enter username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              autoFocus
+            />
           </div>
 
           <div className="mb-4">
-            <label htmlFor="password" className="form-label small fw-semibold text-secondary">
+            <label htmlFor="password" className="form-label micro-label">
               Password
             </label>
-            <div className="input-group">
-              <span className="input-group-text bg-light border-end-0 text-muted">
-                <FiLock />
-              </span>
-              <input
-                id="password"
-                type="password"
-                className="form-control border-start-0"
-                placeholder="Enter password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+            <input
+              id="password"
+              type="password"
+              className="form-control"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </div>
 
-          <button type="submit" className="btn-navy w-100" disabled={submitting}>
+          <button type="submit" className="btn-atelier w-100" disabled={submitting}>
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <div className="mt-4 pt-3 border-top text-center">
-          <span className="text-muted small">
+        <div className="mt-4 pt-3 text-center" style={{ borderTop: '1px solid #d9d5cd' }}>
+          <span className="small" style={{ color: '#6e6a63' }}>
             Local dev credentials: <code>admin</code> / <code>admin123</code>
           </span>
         </div>

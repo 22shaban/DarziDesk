@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  FiAlertTriangle,
-  FiCheckCircle,
-  FiDollarSign,
-  FiLayers,
-  FiMessageCircle,
-  FiPackage,
-} from 'react-icons/fi'
-import {
   Bar,
   BarChart,
   CartesianGrid,
@@ -21,7 +13,7 @@ import {
   YAxis,
 } from 'recharts'
 import apiClient from '../api/client'
-import { buildReadyWhatsAppUrl } from '../constants/tailoring'
+import { buildReadyWhatsAppUrl, formatCurrency } from '../constants/tailoring'
 
 const STATUS_BADGE_MAP = {
   New: 'info',
@@ -30,22 +22,18 @@ const STATUS_BADGE_MAP = {
   Stitching: 'warning',
   'Quality Check': 'warning',
   Ready: 'success',
-  Delivered: 'success',
+  Delivered: 'neutral',
 }
 
-const CHART_COLORS = [
-  '#0f2140',
-  '#1d4ed8',
-  '#3b82f6',
-  '#c8a24d',
-  '#d97706',
-  '#15803d',
-  '#64748b',
+const MONOCHROME_RAMPS = [
+  '#0D0D0D',
+  '#333333',
+  '#595959',
+  '#808080',
+  '#A6A6A6',
+  '#CCCCCC',
+  '#E0DCD3',
 ]
-
-function formatCurrency(value) {
-  return `₹${Number(value || 0).toLocaleString('en-IN')}`
-}
 
 function DashboardPage() {
   const [summary, setSummary] = useState(null)
@@ -76,8 +64,8 @@ function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="dd-card text-center py-5 text-muted">
-        Loading dashboard overview...
+      <div className="dd-card text-center py-5 micro-label">
+        Loading atelier overview...
       </div>
     )
   }
@@ -106,91 +94,72 @@ function DashboardPage() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-center justify-content-between">
+      <div className="d-flex align-items-end justify-content-between pb-2" style={{ borderBottom: '1px solid var(--dd-border)' }}>
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
-            Dashboard
-          </h1>
-          <p className="text-muted small mb-0">
-            Overview of active tailoring orders, revenue, and fabric stock
-          </p>
+          <div className="micro-label mb-1">Atelier Overview</div>
+          <h1 className="page-title mb-0">Dashboard</h1>
         </div>
+        <div className="micro-label">{shopName}</div>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="row g-3">
-        <div className="col-3">
-          <div className="dd-card kpi-card">
-            <div>
-              <div className="text-muted small fw-semibold mb-1">Active Orders</div>
-              <div className="h3 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                {kpis.active_orders}
-              </div>
-            </div>
-            <div className="kpi-icon-box">
-              <FiPackage />
-            </div>
-          </div>
+      {/* 4-Column Architectural KPI Hairline Grid */}
+      <div className="kpi-grid">
+        <div className="kpi-cell">
+          <div className="micro-label">01 / Active Orders</div>
+          <div className="kpi-value">{kpis.active_orders}</div>
         </div>
 
-        <div className="col-3">
-          <div className="dd-card kpi-card">
-            <div>
-              <div className="text-muted small fw-semibold mb-1">Monthly Revenue</div>
-              <div className="h3 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                {formatCurrency(kpis.monthly_revenue)}
-              </div>
-            </div>
-            <div className="kpi-icon-box gold">
-              <FiDollarSign />
-            </div>
-          </div>
+        <div className="kpi-cell">
+          <div className="micro-label">02 / Monthly Revenue</div>
+          <div className="kpi-value">{formatCurrency(kpis.monthly_revenue)}</div>
         </div>
 
-        <div className="col-3">
-          <div className="dd-card kpi-card">
-            <div>
-              <div className="text-muted small fw-semibold mb-1">Inventory Value</div>
-              <div className="h3 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                {formatCurrency(kpis.inventory_value)}
-              </div>
-            </div>
-            <div className="kpi-icon-box success">
-              <FiLayers />
-            </div>
-          </div>
+        <div className="kpi-cell">
+          <div className="micro-label">03 / Inventory Value</div>
+          <div className="kpi-value">{formatCurrency(kpis.inventory_value)}</div>
         </div>
 
-        <div className="col-3">
-          <div className="dd-card kpi-card">
-            <div>
-              <div className="text-muted small fw-semibold mb-1">Low Stock Items</div>
-              <div className="h3 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                {kpis.low_stock_count}
-              </div>
-            </div>
-            <div className="kpi-icon-box warning">
-              <FiAlertTriangle />
-            </div>
+        <div className="kpi-cell">
+          <div className="micro-label">04 / Low Stock Items</div>
+          <div
+            className="kpi-value"
+            style={kpis.low_stock_count > 0 ? { color: '#7f1d1d' } : undefined}
+          >
+            {kpis.low_stock_count}
           </div>
         </div>
       </div>
 
-      {/* 2 Charts */}
-      <div className="row g-3">
+      {/* 2 Monochrome Charts */}
+      <div className="row g-4">
         <div className="col-7">
           <div className="dd-card h-100">
-            <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-              Revenue Overview
-            </h2>
+            <div className="section-title mb-3">Revenue Overview</div>
             <div style={{ width: '100%', height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={revenueOverview} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} />
-                  <Tooltip formatter={(val) => formatCurrency(val)} />
-                  <Bar dataKey="revenue" fill="#0f2140" radius={[6, 6, 0, 0]} maxBarSize={56} />
+                  <CartesianGrid stroke="#E5E1D8" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 11, fill: '#6E6A63' }}
+                    axisLine={{ stroke: '#D9D5CD' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#6E6A63' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(val) => formatCurrency(val)}
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #0D0D0D',
+                      borderRadius: 0,
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="revenue" fill="#0D0D0D" radius={[0, 0, 0, 0]} maxBarSize={48} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -199,9 +168,7 @@ function DashboardPage() {
 
         <div className="col-5">
           <div className="dd-card h-100">
-            <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-              Order Status
-            </h2>
+            <div className="section-title mb-3">Order Status</div>
             <div style={{ width: '100%', height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -211,16 +178,25 @@ function DashboardPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={52}
+                    innerRadius={54}
                     outerRadius={84}
-                    paddingAngle={3}
+                    paddingAngle={2}
+                    stroke="#FFFFFF"
+                    strokeWidth={1}
                   >
                     {statusChartData.map((entry, idx) => (
-                      <Cell key={entry.name} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                      <Cell key={entry.name} fill={MONOCHROME_RAMPS[idx % MONOCHROME_RAMPS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #0D0D0D',
+                      borderRadius: 0,
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px', color: '#6E6A63' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -229,16 +205,14 @@ function DashboardPage() {
       </div>
 
       {/* Recent Orders + Recent Activity + Ready for Pickup */}
-      <div className="row g-3">
+      <div className="row g-4">
         <div className="col-6">
           <div className="dd-card h-100">
-            <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-              Recent Orders
-            </h2>
+            <div className="section-title mb-3">Recent Orders</div>
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0 small">
                 <thead>
-                  <tr className="text-muted">
+                  <tr>
                     <th>Order</th>
                     <th>Customer</th>
                     <th>Garment</th>
@@ -270,21 +244,15 @@ function DashboardPage() {
 
         <div className="col-3">
           <div className="dd-card h-100">
-            <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-              Recent Activity
-            </h2>
-            <div className="d-flex flex-column gap-2">
+            <div className="section-title mb-3">Recent Activity</div>
+            <div className="d-flex flex-column">
               {recentActivity.map((item) => (
                 <div
                   key={item.id}
-                  className="d-flex align-items-start gap-2 pb-2 border-bottom small"
+                  className="py-2 small"
+                  style={{ borderBottom: '1px solid var(--dd-border)' }}
                 >
-                  <FiCheckCircle
-                    size={15}
-                    className="mt-1 flex-shrink-0"
-                    style={{ color: '#15803d' }}
-                  />
-                  <span className="text-dark">{item.message}</span>
+                  <span style={{ color: '#0d0d0d' }}>{item.message}</span>
                 </div>
               ))}
             </div>
@@ -293,12 +261,12 @@ function DashboardPage() {
 
         <div className="col-3">
           <div className="dd-card h-100">
-            <h2 className="h6 fw-bold mb-3" style={{ color: '#0f2140' }}>
-              Ready for Pickup
-            </h2>
-            <div className="d-flex flex-column gap-2">
+            <div className="section-title mb-3">Ready for Pickup</div>
+            <div className="d-flex flex-column">
               {readyForPickup.length === 0 ? (
-                <div className="text-muted small">No orders ready for pickup.</div>
+                <div className="small" style={{ color: '#6e6a63' }}>
+                  No orders ready for pickup.
+                </div>
               ) : (
                 readyForPickup.map((item) => {
                   const waUrl = buildReadyWhatsAppUrl({
@@ -311,14 +279,14 @@ function DashboardPage() {
                   return (
                     <div
                       key={item.id}
-                      className="d-flex align-items-center justify-content-between p-2 rounded"
-                      style={{ backgroundColor: '#f8f7f4', border: '1px solid var(--dd-border)' }}
+                      className="d-flex align-items-center justify-content-between py-3"
+                      style={{ borderBottom: '1px solid var(--dd-border)' }}
                     >
                       <div className="d-flex flex-column">
-                        <span className="fw-semibold small" style={{ color: '#0f2140' }}>
+                        <span className="fw-semibold small" style={{ color: '#0d0d0d' }}>
                           {item.customer_name}
                         </span>
-                        <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                        <span className="micro-label" style={{ fontSize: '10px' }}>
                           {item.garment_type}
                         </span>
                       </div>
@@ -330,8 +298,7 @@ function DashboardPage() {
                           className="btn-whatsapp"
                           title="Notify via WhatsApp"
                         >
-                          <FiMessageCircle size={13} />
-                          <span>WhatsApp</span>
+                          <span>WhatsApp ↗</span>
                         </a>
                       )}
                     </div>

@@ -117,10 +117,10 @@ function InventoryPage() {
       {/* Business Rule Indicator */}
       <div
         className="dd-card d-flex align-items-center gap-3 py-3"
-        style={{ backgroundColor: '#f8fafc', borderLeft: '4px solid #c8a24d' }}
+        style={{ backgroundColor: '#ffffff', borderLeft: '2px solid #0d0d0d' }}
       >
-        <FiInfo size={18} style={{ color: '#0f2140', flexShrink: 0 }} />
-        <div className="small text-dark">
+        <FiInfo size={16} style={{ color: '#0d0d0d', flexShrink: 0 }} />
+        <div className="small" style={{ color: '#0d0d0d' }}>
           <strong>Inventory Deduction Rule:</strong> Orders using{' '}
           <span className="fw-semibold">Shop Fabric</span> automatically deduct meters used from
           stock. Orders using <span className="fw-semibold">Customer Fabric</span> leave shop

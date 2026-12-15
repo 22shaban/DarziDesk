@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FiArrowRight, FiCheckCircle, FiMessageCircle, FiPlus, FiSearch, FiX } from 'react-icons/fi'
+import { FiArrowRight, FiCheckCircle, FiPlus, FiSearch, FiX } from 'react-icons/fi'
 import apiClient from '../api/client'
 import {
   FABRIC_SOURCES,
@@ -166,31 +166,27 @@ function OrdersPage() {
     <div className="d-flex flex-column gap-4">
       {toastMessage && (
         <div
-          className="position-fixed bottom-0 end-0 m-4 p-3 rounded shadow-lg d-flex align-items-center gap-2"
+          className="position-fixed bottom-0 end-0 m-4 p-3 d-flex align-items-center gap-2"
           style={{
-            backgroundColor: '#0f2140',
+            backgroundColor: '#0d0d0d',
             color: '#ffffff',
             zIndex: 1080,
-            borderLeft: '4px solid #c8a24d',
+            border: '1px solid #222222',
           }}
           role="status"
         >
-          <FiCheckCircle style={{ color: '#c8a24d' }} size={18} />
+          <FiCheckCircle size={16} />
           <span className="small fw-medium">{toastMessage}</span>
         </div>
       )}
 
-      <div className="d-flex align-items-center justify-content-between">
+      <div className="d-flex align-items-end justify-content-between pb-2" style={{ borderBottom: '1px solid var(--dd-border)' }}>
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
-            Orders
-          </h1>
-          <p className="text-muted small mb-0">
-            Track tailoring orders across the 7-step production workflow
-          </p>
+          <div className="micro-label mb-1">Production Pipeline</div>
+          <h1 className="page-title mb-0">Orders</h1>
         </div>
-        <button type="button" className="btn-gold" onClick={handleOpenModal}>
-          <FiPlus size={16} />
+        <button type="button" className="btn-atelier" onClick={handleOpenModal}>
+          <FiPlus size={14} />
           <span>New Order</span>
         </button>
       </div>
@@ -324,8 +320,7 @@ function OrdersPage() {
                                 className="btn-whatsapp"
                                 title="Notify via WhatsApp"
                               >
-                                <FiMessageCircle size={13} />
-                                <span>WhatsApp</span>
+                                <span>WhatsApp ↗</span>
                               </a>
                             ) : null
                           })()}
