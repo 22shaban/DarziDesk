@@ -4,6 +4,7 @@ import {
   FiCheckCircle,
   FiDollarSign,
   FiLayers,
+  FiMessageCircle,
   FiPackage,
 } from 'react-icons/fi'
 import {
@@ -20,6 +21,7 @@ import {
   YAxis,
 } from 'recharts'
 import apiClient from '../api/client'
+import { buildReadyWhatsAppUrl } from '../constants/tailoring'
 
 const STATUS_BADGE_MAP = {
   New: 'info',
@@ -47,16 +49,17 @@ function formatCurrency(value) {
 
 function DashboardPage() {
   const [summary, setSummary] = useState(null)
+  const [shopName, setShopName] = useState("Royal Men's Tailor")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    apiClient
-      .get('/dashboard/summary')
-      .then((res) => {
+    Promise.all([apiClient.get('/dashboard/summary'), apiClient.get('/store-profile')])
+      .then(([sumRes, profRes]) => {
         if (active) {
-          setSummary(res.data)
+          setSummary(sumRes.data)
+          if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
           setLoading(false)
         }
       })
@@ -297,18 +300,43 @@ function DashboardPage() {
               {readyForPickup.length === 0 ? (
                 <div className="text-muted small">No orders ready for pickup.</div>
               ) : (
-                readyForPickup.map((item) => (
-                  <div
-                    key={item.id}
-                    className="d-flex align-items-center justify-content-between p-2 rounded"
-                    style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}
-                  >
-                    <span className="fw-semibold small" style={{ color: '#0f2140' }}>
-                      {item.customer_name}
-                    </span>
-                    <span className="status-badge success">{item.garment_type}</span>
-                  </div>
-                ))
+                readyForPickup.map((item) => {
+                  const waUrl = buildReadyWhatsAppUrl({
+                    phone: item.customer_phone,
+                    customerName: item.customer_name,
+                    garmentType: item.garment_type,
+                    orderNumber: item.order_number,
+                    shopName,
+                  })
+                  return (
+                    <div
+                      key={item.id}
+                      className="d-flex align-items-center justify-content-between p-2 rounded"
+                      style={{ backgroundColor: '#f8f7f4', border: '1px solid var(--dd-border)' }}
+                    >
+                      <div className="d-flex flex-column">
+                        <span className="fw-semibold small" style={{ color: '#0f2140' }}>
+                          {item.customer_name}
+                        </span>
+                        <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                          {item.garment_type}
+                        </span>
+                      </div>
+                      {waUrl && (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-whatsapp"
+                          title="Notify via WhatsApp"
+                        >
+                          <FiMessageCircle size={13} />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+                  )
+                })
               )}
             </div>
           </div>

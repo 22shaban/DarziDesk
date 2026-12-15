@@ -59,6 +59,7 @@ def dashboard_summary():
             "id": o.id,
             "order_number": o.order_number,
             "customer_name": o.customer.name if o.customer else "Unknown",
+            "customer_phone": o.customer.phone if o.customer else "",
             "garment_type": o.garment_type,
         }
         for o in orders

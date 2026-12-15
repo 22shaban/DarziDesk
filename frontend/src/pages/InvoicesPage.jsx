@@ -99,29 +99,30 @@ function InvoicesPage() {
           {/* Printable Invoice Sheet */}
           <div className="col-8">
             {selectedOrder ? (
-              <div className="dd-card invoice-sheet p-4">
-                <div className="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+              <div className="dd-card invoice-sheet">
+                <div className="d-flex justify-content-between align-items-start pb-4 mb-4" style={{ borderBottom: '1px solid var(--dd-border-strong)' }}>
                   <div className="d-flex align-items-center gap-3">
                     {profile?.logo_url ? (
                       <img
                         src={profile.logo_url}
                         alt={profile.shop_name}
-                        style={{ width: 56, height: 56, objectFit: 'contain', borderRadius: 8 }}
+                        style={{ width: 56, height: 56, objectFit: 'contain', borderRadius: 4 }}
                       />
                     ) : (
                       <div
-                        className="d-flex align-items-center justify-content-center rounded"
-                        style={{ width: 52, height: 52, backgroundColor: '#0f2140', color: '#c8a24d' }}
+                        className="d-flex align-items-center justify-content-center"
+                        style={{ width: 52, height: 52, backgroundColor: '#0f2140', color: '#c8a24d', borderRadius: 4 }}
                       >
-                        <FiScissors size={24} />
+                        <FiScissors size={22} />
                       </div>
                     )}
                     <div>
-                      <h2 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
+                      <div className="invoice-atelier-kicker mb-1">Bespoke Atelier</div>
+                      <h2 className="h3 fw-bold mb-1 invoice-atelier-title" style={{ color: '#0f2140' }}>
                         {profile?.shop_name || "Royal Men's Tailor"}
                       </h2>
                       <div className="text-muted small">{profile?.address || 'Shop Address'}</div>
-                      <div className="text-muted small">
+                      <div className="text-muted small tabular-nums">
                         {profile?.phone}
                         {profile?.email ? ` • ${profile.email}` : ''}
                       </div>
@@ -129,13 +130,11 @@ function InvoicesPage() {
                   </div>
 
                   <div className="text-end">
-                    <div className="text-uppercase fw-bold small" style={{ color: '#c8a24d' }}>
-                      Invoice
-                    </div>
-                    <div className="h5 fw-bold mb-1" style={{ color: '#0f2140' }}>
+                    <div className="invoice-atelier-kicker mb-1">Official Receipt</div>
+                    <div className="h4 fw-bold mb-1 tabular-nums" style={{ color: '#0f2140' }}>
                       #{selectedOrder.order_number}
                     </div>
-                    <div className="text-muted small">
+                    <div className="text-muted small tabular-nums">
                       Delivery: {selectedOrder.delivery_date || '—'}
                     </div>
                   </div>
@@ -143,25 +142,29 @@ function InvoicesPage() {
 
                 <div className="row mb-4">
                   <div className="col-6">
-                    <div className="text-muted small fw-semibold mb-1">Billed To</div>
-                    <div className="fw-bold" style={{ color: '#0f2140' }}>
+                    <div className="text-uppercase text-muted fw-semibold mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
+                      Billed To
+                    </div>
+                    <div className="fw-bold fs-6" style={{ color: '#0f2140' }}>
                       {selectedOrder.customer_name}
                     </div>
                   </div>
                   <div className="col-6 text-end">
-                    <div className="text-muted small fw-semibold mb-1">Assigned Tailor</div>
+                    <div className="text-uppercase text-muted fw-semibold mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
+                      Master Tailor
+                    </div>
                     <div className="fw-semibold">
                       {selectedOrder.employee_name || 'Shop Master'}
                     </div>
                   </div>
                 </div>
 
-                <table className="table table-bordered align-middle mb-4 small">
-                  <thead className="table-light">
+                <table className="table align-middle mb-4 small">
+                  <thead>
                     <tr>
                       <th>Garment</th>
-                      <th>Fabric Source</th>
-                      <th>Status</th>
+                      <th>Fabric &amp; Craft</th>
+                      <th>Stage</th>
                       <th className="text-end">Amount</th>
                     </tr>
                   </thead>
@@ -175,7 +178,7 @@ function InvoicesPage() {
                           : ''}
                       </td>
                       <td>{selectedOrder.status}</td>
-                      <td className="text-end fw-semibold">
+                      <td className="text-end fw-semibold tabular-nums">
                         {formatCurrency(selectedOrder.total_amount)}
                       </td>
                     </tr>
@@ -186,29 +189,32 @@ function InvoicesPage() {
                   <div className="col-5">
                     <div className="d-flex justify-content-between py-2 border-bottom small">
                       <span className="text-muted">Total Amount</span>
-                      <span className="fw-semibold">
+                      <span className="fw-semibold tabular-nums">
                         {formatCurrency(selectedOrder.total_amount)}
                       </span>
                     </div>
                     <div className="d-flex justify-content-between py-2 border-bottom small">
                       <span className="text-muted">Advance Paid</span>
-                      <span className="fw-semibold text-success">
+                      <span className="fw-semibold text-success tabular-nums">
                         {formatCurrency(selectedOrder.advance_payment)}
                       </span>
                     </div>
-                    <div className="d-flex justify-content-between py-2 mt-1">
+                    <div className="d-flex justify-content-between py-3 mt-1 invoice-hairline">
                       <span className="fw-bold" style={{ color: '#0f2140' }}>
-                        Remaining Balance
+                        Balance Due
                       </span>
-                      <span className="h5 fw-bold mb-0" style={{ color: '#0f2140' }}>
+                      <span className="h5 fw-bold mb-0 tabular-nums" style={{ color: '#0f2140' }}>
                         {formatCurrency(selectedOrder.remaining_amount)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-top text-center text-muted small">
-                  Thank you for choosing {profile?.shop_name || "Royal Men's Tailor"}.
+                <div className="mt-5 pt-3 invoice-hairline d-flex justify-content-between align-items-center text-muted small">
+                  <span>Thank you for choosing {profile?.shop_name || "Royal Men's Tailor"}.</span>
+                  <span className="invoice-atelier-kicker" style={{ color: '#64748b' }}>
+                    Handcrafted Tailoring
+                  </span>
                 </div>
               </div>
             ) : (

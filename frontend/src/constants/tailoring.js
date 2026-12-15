@@ -33,3 +33,22 @@ export const MEASUREMENT_TEMPLATES = {
 export function formatCurrency(value) {
   return `₹${Number(value || 0).toLocaleString('en-IN')}`
 }
+
+export function sanitizeWhatsAppPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '')
+  if (!digits) return ''
+  return digits.length === 10 ? `91${digits}` : digits
+}
+
+export function buildReadyWhatsAppUrl({
+  phone,
+  customerName,
+  garmentType,
+  orderNumber,
+  shopName = "Royal Men's Tailor",
+}) {
+  const sanitized = sanitizeWhatsAppPhone(phone)
+  if (!sanitized) return null
+  const message = `Hello ${customerName}, your ${garmentType} (Order #${orderNumber}) is ready for pickup at ${shopName}.`
+  return `https://wa.me/${sanitized}?text=${encodeURIComponent(message)}`
+}

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FiArrowRight, FiCheckCircle, FiPlus, FiSearch, FiX } from 'react-icons/fi'
+import { FiArrowRight, FiCheckCircle, FiMessageCircle, FiPlus, FiSearch, FiX } from 'react-icons/fi'
 import apiClient from '../api/client'
 import {
   FABRIC_SOURCES,
   GARMENT_TYPES,
   ORDER_STATUSES,
   STATUS_BADGE_MAP,
+  buildReadyWhatsAppUrl,
   formatCurrency,
 } from '../constants/tailoring'
 
@@ -31,6 +32,7 @@ function OrdersPage() {
   const [fabrics, setFabrics] = useState([])
   const [measurements, setMeasurements] = useState([])
   const [employees, setEmployees] = useState([])
+  const [shopName, setShopName] = useState("Royal Men's Tailor")
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
@@ -43,18 +45,20 @@ function OrdersPage() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [ordersRes, custRes, fabRes, measRes, empRes] = await Promise.all([
+      const [ordersRes, custRes, fabRes, measRes, empRes, profRes] = await Promise.all([
         apiClient.get('/orders'),
         apiClient.get('/customers'),
         apiClient.get('/fabrics'),
         apiClient.get('/measurements'),
         apiClient.get('/employees'),
+        apiClient.get('/store-profile'),
       ])
       setOrders(ordersRes.data.orders || [])
       setCustomers(custRes.data.customers || [])
       setFabrics(fabRes.data.fabrics || [])
       setMeasurements(measRes.data.measurements || [])
       setEmployees(empRes.data.employees || [])
+      if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
     } finally {
       setLoading(false)
     }
@@ -291,18 +295,41 @@ function OrdersPage() {
                         </select>
                       </td>
                       <td>
-                        {nextStatus ? (
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
-                            onClick={() => handleStatusChange(order, nextStatus)}
-                          >
-                            <span>{nextStatus}</span>
-                            <FiArrowRight size={13} />
-                          </button>
-                        ) : (
-                          <span className="text-success small fw-semibold">Completed</span>
-                        )}
+                        <div className="d-flex align-items-center gap-2">
+                          {nextStatus ? (
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                              onClick={() => handleStatusChange(order, nextStatus)}
+                            >
+                              <span>{nextStatus}</span>
+                              <FiArrowRight size={13} />
+                            </button>
+                          ) : (
+                            <span className="text-success small fw-semibold">Completed</span>
+                          )}
+                          {order.status === 'Ready' && (() => {
+                            const waUrl = buildReadyWhatsAppUrl({
+                              phone: order.customer_phone,
+                              customerName: order.customer_name,
+                              garmentType: order.garment_type,
+                              orderNumber: order.order_number,
+                              shopName,
+                            })
+                            return waUrl ? (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-whatsapp"
+                                title="Notify via WhatsApp"
+                              >
+                                <FiMessageCircle size={13} />
+                                <span>WhatsApp</span>
+                              </a>
+                            ) : null
+                          })()}
+                        </div>
                       </td>
                     </tr>
                   )

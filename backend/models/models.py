@@ -214,6 +214,7 @@ class Order(db.Model):
             "order_number": self.order_number,
             "customer_id": self.customer_id,
             "customer_name": self.customer.name if self.customer else None,
+            "customer_phone": self.customer.phone if self.customer else None,
             "garment_type": self.garment_type,
             "fabric_source": self.fabric_source,
             "fabric_id": self.fabric_id,
