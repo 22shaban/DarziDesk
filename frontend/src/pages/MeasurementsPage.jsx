@@ -232,10 +232,9 @@ function MeasurementsPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingMeasurement ? 'Edit Measurement Set' : 'New Measurement Set'}
-        maxWidth="max-w-2xl"
       >
-        <form onSubmit={handleSave}>
-          <div className="p-5 space-y-4">
+        <form onSubmit={handleSave} className="flex-1 flex flex-col justify-between">
+          <div className="p-6 space-y-4">
             {formError && (
               <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
                 {formError}

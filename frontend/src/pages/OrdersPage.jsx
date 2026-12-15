@@ -410,16 +410,15 @@ function OrdersPage() {
         )}
       </div>
 
-      {/* New Order Modal */}
+      {/* New Order Slide-Over Drawer */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Create New Order"
         subtitle="Shop Fabric orders automatically deduct meters from inventory."
-        maxWidth="max-w-2xl"
       >
-        <form onSubmit={handleCreateOrder}>
-          <div className="p-5 space-y-4">
+        <form onSubmit={handleCreateOrder} className="flex-1 flex flex-col justify-between">
+          <div className="p-6 space-y-4">
             {formError && (
               <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
                 {formError}
@@ -562,11 +561,9 @@ function OrdersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Delivery Date
-                </label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
+                <label className="block text-xs font-medium mb-1">Delivery Date</label>
                 <input
                   type="date"
                   className={`${INPUT_CLS} font-mono-num`}
@@ -575,9 +572,7 @@ function OrdersPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Total Amount (₹)
-                </label>
+                <label className="block text-xs font-medium mb-1">Total Amount (₹)</label>
                 <input
                   type="number"
                   step="1"
@@ -589,9 +584,7 @@ function OrdersPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Advance Payment (₹)
-                </label>
+                <label className="block text-xs font-medium mb-1">Advance Payment (₹)</label>
                 <input
                   type="number"
                   step="1"

@@ -8,27 +8,29 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Sonder Tattoo London Exact Color Tokens */
+/* Sonder Architectural Atelier Color Tokens */
 :root {
   --sonder-canvas: #f7e4e8;
   --sonder-surface: #ffffff;
-  --sonder-stone: #d7ddd9;
+  --sonder-stone: #e8dfe1;
   --sonder-ink: #203228;
+  --sonder-muted: #52635a;
   --sonder-accent: #355342;
   --sonder-plum: #824953;
-  --sonder-border: rgba(53, 83, 66, 0.24);
-  --sonder-border-strong: #355342;
+  --sonder-border: rgba(32, 50, 40, 0.18);
+  --sonder-border-strong: #203228;
 }
 
 .dark {
   --sonder-canvas: #141f19;
-  --sonder-surface: #1b2a22;
-  --sonder-stone: #23362c;
+  --sonder-surface: #192720;
+  --sonder-stone: #21332a;
   --sonder-ink: #f7e4e8;
+  --sonder-muted: #b8c4bd;
   --sonder-accent: #355342;
-  --sonder-plum: #824953;
-  --sonder-border: rgba(215, 221, 217, 0.16);
-  --sonder-border-strong: #d7ddd9;
+  --sonder-plum: #b46976;
+  --sonder-border: rgba(247, 228, 232, 0.16);
+  --sonder-border-strong: #f7e4e8;
 }
 
 @layer base {
@@ -58,47 +60,45 @@
 .sonder-card {
   background-color: var(--sonder-surface);
   border: 1px solid var(--sonder-border);
-  border-radius: 8px;
+  border-radius: 2px;
 }
 
 .sonder-stone-card {
   background-color: var(--sonder-stone);
   border: 1px solid var(--sonder-border);
-  border-radius: 8px;
+  border-radius: 2px;
 }
 
 .sonder-btn-primary {
-  background-color: #355342;
-  color: #f7e4e8;
-  border: 1px solid #355342;
-  border-radius: 8px;
+  background-color: var(--sonder-ink);
+  color: var(--sonder-canvas);
+  border: 1px solid var(--sonder-ink);
+  border-radius: 2px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .sonder-btn-primary:hover {
-  background-color: #203228;
-  border-color: #203228;
-  color: #ffffff;
+  background-color: transparent;
+  color: var(--sonder-ink);
 }
 
 .sonder-btn-outline {
   background-color: transparent;
   color: var(--sonder-ink);
   border: 1px solid var(--sonder-border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sonder-btn-outline:hover {
-  background-color: #355342;
-  border-color: #355342;
-  color: #f7e4e8;
+  background-color: var(--sonder-ink);
+  color: var(--sonder-canvas);
 }
 
 /* Custom subtle scrollbars */
@@ -112,14 +112,13 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(53, 83, 66, 0.25);
-  border-radius: 9999px;
+  background: rgba(32, 50, 40, 0.25);
+  border-radius: 0px;
 }
 
 /* Print Styles for Invoices — Crisp White-Paper Atelier Receipt */
 @media print {
   .no-print,
-  aside,
   header,
   footer {
     display: none !important;
@@ -141,7 +140,6 @@
     background: #ffffff !important;
     color: #203228 !important;
     border: none !important;
-    box-shadow: none !important;
     padding: 0 !important;
   }
 }
