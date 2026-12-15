@@ -1,4 +1,7 @@
-from flask import Flask
+import os
+import sys
+
+from flask import Flask, send_from_directory
 from flask_cors import CORS
 
 from config.settings import AppConfig
@@ -6,8 +9,20 @@ from models import db
 from routes import register_blueprints
 
 
+def _resolve_frontend_dist() -> str:
+    base_dir = getattr(
+        sys,
+        "_MEIPASS",
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+    )
+    return os.path.join(base_dir, "frontend", "dist")
+
+
 def create_app() -> Flask:
-    app = Flask(__name__)
+    frontend_dist = _resolve_frontend_dist()
+    has_dist = os.path.isdir(frontend_dist)
+
+    app = Flask(__name__, static_folder=None)
     app.config.from_object(AppConfig)
 
     db.init_app(app)
@@ -18,13 +33,30 @@ def create_app() -> Flask:
     with app.app_context():
         db.create_all()
 
-    @app.get("/")
-    def index():
-        return {
-            "service": app.config["APP_NAME"],
-            "status": "ok",
-            "message": "DarziDesk 2.0 local API is running",
-        }, 200
+    if has_dist:
+
+        @app.get("/")
+        def serve_index():
+            return send_from_directory(frontend_dist, "index.html")
+
+        @app.get("/<path:path>")
+        def serve_spa(path: str):
+            if path.startswith("api/") or path == "health":
+                return {"error": "Not found"}, 404
+            candidate = os.path.join(frontend_dist, path)
+            if os.path.isfile(candidate):
+                return send_from_directory(frontend_dist, path)
+            return send_from_directory(frontend_dist, "index.html")
+
+    else:
+
+        @app.get("/")
+        def index():
+            return {
+                "service": app.config["APP_NAME"],
+                "status": "ok",
+                "message": "DarziDesk 2.0 local API is running",
+            }, 200
 
     return app
 

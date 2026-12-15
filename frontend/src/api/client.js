@@ -1,6 +1,11 @@
 import axios from 'axios'
 
-const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1').replace(/\/+$/, '')
+const defaultBase =
+  typeof window !== 'undefined' && window.location.port === '5000'
+    ? `${window.location.origin}/api/v1`
+    : 'http://localhost:5000/api/v1'
+
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || defaultBase).replace(/\/+$/, '')
 const API_BASE_URL = rawBaseUrl.endsWith('/api/v1') ? rawBaseUrl : `${rawBaseUrl}/api/v1`
 
 const TOKEN_KEY = 'darzidesk_token'

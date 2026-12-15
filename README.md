@@ -7,7 +7,23 @@ DarziDesk is a desktop-first Tailor Shop Management System built for men's tailo
 - **`main` (DarziDesk 2.0 — Local SQLite Edition)**: 100% local, zero-cloud-dependency edition powered by Flask + SQLAlchemy + SQLite (`backend/darzidesk.db`) and React + Vite + Bootstrap + Recharts. Includes full CRUD workflows for Orders (7-step status pipeline & automatic Shop Fabric inventory deduction), Customers, Measurements (Shirt, Suit, Blazer, Kurta, Sherwani), Fabric & Inventory, Employees, Printable Invoices, Reports with CSV export, and Settings (Store Profile, Password, SQLite Backup).
 - **`DarziDesk1.0` (AWS Foundation Branch)**: Preserves the original v1.0 AWS/DynamoDB architectural foundation (`boto3`, DynamoDB placeholders).
 
-## One-Command Local Launch (Windows PowerShell)
+## Launching DarziDesk 2.0
+
+### Desktop App Mode (Recommended — Native Windows Window)
+
+Launches DarziDesk 2.0 as a standalone `1440x900` native desktop window via **PyWebView** (no browser address bar, no Node server needed at runtime):
+
+```powershell
+.\scripts\start-desktop.ps1
+```
+
+Optional standalone Windows `.exe` build (outputs `dist\DarziDesk.exe`):
+
+```powershell
+.\scripts\build-exe.ps1
+```
+
+### Dev Mode (Browser + Hot Reload)
 
 ```powershell
 .\scripts\start-local.ps1
