@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DEFAULT_DB_PATH = os.path.join(BACKEND_DIR, "darzidesk.db").replace("\\", "/")
+
 
 class AppConfig:
     APP_NAME = os.getenv("APP_NAME", "DarziDesk API")
@@ -14,8 +17,11 @@ class AppConfig:
     FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
     FLASK_DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
+    SECRET_KEY = os.getenv("SECRET_KEY", "darzidesk-local-dev-secret-key")
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "SQLALCHEMY_DATABASE_URI", f"sqlite:///{DEFAULT_DB_PATH}"
+    )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
     API_PREFIX = os.getenv("API_PREFIX", "/api/v1")
     CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
-
-    AWS_REGION = os.getenv("AWS_REGION", "ap-south-1")
-    DYNAMODB_TABLE_PREFIX = os.getenv("DYNAMODB_TABLE_PREFIX", "darzidesk")

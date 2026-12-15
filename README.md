@@ -1,99 +1,50 @@
-# DarziDesk
+# DarziDesk 2.0
 
-DarziDesk is a production-quality desktop-first Tailor Shop Management System foundation for small men's tailoring businesses.
+DarziDesk is a desktop-first Tailor Shop Management System built for men's tailoring businesses, following a Luxury Boutique / Modern SaaS aesthetic (`DESIGN_GUIDELINES.md`).
 
-This repository currently contains only the project foundation:
-- Frontend shell (React + Vite + Bootstrap)
-- Backend API skeleton (Flask REST style)
-- AWS and scripting placeholders
-- Docker placeholders
-- Environment variable examples
+## Branches
 
-No business features, CRUD modules, or data operations are implemented.
+- **`main` (DarziDesk 2.0 — Local SQLite Edition)**: 100% local, zero-cloud-dependency edition powered by Flask + SQLAlchemy + SQLite (`backend/darzidesk.db`) and React + Vite + Bootstrap + Recharts. Includes full CRUD workflows for Orders (7-step status pipeline & automatic Shop Fabric inventory deduction), Customers, Measurements (Shirt, Suit, Blazer, Kurta, Sherwani), Fabric & Inventory, Employees, Printable Invoices, Reports with CSV export, and Settings (Store Profile, Password, SQLite Backup).
+- **`DarziDesk1.0` (AWS Foundation Branch)**: Preserves the original v1.0 AWS/DynamoDB architectural foundation (`boto3`, DynamoDB placeholders).
 
-## Technology Stack
+## One-Command Local Launch (Windows PowerShell)
 
-### Frontend
-- React + Vite
-- Bootstrap 5
-- React Router
-- Axios
-- React Icons
-
-### Backend
-- Python Flask
-- Flask REST API style routing
-- Boto3
-
-### Database
-- Designed for Amazon DynamoDB (design only, no database operations implemented)
-
-## Folder Structure
-
-```text
-DarziDesk/
-	frontend/
-		src/
-			components/
-			layouts/
-			pages/
-	backend/
-		config/
-		routes/
-		services/
-		models/
-		utils/
-	docs/
-	aws/
-	scripts/
-	Dockerfile.frontend
-	Dockerfile.backend
-	docker-compose.yml
-	.env.example
+```powershell
+.\scripts\start-local.ps1
 ```
 
-Detailed structure notes are in `docs/FOLDER_STRUCTURE.md`.
+This script automatically creates `backend/.venv` (if missing), seeds `backend/darzidesk.db` (if missing), installs frontend packages (if needed), launches Flask (`http://localhost:5000`) and Vite (`http://localhost:5173`), and opens the app in your default browser.
 
-## Backend Foundation
+**Default Local Owner Login:**
+- **Username**: `admin`
+- **Password**: `admin123`
 
-- Entry point: `backend/app.py`
-- Health endpoint: `GET /health`
-- Configuration placeholders: `backend/config/settings.py`
-- Environment sample: `backend/.env.example`
+### Manual 2-Command Startup
 
-## Frontend Foundation
+1. **Backend (`:5000`)**:
+   ```powershell
+   python -m venv .venv; .\.venv\Scripts\pip install -r backend\requirements.txt; .\.venv\Scripts\python backend\seed.py; .\.venv\Scripts\python backend\app.py
+   ```
+2. **Frontend (`:5173`)**:
+   ```powershell
+   cd frontend; npm install; npm run dev
+   ```
 
-- Vite app in `frontend/`
-- App shell with:
-	- Collapsible sidebar placeholder
-	- Top navbar placeholder
-	- Login placeholder page
-	- Dashboard placeholder page
+## Visual Preview
 
-## Setup
+### Dashboard
+![DarziDesk Dashboard](docs/screenshots/dashboard.png)
 
-### Frontend
+### Orders & 7-Step Workflow
+![DarziDesk Orders](docs/screenshots/orders.png)
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### Printable Invoices
+![DarziDesk Invoices](docs/screenshots/invoices.png)
 
-### Backend
+## Features
 
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
-```
-
-## Docker Placeholders
-
-- `Dockerfile.frontend`
-- `Dockerfile.backend`
-- `docker-compose.yml`
-
-These are starter placeholders and can be refined for production CI/CD workflows.
+- **Dashboard**: 4 KPIs (Active Orders, Monthly Revenue, Inventory Value, Low Stock Items), Revenue Overview & Order Status charts, Recent Orders, Recent Activity, and Ready for Pickup.
+- **Orders**: Filterable order list, New Order modal with Shop Fabric vs. Customer Fabric stock rule, auto-calculated remaining balance, and 7-step status workflow (`New` → `Measurements` → `Cutting` → `Stitching` → `Quality Check` → `Ready` → `Delivered`).
+- **Customers & Measurements**: Client directory with preferences/history drawer and garment-specific measurement templates.
+- **Fabric & Inventory**: Stock tracking with low-stock alerts and one-click restock.
+- **Employees, Invoices, Reports & Settings**: Staff management with assigned orders, `@media print` printable invoices, CSV-exportable reports, store profile customization, password updates, and one-click `darzidesk.db` backup.

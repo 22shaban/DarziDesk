@@ -8,7 +8,7 @@ services:
     ports:
       - '5173:5173'
     environment:
-      - VITE_API_BASE_URL=http://localhost:5000
+      - VITE_API_BASE_URL=http://localhost:5000/api/v1
     depends_on:
       - backend
 
@@ -20,3 +20,7 @@ services:
       - '5000:5000'
     env_file:
       - backend/.env.example
+    environment:
+      - SQLALCHEMY_DATABASE_URI=sqlite:////app/backend/data/darzidesk.db
+    volumes:
+      - ./backend/data:/app/backend/data

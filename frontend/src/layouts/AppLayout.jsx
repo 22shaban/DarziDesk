@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom'
 import { useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import TopNavbar from '../components/TopNavbar'
 
@@ -14,9 +14,12 @@ function AppLayout() {
       />
       <div className="app-content flex-grow-1">
         <TopNavbar />
-        <main className="container-fluid py-4">
+        <main className="app-main">
           <Outlet />
         </main>
+        <footer className="app-footer">
+          DarziDesk v2.0 • Made with ❤️ for Tailors • Local Edition
+        </footer>
       </div>
     </div>
   )

@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# DarziDesk 2.0 local database, virtualenvs, frontend & test artifacts
+*.db
+*.sqlite3
+.venv/
+backend/.venv/
+backend/__pycache__/
+frontend/node_modules/
+frontend/dist/
+.playwright-mcp/
