@@ -1,7 +1,12 @@
 from flask import Blueprint
 
 from models import Fabric, db
-from utils.response import error_response, get_json_data, log_activity
+from utils.response import (
+    error_response,
+    get_json_data,
+    log_activity,
+    parse_non_negative_float,
+)
 
 
 fabrics_blueprint = Blueprint("fabrics", __name__, url_prefix="/fabrics")
@@ -30,12 +35,23 @@ def create_fabric():
     if not name or not color:
         return error_response("Fabric name and color are required.", 400)
 
+    try:
+        quantity_meters = parse_non_negative_float(
+            data.get("quantity_meters"), "quantity_meters", 0.0
+        )
+        unit_price = parse_non_negative_float(data.get("unit_price"), "unit_price", 0.0)
+        low_stock_threshold = parse_non_negative_float(
+            data.get("low_stock_threshold"), "low_stock_threshold", 10.0
+        )
+    except ValueError as exc:
+        return error_response(str(exc), 400)
+
     fabric = Fabric(
         name=name,
         color=color,
-        quantity_meters=float(data.get("quantity_meters", 0.0)),
-        unit_price=float(data.get("unit_price", 0.0)),
-        low_stock_threshold=float(data.get("low_stock_threshold", 10.0)),
+        quantity_meters=quantity_meters,
+        unit_price=unit_price,
+        low_stock_threshold=low_stock_threshold,
     )
     db.session.add(fabric)
     log_activity(f"Inventory Added: {fabric.name} ({fabric.color})", "inventory")
@@ -57,9 +73,13 @@ def update_fabric(fabric_id: int):
                 return error_response(f"Fabric {field} cannot be empty.", 400)
             setattr(fabric, field, val)
 
-    for num_field in ("quantity_meters", "unit_price", "low_stock_threshold"):
-        if num_field in data:
-            setattr(fabric, num_field, float(data[num_field]))
+    try:
+        for num_field in ("quantity_meters", "unit_price", "low_stock_threshold"):
+            if num_field in data:
+                setattr(fabric, num_field, parse_non_negative_float(data[num_field], num_field))
+    except ValueError as exc:
+        db.session.rollback()
+        return error_response(str(exc), 400)
 
     log_activity(f"Inventory Updated: {fabric.name} ({fabric.quantity_meters}m)", "inventory")
     db.session.commit()

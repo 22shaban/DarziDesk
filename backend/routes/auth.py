@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, g
 from itsdangerous import URLSafeTimedSerializer
 
 from models import User, db
@@ -36,7 +36,6 @@ def login():
 @auth_blueprint.post("/change-password")
 def change_password():
     data = get_json_data()
-    username = (data.get("username") or "admin").strip()
     current_password = data.get("current_password") or ""
     new_password = data.get("new_password") or ""
 
@@ -45,7 +44,9 @@ def change_password():
     if len(new_password) < 6:
         return error_response("New password must be at least 6 characters.", 400)
 
-    user = User.query.filter_by(username=username).first()
+    token_user = getattr(g, "current_user", None) or {}
+    user_id = token_user.get("user_id")
+    user = db.session.get(User, user_id) if user_id else None
     if not user or not user.check_password(current_password):
         return error_response("Current password is incorrect.", 401)
 

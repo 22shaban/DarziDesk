@@ -11,7 +11,12 @@ from models import (
     Order,
     db,
 )
-from utils.response import error_response, get_json_data, log_activity
+from utils.response import (
+    error_response,
+    get_json_data,
+    log_activity,
+    parse_non_negative_float,
+)
 
 
 orders_blueprint = Blueprint("orders", __name__, url_prefix="/orders")
@@ -65,15 +70,26 @@ def create_order():
         return error_response(f"status must be one of: {', '.join(ORDER_STATUSES)}.", 400)
 
     fabric_id = data.get("fabric_id")
-    fabric_meters_used = float(data.get("fabric_meters_used") or 0.0)
+    try:
+        fabric_meters_used = parse_non_negative_float(
+            data.get("fabric_meters_used"), "fabric_meters_used", 0.0
+        )
+        total_amount = parse_non_negative_float(data.get("total_amount"), "total_amount", 0.0)
+        advance_payment = parse_non_negative_float(
+            data.get("advance_payment"), "advance_payment", 0.0
+        )
+    except ValueError as exc:
+        return error_response(str(exc), 400)
+
+    if advance_payment > total_amount:
+        return error_response("advance_payment cannot exceed total_amount.", 400)
+
     fabric = None
 
     if fabric_source == "Shop Fabric":
         fabric = db.session.get(Fabric, fabric_id) if fabric_id else None
         if not fabric:
             return error_response("Valid fabric_id is required for Shop Fabric orders.", 400)
-        if fabric_meters_used < 0:
-            return error_response("fabric_meters_used cannot be negative.", 400)
         if fabric.quantity_meters < fabric_meters_used:
             return error_response(
                 f"Insufficient stock for {fabric.name}: {fabric.quantity_meters}m available.",
@@ -92,8 +108,6 @@ def create_order():
     if employee_id and not db.session.get(Employee, employee_id):
         return error_response("Invalid employee_id.", 400)
 
-    total_amount = float(data.get("total_amount") or 0.0)
-    advance_payment = float(data.get("advance_payment") or 0.0)
     remaining_amount = round(total_amount - advance_payment, 2)
 
     order_number = (data.get("order_number") or "").strip() or _generate_order_number()
@@ -175,11 +189,21 @@ def update_order(order_id: int):
         order.fabric_source = new_source
         if new_source == "Shop Fabric":
             new_fabric_id = data.get("fabric_id", order.fabric_id)
-            new_meters = float(data.get("fabric_meters_used", order.fabric_meters_used or 0.0))
+            try:
+                new_meters = parse_non_negative_float(
+                    data.get("fabric_meters_used", order.fabric_meters_used or 0.0),
+                    "fabric_meters_used",
+                    0.0,
+                )
+            except ValueError as exc:
+                db.session.rollback()
+                return error_response(str(exc), 400)
             new_fabric = db.session.get(Fabric, new_fabric_id) if new_fabric_id else None
             if not new_fabric:
+                db.session.rollback()
                 return error_response("Valid fabric_id is required for Shop Fabric orders.", 400)
             if new_fabric.quantity_meters < new_meters:
+                db.session.rollback()
                 return error_response(
                     f"Insufficient stock for {new_fabric.name}: {new_fabric.quantity_meters}m available.",
                     400,
@@ -191,10 +215,19 @@ def update_order(order_id: int):
             order.fabric_id = None
             order.fabric_meters_used = 0.0
 
-    if "total_amount" in data:
-        order.total_amount = float(data["total_amount"])
-    if "advance_payment" in data:
-        order.advance_payment = float(data["advance_payment"])
+    try:
+        if "total_amount" in data:
+            order.total_amount = parse_non_negative_float(data["total_amount"], "total_amount", 0.0)
+        if "advance_payment" in data:
+            order.advance_payment = parse_non_negative_float(
+                data["advance_payment"], "advance_payment", 0.0
+            )
+    except ValueError as exc:
+        db.session.rollback()
+        return error_response(str(exc), 400)
+    if order.advance_payment > order.total_amount:
+        db.session.rollback()
+        return error_response("advance_payment cannot exceed total_amount.", 400)
     order.remaining_amount = round(order.total_amount - order.advance_payment, 2)
 
     if "status" in data:

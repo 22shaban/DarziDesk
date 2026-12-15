@@ -30,16 +30,17 @@ def _start_server(flask_app) -> None:
     flask_app.run(host=HOST, port=PORT, debug=False, use_reloader=False, threaded=True)
 
 
-def _wait_for_server(timeout_seconds: float = 10.0) -> None:
+def _wait_for_server(timeout_seconds: float = 10.0) -> bool:
     deadline = time.time() + timeout_seconds
     url = f"http://{HOST}:{PORT}/health"
     while time.time() < deadline:
         try:
             with urllib.request.urlopen(url, timeout=1) as resp:
                 if resp.status == 200:
-                    return
+                    return True
         except Exception:
             time.sleep(0.15)
+    return False
 
 
 def main() -> None:
@@ -48,7 +49,13 @@ def main() -> None:
 
     server_thread = threading.Thread(target=_start_server, args=(flask_app,), daemon=True)
     server_thread.start()
-    _wait_for_server()
+
+    if not _wait_for_server():
+        print(
+            f"ERROR: DarziDesk backend failed to respond at http://{HOST}:{PORT}/health within 10s.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     webview.create_window(
         "DarziDesk — Tailor Shop Management System",

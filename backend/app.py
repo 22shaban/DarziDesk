@@ -1,7 +1,7 @@
 import os
 import sys
 
-from flask import Flask, send_from_directory
+from flask import Flask, request, send_from_directory
 from flask_cors import CORS
 
 from config.settings import AppConfig
@@ -18,12 +18,14 @@ def _resolve_frontend_dist() -> str:
     return os.path.join(base_dir, "frontend", "dist")
 
 
-def create_app() -> Flask:
+def create_app(config_overrides: dict | None = None) -> Flask:
     frontend_dist = _resolve_frontend_dist()
     has_dist = os.path.isdir(frontend_dist)
 
     app = Flask(__name__, static_folder=None)
     app.config.from_object(AppConfig)
+    if config_overrides:
+        app.config.update(config_overrides)
 
     db.init_app(app)
     CORS(app, resources={r"/*": {"origins": app.config["CORS_ALLOWED_ORIGINS"]}})
@@ -32,6 +34,21 @@ def create_app() -> Flask:
 
     with app.app_context():
         db.create_all()
+
+    @app.errorhandler(404)
+    def handle_not_found(_err):
+        return {"error": "Not found"}, 404
+
+    @app.errorhandler(405)
+    def handle_method_not_allowed(_err):
+        if request.path.startswith("/api/"):
+            try:
+                rule, _ = app.url_map.bind("").match(request.path, method="GET", return_rule=True)
+                if rule.endpoint == "serve_spa":
+                    return {"error": "Not found"}, 404
+            except Exception:
+                return {"error": "Not found"}, 404
+        return {"error": "Method not allowed"}, 405
 
     if has_dist:
 

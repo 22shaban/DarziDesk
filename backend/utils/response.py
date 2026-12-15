@@ -1,3 +1,5 @@
+import math
+
 from flask import jsonify, request
 
 from models import ActivityLog, db
@@ -19,3 +21,17 @@ def log_activity(message: str, activity_type: str = "info") -> ActivityLog:
     entry = ActivityLog(message=message, type=activity_type)
     db.session.add(entry)
     return entry
+
+
+def parse_non_negative_float(value, field_name: str, default: float = 0.0) -> float:
+    if value is None or value == "":
+        return default
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} must be a valid number.") from exc
+    if math.isnan(parsed) or math.isinf(parsed):
+        raise ValueError(f"{field_name} must be a finite number.")
+    if parsed < 0:
+        raise ValueError(f"{field_name} cannot be negative.")
+    return parsed

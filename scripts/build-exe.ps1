@@ -25,7 +25,7 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
 npm run build
 Pop-Location
 
-# 4. Bundle desktop.py + frontend/dist + backend/ into dist/DarziDesk.exe
+# 4. Bundle desktop.py + frontend/dist + clean backend source (excluding .venv, __pycache__, *.db)
 Set-Location $RootDir
 & $VenvPython -m PyInstaller `
     --noconfirm `
@@ -34,7 +34,12 @@ Set-Location $RootDir
     --name "DarziDesk" `
     --paths $BackendDir `
     --add-data "frontend\dist;frontend\dist" `
-    --add-data "backend;backend" `
+    --add-data "backend\app.py;backend" `
+    --add-data "backend\seed.py;backend" `
+    --add-data "backend\config;backend\config" `
+    --add-data "backend\models;backend\models" `
+    --add-data "backend\routes;backend\routes" `
+    --add-data "backend\utils;backend\utils" `
     desktop.py
 
 Write-Host "Standalone executable created at: dist\DarziDesk.exe" -ForegroundColor Green

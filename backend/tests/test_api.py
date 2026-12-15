@@ -1,0 +1,194 @@
+import os
+import sys
+import unittest
+
+BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+from app import create_app  # noqa: E402
+from models import Customer, Fabric, User, db  # noqa: E402
+
+
+class DarziDeskApiTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.app = create_app(
+            {
+                "TESTING": True,
+                "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                "SECRET_KEY": "test-secret-key",
+            }
+        )
+        self.client = self.app.test_client()
+
+        with self.app.app_context():
+            db.create_all()
+            admin = User(username="admin", role="owner")
+            admin.set_password("admin123")
+            other = User(username="staff", role="staff")
+            other.set_password("staff123")
+            customer = Customer(name="Test Customer", phone="+91 98111 10001")
+            fabric = Fabric(
+                name="Test Wool",
+                color="Navy",
+                quantity_meters=20.0,
+                unit_price=1000.0,
+                low_stock_threshold=5.0,
+            )
+            db.session.add_all([admin, other, customer, fabric])
+            db.session.commit()
+            self.customer_id = customer.id
+            self.fabric_id = fabric.id
+
+    def tearDown(self) -> None:
+        with self.app.app_context():
+            db.session.remove()
+            db.drop_all()
+
+    def _auth_headers(self, username: str = "admin", password: str = "admin123") -> dict:
+        resp = self.client.post(
+            "/api/v1/auth/login",
+            json={"username": username, "password": password},
+        )
+        self.assertEqual(resp.status_code, 200)
+        token = resp.get_json()["token"]
+        return {"Authorization": f"Bearer {token}"}
+
+    def test_unauthenticated_api_requests_return_401_and_health_is_public(self) -> None:
+        health = self.client.get("/health")
+        self.assertEqual(health.status_code, 200)
+
+        for method, path in (
+            ("GET", "/api/v1/dashboard/summary"),
+            ("GET", "/api/v1/orders"),
+            ("GET", "/api/v1/customers"),
+            ("GET", "/api/v1/backup"),
+            ("POST", "/api/v1/auth/change-password"),
+        ):
+            resp = self.client.open(path, method=method)
+            self.assertEqual(resp.status_code, 401, f"Expected 401 for {method} {path}")
+
+    def test_authenticated_crud_and_backup(self) -> None:
+        headers = self._auth_headers()
+        cust_resp = self.client.post(
+            "/api/v1/customers",
+            headers=headers,
+            json={"name": "Aarav Patel", "phone": "9811122233"},
+        )
+        self.assertEqual(cust_resp.status_code, 201)
+        self.assertEqual(cust_resp.get_json()["name"], "Aarav Patel")
+
+        summary = self.client.get("/api/v1/dashboard/summary", headers=headers)
+        self.assertEqual(summary.status_code, 200)
+        self.assertIn("kpis", summary.get_json())
+
+        backup = self.client.get("/api/v1/backup", headers=headers)
+        self.assertEqual(backup.status_code, 200)
+        self.assertIn("customers", backup.get_json())
+
+    def test_change_password_uses_token_identity(self) -> None:
+        headers = self._auth_headers("admin", "admin123")
+        # Attempt to spoof username="staff" in body while authenticated as "admin"
+        resp = self.client.post(
+            "/api/v1/auth/change-password",
+            headers=headers,
+            json={
+                "username": "staff",
+                "current_password": "admin123",
+                "new_password": "newpass123",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+
+        # Admin password should now be updated, while staff password remains unchanged
+        self.assertEqual(
+            self.client.post(
+                "/api/v1/auth/login", json={"username": "admin", "password": "newpass123"}
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/v1/auth/login", json={"username": "staff", "password": "staff123"}
+            ).status_code,
+            200,
+        )
+
+    def test_shop_fabric_deducts_stock_and_customer_fabric_does_not(self) -> None:
+        headers = self._auth_headers()
+
+        # Customer Fabric order -> stock remains 20.0
+        cust_order = self.client.post(
+            "/api/v1/orders",
+            headers=headers,
+            json={
+                "customer_id": self.customer_id,
+                "garment_type": "Shirt",
+                "fabric_source": "Customer Fabric",
+                "total_amount": 2500,
+                "advance_payment": 1000,
+            },
+        )
+        self.assertEqual(cust_order.status_code, 201)
+        self.assertEqual(cust_order.get_json()["remaining_amount"], 1500.0)
+        fab_after_cust = self.client.get(f"/api/v1/fabrics/{self.fabric_id}", headers=headers)
+        self.assertEqual(fab_after_cust.get_json()["quantity_meters"], 20.0)
+
+        # Shop Fabric order (3.5m) -> stock drops to 16.5
+        shop_order = self.client.post(
+            "/api/v1/orders",
+            headers=headers,
+            json={
+                "customer_id": self.customer_id,
+                "garment_type": "Suit",
+                "fabric_source": "Shop Fabric",
+                "fabric_id": self.fabric_id,
+                "fabric_meters_used": 3.5,
+                "total_amount": 10000,
+                "advance_payment": 4000,
+            },
+        )
+        self.assertEqual(shop_order.status_code, 201)
+        self.assertEqual(shop_order.get_json()["remaining_amount"], 6000.0)
+        fab_after_shop = self.client.get(f"/api/v1/fabrics/{self.fabric_id}", headers=headers)
+        self.assertEqual(fab_after_shop.get_json()["quantity_meters"], 16.5)
+
+    def test_invalid_and_negative_numeric_inputs_return_400(self) -> None:
+        headers = self._auth_headers()
+
+        bad_fabric = self.client.post(
+            "/api/v1/fabrics",
+            headers=headers,
+            json={"name": "Silk", "color": "Gold", "quantity_meters": -5, "unit_price": "abc"},
+        )
+        self.assertEqual(bad_fabric.status_code, 400)
+
+        bad_emp = self.client.post(
+            "/api/v1/employees",
+            headers=headers,
+            json={"name": "Salim", "phone": "9999999999", "role": "Cutter", "salary": -100},
+        )
+        self.assertEqual(bad_emp.status_code, 400)
+
+        bad_order = self.client.post(
+            "/api/v1/orders",
+            headers=headers,
+            json={
+                "customer_id": self.customer_id,
+                "garment_type": "Suit",
+                "fabric_source": "Customer Fabric",
+                "total_amount": "not-a-number",
+            },
+        )
+        self.assertEqual(bad_order.status_code, 400)
+
+    def test_unknown_api_route_returns_json_404(self) -> None:
+        headers = self._auth_headers()
+        for method in ("GET", "POST"):
+            resp = self.client.open("/api/v1/does-not-exist", method=method, headers=headers)
+            self.assertEqual(resp.status_code, 404)
+            self.assertEqual(resp.get_json(), {"error": "Not found"})
+
+
+if __name__ == "__main__":
+    unittest.main()

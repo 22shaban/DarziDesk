@@ -222,6 +222,7 @@ __marimo__/
 *.sqlite3
 .venv/
 backend/.venv/
+backend/.secret_key
 backend/__pycache__/
 frontend/node_modules/
 frontend/dist/

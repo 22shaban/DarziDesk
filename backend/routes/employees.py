@@ -1,7 +1,12 @@
 from flask import Blueprint
 
 from models import EMPLOYEE_STATUSES, Employee, db
-from utils.response import error_response, get_json_data, log_activity
+from utils.response import (
+    error_response,
+    get_json_data,
+    log_activity,
+    parse_non_negative_float,
+)
 
 
 employees_blueprint = Blueprint("employees", __name__, url_prefix="/employees")
@@ -34,11 +39,16 @@ def create_employee():
     if status not in EMPLOYEE_STATUSES:
         return error_response(f"status must be one of: {', '.join(EMPLOYEE_STATUSES)}.", 400)
 
+    try:
+        salary = parse_non_negative_float(data.get("salary"), "salary", 0.0)
+    except ValueError as exc:
+        return error_response(str(exc), 400)
+
     employee = Employee(
         name=name,
         phone=phone,
         role=role,
-        salary=float(data.get("salary", 0.0)),
+        salary=salary,
         status=status,
     )
     db.session.add(employee)
@@ -62,7 +72,12 @@ def update_employee(employee_id: int):
             setattr(employee, field, val)
 
     if "salary" in data:
-        employee.salary = float(data["salary"])
+        try:
+            employee.salary = parse_non_negative_float(data["salary"], "salary", 0.0)
+        except ValueError as exc:
+            db.session.rollback()
+            return error_response(str(exc), 400)
+
     if "status" in data:
         status = (data["status"] or "").strip()
         if status not in EMPLOYEE_STATUSES:
