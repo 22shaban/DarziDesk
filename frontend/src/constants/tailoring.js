@@ -12,14 +12,14 @@ export const ORDER_STATUSES = [
   'Delivered',
 ]
 
-export const STATUS_BADGE_MAP = {
-  New: 'info',
-  Measurements: 'info',
-  Cutting: 'info',
-  Stitching: 'warning',
-  'Quality Check': 'warning',
-  Ready: 'success',
-  Delivered: 'neutral',
+export const STATUS_COLORS = {
+  New: '#38BDF8',
+  Measurements: '#38BDF8',
+  Cutting: '#F59E0B',
+  Stitching: '#F59E0B',
+  'Quality Check': '#A78BFA',
+  Ready: '#10B981',
+  Delivered: '#94A3B8',
 }
 
 export const MEASUREMENT_TEMPLATES = {

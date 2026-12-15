@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { FiDownload } from 'react-icons/fi'
+import { Download } from 'lucide-react'
 import apiClient from '../api/client'
+import { StatusBadge } from '../components/ui/StatusBadge'
 import { formatCurrency } from '../constants/tailoring'
 
 function exportCsv(filename, headers, rows) {
   const escapeCell = (cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`
-  const csv = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join(
-    '\n'
-  )
+  const csv = [
+    headers.map(escapeCell).join(','),
+    ...rows.map((r) => r.map(escapeCell).join(',')),
+  ].join('\n')
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -86,37 +88,39 @@ function ReportsPage() {
   }
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-center justify-content-between">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
-            Reports — {shopName}
+          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Reports · {shopName}
           </h1>
-          <p className="text-muted small mb-0">
-            Business analytics for revenue, inventory valuation, orders, and tailor performance
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Analytics for revenue, inventory valuation, orders, and tailor performance
           </p>
         </div>
         <button
           type="button"
-          className="btn-gold"
           onClick={handleExportCsv}
           disabled={!reports}
+          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
         >
-          <FiDownload size={16} />
+          <Download className="w-4 h-4" />
           <span>Export CSV</span>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="dd-card d-flex flex-wrap gap-2 py-3">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-2 inline-flex flex-wrap gap-1.5">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`btn btn-sm ${
-              activeTab === tab.id ? 'btn-navy' : 'btn-light border text-secondary'
-            }`}
             onClick={() => setActiveTab(tab.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              activeTab === tab.id
+                ? 'bg-indigo-600 text-white'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+            }`}
           >
             {tab.label}
           </button>
@@ -124,50 +128,56 @@ function ReportsPage() {
       </div>
 
       {loading || !reports ? (
-        <div className="dd-card text-center py-4 text-muted">Loading reports...</div>
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-10 text-center text-xs text-zinc-500">
+          Loading reports...
+        </div>
       ) : (
-        <div className="dd-card">
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
           {activeTab === 'revenue' && (
-            <div className="d-flex flex-column gap-4">
-              <div className="row g-3">
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Total Revenue</div>
-                    <div className="h4 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                      {formatCurrency(reports.revenue.total_revenue)}
-                    </div>
+            <div className="space-y-5">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Total Revenue
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                    {formatCurrency(reports.revenue.total_revenue)}
                   </div>
                 </div>
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Advance Collected</div>
-                    <div className="h4 fw-bold mb-0 text-success">
-                      {formatCurrency(reports.revenue.total_advance)}
-                    </div>
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Advance Collected
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-emerald-500 mt-1">
+                    {formatCurrency(reports.revenue.total_advance)}
                   </div>
                 </div>
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Remaining Receivable</div>
-                    <div className="h4 fw-bold mb-0" style={{ color: '#c8a24d' }}>
-                      {formatCurrency(reports.revenue.total_remaining)}
-                    </div>
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Remaining Receivable
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-rose-500 mt-1">
+                    {formatCurrency(reports.revenue.total_remaining)}
                   </div>
                 </div>
               </div>
 
-              <table className="table table-hover align-middle mb-0 small">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="text-muted">
-                    <th>Garment Type</th>
-                    <th className="text-end">Revenue</th>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <th className="py-2">Garment Type</th>
+                    <th className="py-2 text-right">Revenue</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
                   {Object.entries(reports.revenue.by_garment || {}).map(([garment, amount]) => (
                     <tr key={garment}>
-                      <td className="fw-semibold">{garment}</td>
-                      <td className="text-end fw-semibold">{formatCurrency(amount)}</td>
+                      <td className="py-3 font-medium text-zinc-800 dark:text-zinc-200">
+                        {garment}
+                      </td>
+                      <td className="py-3 text-right font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                        {formatCurrency(amount)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -176,56 +186,64 @@ function ReportsPage() {
           )}
 
           {activeTab === 'inventory' && (
-            <div className="d-flex flex-column gap-4">
-              <div className="row g-3">
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Total Fabrics</div>
-                    <div className="h4 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                      {reports.inventory.total_fabrics}
-                    </div>
+            <div className="space-y-5">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Total Fabrics
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                    {reports.inventory.total_fabrics}
                   </div>
                 </div>
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Total Meters</div>
-                    <div className="h4 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                      {reports.inventory.total_meters} m
-                    </div>
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Total Meters
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">
+                    {reports.inventory.total_meters} m
                   </div>
                 </div>
-                <div className="col-4">
-                  <div className="p-3 rounded bg-light border">
-                    <div className="text-muted small fw-semibold">Inventory Valuation</div>
-                    <div className="h4 fw-bold mb-0 text-success">
-                      {formatCurrency(reports.inventory.inventory_value)}
-                    </div>
+                <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Inventory Valuation
+                  </div>
+                  <div className="font-mono-num text-xl font-bold text-emerald-500 mt-1">
+                    {formatCurrency(reports.inventory.inventory_value)}
                   </div>
                 </div>
               </div>
 
               <div>
-                <h2 className="h6 fw-bold mb-2" style={{ color: '#0f2140' }}>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
                   Low Stock Items ({reports.inventory.low_stock_items?.length || 0})
-                </h2>
-                <table className="table table-hover align-middle mb-0 small">
+                </div>
+                <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="text-muted">
-                      <th>Fabric</th>
-                      <th>Color</th>
-                      <th>Quantity</th>
-                      <th>Unit Price</th>
-                      <th>Value</th>
+                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <th className="py-2">Fabric</th>
+                      <th className="py-2">Color</th>
+                      <th className="py-2">Quantity</th>
+                      <th className="py-2">Unit Price</th>
+                      <th className="py-2 text-right">Value</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
                     {(reports.inventory.low_stock_items || []).map((f) => (
                       <tr key={f.id}>
-                        <td className="fw-semibold">{f.name}</td>
-                        <td>{f.color}</td>
-                        <td className="text-danger fw-semibold">{f.quantity_meters} m</td>
-                        <td>{formatCurrency(f.unit_price)}</td>
-                        <td>{formatCurrency(f.inventory_value)}</td>
+                        <td className="py-3 font-medium text-zinc-900 dark:text-zinc-100">
+                          {f.name}
+                        </td>
+                        <td className="py-3 text-zinc-600 dark:text-zinc-300">{f.color}</td>
+                        <td className="py-3 font-mono-num font-semibold text-rose-500">
+                          {f.quantity_meters} m
+                        </td>
+                        <td className="py-3 font-mono-num text-zinc-600 dark:text-zinc-300">
+                          {formatCurrency(f.unit_price)}
+                        </td>
+                        <td className="py-3 text-right font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                          {formatCurrency(f.inventory_value)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -235,22 +253,29 @@ function ReportsPage() {
           )}
 
           {activeTab === 'orders' && (
-            <div className="d-flex flex-column gap-3">
-              <div className="small text-muted">
-                Total Orders: <strong>{reports.orders.total_orders}</strong>
+            <div className="space-y-4">
+              <div className="text-xs text-zinc-500">
+                Total Orders:{' '}
+                <strong className="font-mono-num text-zinc-900 dark:text-zinc-100">
+                  {reports.orders.total_orders}
+                </strong>
               </div>
-              <table className="table table-hover align-middle mb-0 small">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="text-muted">
-                    <th>Workflow Stage</th>
-                    <th className="text-end">Orders</th>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <th className="py-2">Workflow Stage</th>
+                    <th className="py-2 text-right">Orders</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
                   {Object.entries(reports.orders.by_status || {}).map(([status, count]) => (
                     <tr key={status}>
-                      <td className="fw-semibold">{status}</td>
-                      <td className="text-end fw-semibold">{count}</td>
+                      <td className="py-3">
+                        <StatusBadge status={status} />
+                      </td>
+                      <td className="py-3 text-right font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                        {count}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -259,34 +284,36 @@ function ReportsPage() {
           )}
 
           {activeTab === 'employees' && (
-            <table className="table table-hover align-middle mb-0 small">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="text-muted">
-                  <th>Employee</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th>Assigned Orders</th>
-                  <th>Completed</th>
-                  <th className="text-end">Revenue Generated</th>
+                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <th className="py-2">Employee</th>
+                  <th className="py-2">Role</th>
+                  <th className="py-2">Status</th>
+                  <th className="py-2">Assigned</th>
+                  <th className="py-2">Completed</th>
+                  <th className="py-2 text-right">Revenue Generated</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
                 {(reports.employee_performance || []).map((e) => (
                   <tr key={e.id}>
-                    <td className="fw-semibold" style={{ color: '#0f2140' }}>
+                    <td className="py-3 font-semibold text-zinc-900 dark:text-zinc-100">
                       {e.name}
                     </td>
-                    <td>{e.role}</td>
-                    <td>
-                      <span
-                        className={`status-badge ${e.status === 'Active' ? 'success' : 'neutral'}`}
-                      >
-                        {e.status}
-                      </span>
+                    <td className="py-3 text-zinc-600 dark:text-zinc-300">{e.role}</td>
+                    <td className="py-3">
+                      <StatusBadge status={e.status} />
                     </td>
-                    <td>{e.assigned_orders}</td>
-                    <td>{e.completed_orders}</td>
-                    <td className="text-end fw-semibold">{formatCurrency(e.revenue_generated)}</td>
+                    <td className="py-3 font-mono-num text-zinc-700 dark:text-zinc-200">
+                      {e.assigned_orders}
+                    </td>
+                    <td className="py-3 font-mono-num text-zinc-700 dark:text-zinc-200">
+                      {e.completed_orders}
+                    </td>
+                    <td className="py-3 text-right font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                      {formatCurrency(e.revenue_generated)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

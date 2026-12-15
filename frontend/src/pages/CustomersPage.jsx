@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiEdit2, FiEye, FiPlus, FiSearch, FiX } from 'react-icons/fi'
+import { Eye, Pencil, Plus, Search, X } from 'lucide-react'
 import apiClient from '../api/client'
-import { STATUS_BADGE_MAP, formatCurrency } from '../constants/tailoring'
+import { Modal } from '../components/ui/Modal'
+import { StatusBadge } from '../components/ui/StatusBadge'
+import { formatCurrency } from '../constants/tailoring'
 
 const INITIAL_FORM = {
   name: '',
@@ -9,6 +11,9 @@ const INITIAL_FORM = {
   email: '',
   preferences: '',
 }
+
+const INPUT_CLS =
+  'w-full h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none transition-colors'
 
 function CustomersPage() {
   const [customers, setCustomers] = useState([])
@@ -99,272 +104,284 @@ function CustomersPage() {
   }
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-center justify-content-between">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
+          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
             Customers
           </h1>
-          <p className="text-muted small mb-0">
-            Manage client profiles, tailoring preferences, measurements, and order history
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Client directory, tailoring preferences, measurements, and order history
           </p>
         </div>
-        <button type="button" className="btn-gold" onClick={openAddModal}>
-          <FiPlus size={16} />
+        <button
+          type="button"
+          onClick={openAddModal}
+          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
           <span>Add Customer</span>
         </button>
       </div>
 
-      <div className="dd-card d-flex align-items-center justify-content-between">
-        <div className="search-input-box" style={{ width: 320 }}>
-          <FiSearch className="text-muted" size={15} />
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-3 flex items-center justify-between">
+        <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] w-80 focus-within:border-indigo-500">
+          <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
           <input
             type="text"
-            className="search-input"
+            className="w-full bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 outline-none"
             placeholder="Search by name, phone, or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <span className="text-muted small">{filteredCustomers.length} customers</span>
+        <span className="font-mono-num text-xs text-zinc-500">
+          {filteredCustomers.length} customers
+        </span>
       </div>
 
-      <div className="row g-3">
-        <div className={selectedCustomer ? 'col-7' : 'col-12'}>
-          <div className="dd-card">
-            {loading ? (
-              <div className="text-center py-4 text-muted">Loading customers...</div>
-            ) : filteredCustomers.length === 0 ? (
-              <div className="text-center py-4 text-muted">No customers found.</div>
-            ) : (
-              <div className="table-responsive">
-                <table className="table table-hover align-middle mb-0 small">
-                  <thead>
-                    <tr className="text-muted">
-                      <th>Name</th>
-                      <th>Phone</th>
-                      <th>Email</th>
-                      <th>Preferences</th>
-                      <th className="text-end">Actions</th>
+      <div className="grid grid-cols-12 gap-4">
+        <div
+          className={`${
+            selectedCustomer ? 'col-span-7' : 'col-span-12'
+          } rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden`}
+        >
+          {loading ? (
+            <div className="p-10 text-center text-xs text-zinc-500">Loading customers...</div>
+          ) : filteredCustomers.length === 0 ? (
+            <div className="p-10 text-center text-xs text-zinc-500">No customers found.</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <th className="py-2.5 px-4">Name</th>
+                    <th className="py-2.5 px-3">Phone</th>
+                    <th className="py-2.5 px-3">Email</th>
+                    <th className="py-2.5 px-3">Preferences</th>
+                    <th className="py-2.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
+                  {filteredCustomers.map((c) => (
+                    <tr
+                      key={c.id}
+                      className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
+                    >
+                      <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
+                        {c.name}
+                      </td>
+                      <td className="py-3 px-3 font-mono-num text-zinc-600 dark:text-zinc-300">
+                        {c.phone}
+                      </td>
+                      <td className="py-3 px-3 text-zinc-500 dark:text-zinc-400">
+                        {c.email || '—'}
+                      </td>
+                      <td className="py-3 px-3 text-zinc-500 dark:text-zinc-400">
+                        {c.preferences || '—'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openDetailDrawer(c.id)}
+                            title="View details"
+                            className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(c)}
+                            title="Edit customer"
+                            className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {filteredCustomers.map((c) => (
-                      <tr key={c.id}>
-                        <td className="fw-semibold" style={{ color: '#0f2140' }}>
-                          {c.name}
-                        </td>
-                        <td>{c.phone}</td>
-                        <td>{c.email || '—'}</td>
-                        <td className="text-muted">{c.preferences || '—'}</td>
-                        <td className="text-end">
-                          <div className="d-inline-flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light border"
-                              onClick={() => openDetailDrawer(c.id)}
-                              title="View details"
-                            >
-                              <FiEye size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light border"
-                              onClick={() => openEditModal(c)}
-                              title="Edit customer"
-                            >
-                              <FiEdit2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         {selectedCustomer && (
-          <div className="col-5">
-            <div className="dd-card d-flex flex-column gap-3">
-              <div className="d-flex align-items-start justify-content-between border-bottom pb-2">
+          <div className="col-span-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5 space-y-4">
+            <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+              <div>
+                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+                  {selectedCustomer.name}
+                </h2>
+                <div className="font-mono-num text-xs text-zinc-500 mt-0.5">
+                  {selectedCustomer.phone}
+                  {selectedCustomer.email ? ` · ${selectedCustomer.email}` : ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCustomer(null)}
+                aria-label="Close details"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {detailLoading ? (
+              <div className="text-xs text-zinc-500">Loading details...</div>
+            ) : (
+              <>
                 <div>
-                  <h2 className="h5 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                    {selectedCustomer.name}
-                  </h2>
-                  <div className="text-muted small">
-                    {selectedCustomer.phone}
-                    {selectedCustomer.email ? ` • ${selectedCustomer.email}` : ''}
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                    Preferences
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300">
+                    {selectedCustomer.preferences || 'No preferences recorded.'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-light"
-                  onClick={() => setSelectedCustomer(null)}
-                  aria-label="Close details"
-                >
-                  <FiX />
-                </button>
-              </div>
 
-              {detailLoading ? (
-                <div className="text-muted small">Loading details...</div>
-              ) : (
-                <>
-                  <div>
-                    <div className="small fw-semibold text-muted mb-1">Preferences</div>
-                    <div className="small bg-light p-2 rounded">
-                      {selectedCustomer.preferences || 'No preferences recorded.'}
-                    </div>
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                    Saved Measurements ({selectedCustomer.measurements?.length || 0})
                   </div>
-
-                  <div>
-                    <div className="small fw-semibold text-muted mb-2">
-                      Saved Measurements ({selectedCustomer.measurements?.length || 0})
+                  {selectedCustomer.measurements?.length ? (
+                    <div className="space-y-2">
+                      {selectedCustomer.measurements.map((m) => (
+                        <div
+                          key={m.id}
+                          className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs"
+                        >
+                          <div className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                            {m.garment_type}
+                          </div>
+                          <div className="font-mono-num text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {Object.entries(m.data_json || {})
+                              .map(([k, v]) => `${k}: ${v}"`)
+                              .join(' · ')}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    {selectedCustomer.measurements?.length ? (
-                      <div className="d-flex flex-column gap-2">
-                        {selectedCustomer.measurements.map((m) => (
-                          <div key={m.id} className="p-2 rounded border small">
-                            <div className="fw-semibold" style={{ color: '#0f2140' }}>
-                              {m.garment_type}
-                            </div>
-                            <div className="text-muted" style={{ fontSize: '0.78rem' }}>
-                              {Object.entries(m.data_json || {})
-                                .map(([k, v]) => `${k}: ${v}`)
-                                .join(' | ')}
+                  ) : (
+                    <div className="text-xs text-zinc-500">No saved measurements.</div>
+                  )}
+                </div>
+
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                    Order History ({selectedCustomer.orders?.length || 0})
+                  </div>
+                  {selectedCustomer.orders?.length ? (
+                    <div className="space-y-2">
+                      {selectedCustomer.orders.map((o) => (
+                        <div
+                          key={o.id}
+                          className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
+                        >
+                          <div>
+                            <span className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                              {o.order_number}
+                            </span>{' '}
+                            · {o.garment_type}
+                            <div className="font-mono-num text-[11px] text-zinc-500 mt-0.5">
+                              {formatCurrency(o.total_amount)}
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-muted small">No saved measurements.</div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="small fw-semibold text-muted mb-2">
-                      Order History ({selectedCustomer.orders?.length || 0})
+                          <StatusBadge status={o.status} />
+                        </div>
+                      ))}
                     </div>
-                    {selectedCustomer.orders?.length ? (
-                      <div className="d-flex flex-column gap-2">
-                        {selectedCustomer.orders.map((o) => (
-                          <div
-                            key={o.id}
-                            className="p-2 rounded border d-flex align-items-center justify-content-between small"
-                          >
-                            <div>
-                              <span className="fw-semibold">{o.order_number}</span> —{' '}
-                              {o.garment_type}
-                              <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                                {formatCurrency(o.total_amount)}
-                              </div>
-                            </div>
-                            <span
-                              className={`status-badge ${STATUS_BADGE_MAP[o.status] || 'neutral'}`}
-                            >
-                              {o.status}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-muted small">No order history yet.</div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
+                  ) : (
+                    <div className="text-xs text-zinc-500">No order history yet.</div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
 
-      {/* Add/Edit Customer Modal */}
-      {modalOpen && (
-        <div
-          className="modal d-block"
-          style={{ backgroundColor: 'rgba(10, 22, 43, 0.55)' }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: 12 }}>
-              <div className="modal-header border-bottom">
-                <h2 className="modal-title h5 fw-bold" style={{ color: '#0f2140' }}>
-                  {editingCustomer ? 'Edit Customer' : 'Add Customer'}
-                </h2>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-light"
-                  onClick={() => setModalOpen(false)}
-                  aria-label="Close"
-                >
-                  <FiX />
-                </button>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingCustomer ? 'Edit Customer' : 'Add Customer'}
+      >
+        <form onSubmit={handleSaveCustomer}>
+          <div className="p-5 space-y-3">
+            {formError && (
+              <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+                {formError}
               </div>
-              <form onSubmit={handleSaveCustomer}>
-                <div className="modal-body d-flex flex-column gap-3">
-                  {formError && <div className="alert alert-danger py-2 small">{formError}</div>}
-
-                  <div>
-                    <label className="form-label small fw-semibold">Full Name</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label small fw-semibold">Phone</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label small fw-semibold">Email (Optional)</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label small fw-semibold">Preferences</label>
-                    <textarea
-                      rows={3}
-                      className="form-control"
-                      placeholder="Fit, collar style, button preference..."
-                      value={form.preferences}
-                      onChange={(e) => setForm({ ...form, preferences: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div className="modal-footer border-top">
-                  <button
-                    type="button"
-                    className="btn btn-light border"
-                    onClick={() => setModalOpen(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn-gold" disabled={submitting}>
-                    {submitting ? 'Saving...' : 'Save Customer'}
-                  </button>
-                </div>
-              </form>
+            )}
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Full Name
+              </label>
+              <input
+                type="text"
+                className={INPUT_CLS}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Phone
+              </label>
+              <input
+                type="text"
+                className={`${INPUT_CLS} font-mono-num`}
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Email (Optional)
+              </label>
+              <input
+                type="email"
+                className={INPUT_CLS}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Preferences
+              </label>
+              <textarea
+                rows={3}
+                className="w-full p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none"
+                placeholder="Fit, collar style, button preference..."
+                value={form.preferences}
+                onChange={(e) => setForm({ ...form, preferences: e.target.value })}
+              />
             </div>
           </div>
-        </div>
-      )}
+          <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2 bg-zinc-50 dark:bg-zinc-900/40">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+            >
+              {submitting ? 'Saving...' : 'Save Customer'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

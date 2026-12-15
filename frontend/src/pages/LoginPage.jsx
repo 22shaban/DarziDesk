@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { Lock, Scissors, User } from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
 
 function LoginPage() {
@@ -30,65 +31,81 @@ function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="text-center mb-4 pb-3" style={{ borderBottom: '1px solid #d9d5cd' }}>
-          <div className="micro-label mb-2">Bespoke Atelier</div>
-          <h1 className="page-title mb-1" style={{ fontSize: '2.5rem' }}>
-            DarziDesk
-          </h1>
-          <p className="small mb-0" style={{ color: '#6e6a63' }}>
-            Tailor Shop Management System
-          </p>
+    <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#111114] p-8 shadow-2xl">
+        <div className="flex flex-col items-center text-center mb-7">
+          <div className="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white mb-4 shadow-lg shadow-indigo-600/20">
+            <Scissors className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-50">DarziDesk</h1>
+          <p className="text-xs text-zinc-400 mt-1">Tailor Shop Management System</p>
         </div>
 
         {error && (
-          <div className="alert alert-danger py-2 px-3 small" role="alert">
+          <div
+            className="mb-4 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label htmlFor="username" className="form-label micro-label">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="username" className="block text-xs font-medium text-zinc-300 mb-1.5">
               Username
             </label>
-            <input
-              id="username"
-              type="text"
-              className="form-control"
-              placeholder="Enter username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              autoFocus
-            />
+            <div className="relative">
+              <User className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                id="username"
+                type="text"
+                className="w-full h-10 pl-9 pr-3 rounded-lg border border-zinc-800 bg-[#09090B] text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 outline-none transition-colors"
+                placeholder="Enter username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
           </div>
 
-          <div className="mb-4">
-            <label htmlFor="password" className="form-label micro-label">
+          <div>
+            <label htmlFor="password" className="block text-xs font-medium text-zinc-300 mb-1.5">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              className="form-control"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                id="password"
+                type="password"
+                className="w-full h-10 pl-9 pr-3 rounded-lg border border-zinc-800 bg-[#09090B] text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 outline-none transition-colors"
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
           </div>
 
-          <button type="submit" className="btn-atelier w-100" disabled={submitting}>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full h-10 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors mt-2"
+          >
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <div className="mt-4 pt-3 text-center" style={{ borderTop: '1px solid #d9d5cd' }}>
-          <span className="small" style={{ color: '#6e6a63' }}>
-            Local dev credentials: <code>admin</code> / <code>admin123</code>
-          </span>
+        <div className="mt-6 pt-4 border-t border-zinc-800/80 text-center text-xs text-zinc-500">
+          Local dev credentials:{' '}
+          <code className="font-mono-num text-zinc-300 bg-zinc-900 px-1.5 py-0.5 rounded">
+            admin
+          </code>{' '}
+          /{' '}
+          <code className="font-mono-num text-zinc-300 bg-zinc-900 px-1.5 py-0.5 rounded">
+            admin123
+          </code>
         </div>
       </div>
     </div>

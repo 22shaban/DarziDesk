@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiEdit2, FiPlus, FiX } from 'react-icons/fi'
+import { Pencil, Plus } from 'lucide-react'
 import apiClient from '../api/client'
+import { Modal } from '../components/ui/Modal'
+import { StatusBadge } from '../components/ui/StatusBadge'
 import { GARMENT_TYPES, MEASUREMENT_TEMPLATES } from '../constants/tailoring'
 
 function buildTemplateValues(garmentType, existingData = {}) {
@@ -11,6 +13,9 @@ function buildTemplateValues(garmentType, existingData = {}) {
   })
   return result
 }
+
+const INPUT_CLS =
+  'w-full h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none transition-colors'
 
 function MeasurementsPage() {
   const [measurements, setMeasurements] = useState([])
@@ -118,27 +123,29 @@ function MeasurementsPage() {
   const templateFields = MEASUREMENT_TEMPLATES[garmentType] || MEASUREMENT_TEMPLATES.Shirt
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-center justify-content-between">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
+          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
             Measurements
           </h1>
-          <p className="text-muted small mb-0">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Garment-specific templates for Shirt, Suit, Blazer, Kurta, and Sherwani
           </p>
         </div>
-        <button type="button" className="btn-gold" onClick={openAddModal}>
-          <FiPlus size={16} />
+        <button
+          type="button"
+          onClick={openAddModal}
+          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
           <span>New Measurement</span>
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="dd-card d-flex flex-wrap align-items-center gap-3">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-3 flex flex-wrap items-center gap-3">
         <select
-          className="form-select"
-          style={{ width: 240 }}
+          className={`${INPUT_CLS} w-60`}
           value={customerFilter}
           onChange={(e) => setCustomerFilter(e.target.value)}
         >
@@ -151,8 +158,7 @@ function MeasurementsPage() {
         </select>
 
         <select
-          className="form-select"
-          style={{ width: 200 }}
+          className={`${INPUT_CLS} w-48`}
           value={garmentFilter}
           onChange={(e) => setGarmentFilter(e.target.value)}
         >
@@ -165,171 +171,169 @@ function MeasurementsPage() {
         </select>
       </div>
 
-      {/* Measurements Grid */}
       {loading ? (
-        <div className="dd-card text-center py-4 text-muted">Loading measurements...</div>
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-10 text-center text-xs text-zinc-500">
+          Loading measurements...
+        </div>
       ) : filteredMeasurements.length === 0 ? (
-        <div className="dd-card text-center py-4 text-muted">No measurement sets found.</div>
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-10 text-center text-xs text-zinc-500">
+          No measurement sets found.
+        </div>
       ) : (
-        <div className="row g-3">
+        <div className="grid grid-cols-3 gap-4">
           {filteredMeasurements.map((m) => (
-            <div key={m.id} className="col-4">
-              <div className="dd-card h-100 d-flex flex-column justify-content-between gap-3">
-                <div>
-                  <div className="d-flex align-items-start justify-content-between mb-2">
-                    <div>
-                      <span className="status-badge info mb-1">{m.garment_type}</span>
-                      <h2 className="h6 fw-bold mb-0" style={{ color: '#0f2140' }}>
-                        {m.customer_name}
-                      </h2>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-light border"
-                      onClick={() => openEditModal(m)}
-                      title="Edit measurement"
-                    >
-                      <FiEdit2 size={14} />
-                    </button>
+            <div
+              key={m.id}
+              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5 flex flex-col justify-between gap-4"
+            >
+              <div>
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <StatusBadge status={m.garment_type} className="mb-1.5" />
+                    <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                      {m.customer_name}
+                    </h2>
                   </div>
-
-                  <div className="row g-2 mt-2">
-                    {Object.entries(m.data_json || {}).map(([field, val]) => (
-                      <div key={field} className="col-6">
-                        <div className="p-2 rounded bg-light d-flex justify-content-between small">
-                          <span className="text-muted text-capitalize">{field}</span>
-                          <span className="fw-semibold" style={{ color: '#0f2140' }}>
-                            {val}&quot;
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(m)}
+                    title="Edit measurement"
+                    className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
-                {m.notes && (
-                  <div className="pt-2 border-top small text-muted">
-                    <strong>Notes:</strong> {m.notes}
-                  </div>
-                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {Object.entries(m.data_json || {}).map(([field, val]) => (
+                    <div
+                      key={field}
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-xs"
+                    >
+                      <span className="text-zinc-500 capitalize">{field}</span>
+                      <span className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                        {val}&quot;
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
+
+              {m.notes && (
+                <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">Notes:</span>{' '}
+                  {m.notes}
+                </div>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      {/* Add/Edit Measurement Modal */}
-      {modalOpen && (
-        <div
-          className="modal d-block"
-          style={{ backgroundColor: 'rgba(10, 22, 43, 0.55)' }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: 12 }}>
-              <div className="modal-header border-bottom">
-                <h2 className="modal-title h5 fw-bold" style={{ color: '#0f2140' }}>
-                  {editingMeasurement ? 'Edit Measurement Set' : 'New Measurement Set'}
-                </h2>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-light"
-                  onClick={() => setModalOpen(false)}
-                  aria-label="Close"
-                >
-                  <FiX />
-                </button>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingMeasurement ? 'Edit Measurement Set' : 'New Measurement Set'}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSave}>
+          <div className="p-5 space-y-4">
+            {formError && (
+              <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+                {formError}
               </div>
-              <form onSubmit={handleSave}>
-                <div className="modal-body d-flex flex-column gap-3">
-                  {formError && <div className="alert alert-danger py-2 small">{formError}</div>}
+            )}
 
-                  <div className="row g-3">
-                    <div className="col-6">
-                      <label className="form-label small fw-semibold">Customer</label>
-                      <select
-                        className="form-select"
-                        value={customerId}
-                        onChange={(e) => setCustomerId(e.target.value)}
-                        disabled={Boolean(editingMeasurement)}
-                        required
-                      >
-                        <option value="">Select customer...</option>
-                        {customers.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name} ({c.phone})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                  Customer
+                </label>
+                <select
+                  className={INPUT_CLS}
+                  value={customerId}
+                  onChange={(e) => setCustomerId(e.target.value)}
+                  disabled={Boolean(editingMeasurement)}
+                  required
+                >
+                  <option value="">Select customer...</option>
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.phone})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                  Garment Template
+                </label>
+                <select
+                  className={INPUT_CLS}
+                  value={garmentType}
+                  onChange={(e) => handleGarmentChange(e.target.value)}
+                >
+                  {GARMENT_TYPES.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-                    <div className="col-6">
-                      <label className="form-label small fw-semibold">Garment Template</label>
-                      <select
-                        className="form-select"
-                        value={garmentType}
-                        onChange={(e) => handleGarmentChange(e.target.value)}
-                      >
-                        {GARMENT_TYPES.map((g) => (
-                          <option key={g} value={g}>
-                            {g}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="small fw-semibold text-muted mb-2">
-                      {garmentType} Measurements (inches)
-                    </div>
-                    <div className="row g-2">
-                      {templateFields.map((field) => (
-                        <div key={field} className="col-4">
-                          <label className="form-label small text-capitalize mb-1">{field}</label>
-                          <input
-                            type="number"
-                            step="0.25"
-                            className="form-control form-control-sm"
-                            value={dataJson[field] ?? ''}
-                            onChange={(e) =>
-                              setDataJson({ ...dataJson, [field]: e.target.value })
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="form-label small fw-semibold">Tailoring Notes</label>
-                    <textarea
-                      rows={2}
-                      className="form-control"
-                      placeholder="Fit notes, posture adjustments, collar style..."
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                {garmentType} Measurements (inches)
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {templateFields.map((field) => (
+                  <div key={field}>
+                    <label className="block text-xs capitalize text-zinc-500 mb-1">{field}</label>
+                    <input
+                      type="number"
+                      step="0.25"
+                      className={`${INPUT_CLS} font-mono-num`}
+                      value={dataJson[field] ?? ''}
+                      onChange={(e) => setDataJson({ ...dataJson, [field]: e.target.value })}
                     />
                   </div>
-                </div>
-                <div className="modal-footer border-top">
-                  <button
-                    type="button"
-                    className="btn btn-light border"
-                    onClick={() => setModalOpen(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn-gold" disabled={submitting}>
-                    {submitting ? 'Saving...' : 'Save Measurements'}
-                  </button>
-                </div>
-              </form>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Tailoring Notes
+              </label>
+              <textarea
+                rows={2}
+                className="w-full p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none"
+                placeholder="Fit notes, posture adjustments, collar style..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2 bg-zinc-50 dark:bg-zinc-900/40">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+            >
+              {submitting ? 'Saving...' : 'Save Measurements'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

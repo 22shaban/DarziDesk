@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import { FiCheckCircle, FiDatabase, FiDownload, FiKey, FiSave, FiUser } from 'react-icons/fi'
+import { CheckCircle2, Database, Download, KeyRound, Save, User } from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
+
+const INPUT_CLS =
+  'w-full h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none transition-colors'
 
 function SettingsPage() {
   const [activeTab, setActiveTab] = useState('profile')
@@ -113,143 +116,144 @@ function SettingsPage() {
     }
   }
 
+  const tabs = [
+    { id: 'profile', label: 'Store Profile', icon: User },
+    { id: 'password', label: 'Change Password', icon: KeyRound },
+    { id: 'backup', label: 'Backup & Restore', icon: Database },
+  ]
+
   return (
-    <div className="d-flex flex-column gap-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="h4 fw-bold mb-1" style={{ color: '#0f2140' }}>
+        <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
           Settings
         </h1>
-        <p className="text-muted small mb-0">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
           Configure store profile, owner password, and local SQLite database backup
         </p>
       </div>
 
-      {/* Tabs (100% Local — no AWS Integration tab) */}
-      <div className="dd-card d-flex flex-wrap gap-2 py-3">
-        <button
-          type="button"
-          className={`btn btn-sm d-inline-flex align-items-center gap-2 ${
-            activeTab === 'profile' ? 'btn-navy' : 'btn-light border text-secondary'
-          }`}
-          onClick={() => {
-            setActiveTab('profile')
-            setStatusMsg('')
-            setErrorMsg('')
-          }}
-        >
-          <FiUser size={14} />
-          <span>Store Profile</span>
-        </button>
-
-        <button
-          type="button"
-          className={`btn btn-sm d-inline-flex align-items-center gap-2 ${
-            activeTab === 'password' ? 'btn-navy' : 'btn-light border text-secondary'
-          }`}
-          onClick={() => {
-            setActiveTab('password')
-            setStatusMsg('')
-            setErrorMsg('')
-          }}
-        >
-          <FiKey size={14} />
-          <span>Change Password</span>
-        </button>
-
-        <button
-          type="button"
-          className={`btn btn-sm d-inline-flex align-items-center gap-2 ${
-            activeTab === 'backup' ? 'btn-navy' : 'btn-light border text-secondary'
-          }`}
-          onClick={() => {
-            setActiveTab('backup')
-            setStatusMsg('')
-            setErrorMsg('')
-          }}
-        >
-          <FiDatabase size={14} />
-          <span>Backup &amp; Restore</span>
-        </button>
+      {/* Tabs */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-2 inline-flex flex-wrap gap-1.5">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              setActiveTab(id)
+              setStatusMsg('')
+              setErrorMsg('')
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              activeTab === id
+                ? 'bg-indigo-600 text-white'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
 
       {statusMsg && (
-        <div className="alert alert-success py-2 px-3 small d-flex align-items-center gap-2 mb-0">
-          <FiCheckCircle />
+        <div className="px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{statusMsg}</span>
         </div>
       )}
-      {errorMsg && <div className="alert alert-danger py-2 px-3 small mb-0">{errorMsg}</div>}
+      {errorMsg && (
+        <div className="px-4 py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+          {errorMsg}
+        </div>
+      )}
 
-      <div className="dd-card">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6">
         {activeTab === 'profile' && (
-          <form onSubmit={handleSaveProfile} className="row g-3" style={{ maxWidth: 680 }}>
-            <div className="col-6">
-              <label className="form-label small fw-semibold">Shop Name</label>
+          <form onSubmit={handleSaveProfile} className="grid grid-cols-2 gap-4 max-w-2xl">
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Shop Name
+              </label>
               <input
                 type="text"
-                className="form-control"
+                className={INPUT_CLS}
                 value={profile.shop_name}
                 onChange={(e) => setProfile({ ...profile, shop_name: e.target.value })}
                 required
               />
             </div>
-            <div className="col-6">
-              <label className="form-label small fw-semibold">Owner Name</label>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Owner Name
+              </label>
               <input
                 type="text"
-                className="form-control"
+                className={INPUT_CLS}
                 value={profile.owner_name}
                 onChange={(e) => setProfile({ ...profile, owner_name: e.target.value })}
               />
             </div>
-            <div className="col-6">
-              <label className="form-label small fw-semibold">Phone</label>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Phone
+              </label>
               <input
                 type="text"
-                className="form-control"
+                className={`${INPUT_CLS} font-mono-num`}
                 value={profile.phone}
                 onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
               />
             </div>
-            <div className="col-6">
-              <label className="form-label small fw-semibold">Email (Optional)</label>
+            <div>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Email (Optional)
+              </label>
               <input
                 type="email"
-                className="form-control"
+                className={INPUT_CLS}
                 value={profile.email}
                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
               />
             </div>
-            <div className="col-12">
-              <label className="form-label small fw-semibold">Address</label>
+            <div className="col-span-2">
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Address
+              </label>
               <input
                 type="text"
-                className="form-control"
+                className={INPUT_CLS}
                 value={profile.address}
                 onChange={(e) => setProfile({ ...profile, address: e.target.value })}
               />
             </div>
-            <div className="col-12">
-              <label className="form-label small fw-semibold">Shop Logo Upload</label>
-              <div className="d-flex align-items-center gap-3">
+            <div className="col-span-2">
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Shop Logo Upload
+              </label>
+              <div className="flex items-center gap-3">
                 <input
                   type="file"
                   accept="image/*"
-                  className="form-control"
                   onChange={handleLogoUpload}
+                  className="text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-zinc-200 dark:file:border-zinc-700 file:text-xs file:font-medium file:bg-zinc-100 dark:file:bg-zinc-800 file:text-zinc-700 dark:file:text-zinc-200"
                 />
                 {profile.logo_url && (
                   <img
                     src={profile.logo_url}
                     alt="Shop logo preview"
-                    style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 6 }}
+                    className="w-10 h-10 object-contain rounded-lg border border-zinc-200 dark:border-zinc-700"
                   />
                 )}
               </div>
             </div>
-            <div className="col-12 pt-2">
-              <button type="submit" className="btn-gold" disabled={saving}>
-                <FiSave size={15} />
+            <div className="col-span-2 pt-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
                 <span>{saving ? 'Saving...' : 'Save Store Profile'}</span>
               </button>
             </div>
@@ -257,42 +261,52 @@ function SettingsPage() {
         )}
 
         {activeTab === 'password' && (
-          <form onSubmit={handleChangePassword} className="d-flex flex-column gap-3" style={{ maxWidth: 420 }}>
+          <form onSubmit={handleChangePassword} className="space-y-3 max-w-md">
             <div>
-              <label className="form-label small fw-semibold">Current Password</label>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Current Password
+              </label>
               <input
                 type="password"
-                className="form-control"
+                className={INPUT_CLS}
                 value={passwords.current_password}
                 onChange={(e) => setPasswords({ ...passwords, current_password: e.target.value })}
                 required
               />
             </div>
             <div>
-              <label className="form-label small fw-semibold">New Password</label>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                New Password
+              </label>
               <input
                 type="password"
                 minLength={6}
-                className="form-control"
+                className={INPUT_CLS}
                 value={passwords.new_password}
                 onChange={(e) => setPasswords({ ...passwords, new_password: e.target.value })}
                 required
               />
             </div>
             <div>
-              <label className="form-label small fw-semibold">Confirm New Password</label>
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
+                Confirm New Password
+              </label>
               <input
                 type="password"
                 minLength={6}
-                className="form-control"
+                className={INPUT_CLS}
                 value={passwords.confirm_password}
                 onChange={(e) => setPasswords({ ...passwords, confirm_password: e.target.value })}
                 required
               />
             </div>
             <div className="pt-2">
-              <button type="submit" className="btn-gold" disabled={saving}>
-                <FiKey size={15} />
+              <button
+                type="submit"
+                disabled={saving}
+                className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
                 <span>{saving ? 'Updating...' : 'Update Password'}</span>
               </button>
             </div>
@@ -300,17 +314,24 @@ function SettingsPage() {
         )}
 
         {activeTab === 'backup' && (
-          <div className="d-flex flex-column gap-3" style={{ maxWidth: 520 }}>
-            <h2 className="h6 fw-bold mb-0" style={{ color: '#0f2140' }}>
+          <div className="space-y-3 max-w-lg">
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
               Local SQLite Database Backup
             </h2>
-            <p className="text-muted small mb-0">
-              Download a full copy of your local <code>darzidesk.db</code> SQLite database file for
-              safekeeping or offline transfer.
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              Download a full copy of your local{' '}
+              <code className="font-mono-num text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                darzidesk.db
+              </code>{' '}
+              SQLite database file for safekeeping or offline transfer.
             </p>
-            <div>
-              <button type="button" className="btn-gold" onClick={handleDownloadDb}>
-                <FiDownload size={16} />
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={handleDownloadDb}
+                className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Download className="w-4 h-4" />
                 <span>Download darzidesk.db</span>
               </button>
             </div>

@@ -1,558 +1,86 @@
-:root {
-  --dd-bg: #f5f3ef;
-  --dd-surface: #ffffff;
-  --dd-ink: #0d0d0d;
-  --dd-muted: #6e6a63;
-  --dd-border: #d9d5cd;
-  --dd-border-dark: #222222;
-  --dd-gridline: #e5e1d8;
-  --dd-ready: #1b4332;
-  --dd-crimson: #7f1d1d;
-  --dd-font-serif: 'Cormorant Garamond', Georgia, serif;
-  --dd-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-family: var(--dd-font-sans);
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #fafafa;
+    color: #09090b;
+    margin: 0;
+  }
+
+  .dark body {
+    background-color: #09090b;
+    color: #fafafa;
+  }
 }
 
-body {
-  margin: 0;
-  background-color: var(--dd-bg);
-  color: var(--dd-ink);
-  font-family: var(--dd-font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Editorial Serif Headings & Figures */
-h1,
-.h1,
-.editorial-heading,
-.sidebar-brand,
-.invoice-atelier-title,
-.kpi-value {
-  font-family: var(--dd-font-serif);
-  letter-spacing: -0.02em;
-  color: var(--dd-ink);
-}
-
-h1,
-.page-title {
-  font-size: 2.25rem;
-  font-weight: 400;
-  line-height: 1.08;
-  margin-bottom: 4px;
-}
-
-.section-title {
-  font-family: var(--dd-font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--dd-muted);
-}
-
-.micro-label {
-  font-family: var(--dd-font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--dd-muted);
-}
-
-/* Tabular numbers */
-.table td,
-.table th,
-.kpi-value,
-.tabular-nums {
+.font-mono-num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-#root {
-  min-height: 100vh;
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* Bootstrap Flat Overrides */
-.form-control,
-.form-select,
-.input-group-text,
-.btn,
-.modal-content,
-.dropdown-menu,
-.alert {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-.form-control,
-.form-select {
-  background-color: var(--dd-surface);
-  border: 1px solid var(--dd-border);
-  color: var(--dd-ink);
-  font-size: 13px;
-}
-
-.form-control:focus,
-.form-select:focus {
-  border-color: var(--dd-ink);
-  background-color: var(--dd-surface);
-}
-
-.dropdown-menu {
-  background-color: var(--dd-surface);
-  border: 1px solid var(--dd-ink);
-}
-
-.dropdown-item:hover,
-.dropdown-item:focus {
-  background-color: var(--dd-bg);
-  color: var(--dd-ink);
-}
-
-/* App Shell */
-.app-shell {
-  min-height: 100vh;
-  background-color: var(--dd-bg);
-}
-
-.app-content {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-color: var(--dd-bg);
-}
-
-.app-main {
-  flex: 1 0 auto;
-  padding: 36px 40px;
-}
-
-/* Sidebar — Stark Matte Black */
-.sidebar {
-  width: 260px;
-  min-width: 260px;
-  min-height: 100vh;
-  background-color: #0d0d0d;
-  color: #f5f3ef;
-  transition: width 0.2s ease, min-width 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  z-index: 100;
-  border-right: 1px solid var(--dd-border-dark);
-}
-
-.sidebar.collapsed {
-  width: 80px;
-  min-width: 80px;
-}
-
-.sidebar-header {
-  height: 68px;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--dd-border-dark);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #ffffff;
-  font-weight: 500;
-  font-size: 1.55rem;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.sidebar-brand-accent {
-  color: #f5f3ef;
-}
-
-.sidebar-toggle-btn {
+::-webkit-scrollbar-track {
   background: transparent;
-  border: 1px solid #333333;
-  color: #a8a299;
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.sidebar-toggle-btn:hover {
-  border-color: #ffffff;
-  color: #ffffff;
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 9999px;
 }
 
-.sidebar-nav {
-  padding: 20px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  overflow-y: auto;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.45);
 }
 
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 22px;
-  color: #8c877e;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  border-left: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-  white-space: nowrap;
-}
-
-.sidebar.collapsed .sidebar-link {
-  justify-content: center;
-  padding: 13px 0;
-}
-
-.sidebar-link:hover {
-  color: #f5f3ef;
-  background-color: rgba(255, 255, 255, 0.03);
-}
-
-.sidebar-link.active {
-  color: #ffffff;
-  border-left-color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.sidebar-link-icon {
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-/* Top Navbar — Seamless Bone with Hairline */
-.top-navbar {
-  height: 68px;
-  background-color: var(--dd-bg);
-  border-bottom: 1px solid var(--dd-border);
-  padding: 0 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 90;
-}
-
-.search-wrapper {
-  position: relative;
-  width: 340px;
-}
-
-.search-input-box {
-  display: flex;
-  align-items: center;
-  background-color: transparent;
-  border: none;
-  border-bottom: 1px solid var(--dd-border);
-  padding: 4px 0;
-  height: 36px;
-  transition: border-color 0.15s ease;
-}
-
-.search-input-box:focus-within {
-  border-bottom-color: var(--dd-ink);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  outline: none;
-  width: 100%;
-  font-size: 13px;
-  color: var(--dd-ink);
-  margin-left: 10px;
-}
-
-.search-input::placeholder {
-  color: var(--dd-muted);
-}
-
-.search-dropdown {
-  position: absolute;
-  top: 42px;
-  left: 0;
-  right: 0;
-  background: var(--dd-surface);
-  border: 1px solid var(--dd-ink);
-  padding: 8px;
-  max-height: 360px;
-  overflow-y: auto;
-  z-index: 200;
-}
-
-/* Stark Monochrome Buttons */
-.btn-atelier,
-.btn-gold,
-.btn-navy {
-  background-color: var(--dd-ink);
-  color: #ffffff;
-  border: 1px solid var(--dd-ink);
-  font-family: var(--dd-font-sans);
-  font-weight: 500;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  padding: 10px 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  text-decoration: none;
-}
-
-.btn-atelier:hover,
-.btn-gold:hover,
-.btn-navy:hover {
-  background-color: #292929;
-  border-color: #292929;
-  color: #ffffff;
-}
-
-.btn-atelier-outline {
-  background-color: transparent;
-  color: var(--dd-ink);
-  border: 1px solid var(--dd-ink);
-  font-family: var(--dd-font-sans);
-  font-weight: 500;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  padding: 9px 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  text-decoration: none;
-}
-
-.btn-atelier-outline:hover {
-  background-color: var(--dd-ink);
-  color: #ffffff;
-}
-
-.btn-whatsapp {
-  background-color: transparent;
-  color: var(--dd-ink);
-  border: 1px solid var(--dd-ink);
-  padding: 5px 10px;
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  white-space: nowrap;
-}
-
-.btn-whatsapp:hover {
-  background-color: var(--dd-ink);
-  color: #ffffff;
-}
-
-/* Architectural Surfaces */
-.dd-card {
-  background-color: var(--dd-surface);
-  border: 1px solid var(--dd-border);
-  padding: 24px 26px;
-}
-
-/* 4-Column Architectural KPI Hairline Grid */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background-color: var(--dd-surface);
-  border: 1px solid var(--dd-border);
-}
-
-.kpi-cell {
-  padding: 24px 26px;
-  border-right: 1px solid var(--dd-border);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.kpi-cell:last-child {
-  border-right: none;
-}
-
-.kpi-value {
-  font-size: 3rem;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--dd-ink);
-}
-
-/* Editorial Tables */
-.table {
-  margin-bottom: 0;
-  --bs-table-bg: transparent;
-  --bs-table-hover-bg: #f9f8f5;
-}
-
-.table > :not(caption) > * > * {
-  border-bottom: 1px solid var(--dd-border);
-  padding: 14px 12px;
-  vertical-align: middle;
-}
-
-.table thead th {
-  font-family: var(--dd-font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--dd-muted);
-  border-bottom: 1px solid var(--dd-ink);
-  padding: 12px 12px;
-}
-
-/* Minimalist Hairline Status Badges */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  border: 1px solid var(--dd-border);
-  background-color: transparent;
-  color: var(--dd-ink);
-  white-space: nowrap;
-}
-
-.status-badge.success {
-  border-color: var(--dd-ready);
-  color: var(--dd-ready);
-}
-
-.status-badge.danger {
-  border-color: var(--dd-crimson);
-  color: var(--dd-crimson);
-}
-
-.status-badge.warning {
-  border-color: var(--dd-ink);
-  color: var(--dd-ink);
-}
-
-.status-badge.info {
-  border-color: var(--dd-muted);
-  color: var(--dd-muted);
-}
-
-.status-badge.neutral {
-  border-color: var(--dd-border);
-  color: var(--dd-muted);
-}
-
-/* Auth Page */
-.auth-page {
-  min-height: 100vh;
-  background-color: #0d0d0d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.auth-card {
-  width: min(430px, 94vw);
-  background: var(--dd-bg);
-  border: 1px solid var(--dd-border);
-  padding: 44px 38px;
-}
-
-/* Savile Row / Atelier Invoice */
-.invoice-sheet {
-  padding: 40px 44px !important;
-  border: 1px solid var(--dd-ink);
-  background-color: var(--dd-surface);
-}
-
-.invoice-atelier-kicker {
-  font-family: var(--dd-font-sans);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--dd-muted);
-  font-weight: 500;
-}
-
-.invoice-hairline {
-  border-top: 1px solid var(--dd-ink);
-}
-
-/* Footer */
-.app-footer {
-  padding: 18px 40px;
-  border-top: 1px solid var(--dd-border);
-  background-color: var(--dd-bg);
-  color: var(--dd-muted);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-/* Print Styles for Invoices */
+/* Print Styles for Invoices — Crisp White-Paper Atelier Receipt */
 @media print {
-  .sidebar,
-  .top-navbar,
-  .app-footer,
-  .no-print {
+  .no-print,
+  aside,
+  header,
+  footer {
     display: none !important;
   }
 
-  .app-shell,
-  .app-content,
-  .app-main {
-    display: block !important;
-    padding: 0 !important;
-    margin: 0 !important;
+  html,
+  body,
+  .dark body {
     background: #ffffff !important;
+    color: #09090b !important;
   }
 
-  .invoice-sheet {
-    border: none !important;
+  main {
     padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .invoice-print-sheet {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .invoice-print-sheet * {
+    color: #09090b !important;
+    border-color: #e4e4e7 !important;
   }
 }

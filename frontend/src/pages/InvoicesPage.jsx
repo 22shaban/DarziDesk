@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FiPrinter, FiScissors } from 'react-icons/fi'
+import { Printer, Scissors } from 'lucide-react'
 import apiClient from '../api/client'
-import { STATUS_BADGE_MAP, formatCurrency } from '../constants/tailoring'
+import { StatusBadge } from '../components/ui/StatusBadge'
+import { formatCurrency } from '../constants/tailoring'
 
 function InvoicesPage() {
   const [orders, setOrders] = useState([])
@@ -32,188 +33,195 @@ function InvoicesPage() {
   }, [loadData])
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex align-items-end justify-content-between pb-2 no-print" style={{ borderBottom: '1px solid var(--dd-border)' }}>
+    <div className="space-y-5">
+      <div className="no-print flex items-center justify-between">
         <div>
-          <div className="micro-label mb-1">Client Billing</div>
-          <h1 className="page-title mb-0">Invoices</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Invoices
+          </h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Select an order to preview or print a clean customer receipt
+          </p>
         </div>
         {selectedOrder && (
           <button
             type="button"
-            className="btn-atelier"
             onClick={() => window.print()}
+            className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <FiPrinter size={14} />
+            <Printer className="w-4 h-4" />
             <span>Print Invoice</span>
           </button>
         )}
       </div>
 
       {loading ? (
-        <div className="dd-card text-center py-4 micro-label">Loading invoices...</div>
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-10 text-center text-xs text-zinc-500">
+          Loading invoices...
+        </div>
       ) : (
-        <div className="row g-4">
-          {/* Order selector list (hidden when printing) */}
-          <div className="col-4 no-print">
-            <div className="dd-card">
-              <div className="section-title mb-3">Select Order</div>
-              <div className="d-flex flex-column gap-2">
-                {orders.map((o) => {
-                  const isSelected = selectedOrder?.id === o.id
-                  return (
-                    <button
-                      key={o.id}
-                      type="button"
-                      className="text-start p-3 w-100"
-                      style={{
-                        backgroundColor: isSelected ? '#f5f3ef' : '#ffffff',
-                        border: isSelected ? '1px solid #0d0d0d' : '1px solid #d9d5cd',
-                      }}
-                      onClick={() => setSelectedOrder(o)}
-                    >
-                      <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span className="fw-semibold small tabular-nums" style={{ color: '#0d0d0d' }}>
-                          {o.order_number}
-                        </span>
-                        <span className={`status-badge ${STATUS_BADGE_MAP[o.status] || 'neutral'}`}>
-                          {o.status}
-                        </span>
-                      </div>
-                      <div className="small" style={{ color: '#0d0d0d' }}>{o.customer_name}</div>
-                      <div className="tabular-nums" style={{ fontSize: '12px', color: '#6e6a63' }}>
-                        {o.garment_type} • {formatCurrency(o.total_amount)}
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
+        <div className="grid grid-cols-12 gap-4">
+          {/* Order selector list */}
+          <div className="no-print col-span-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-4 space-y-2.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Select Order
+            </div>
+            <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
+              {orders.map((o) => {
+                const isSelected = selectedOrder?.id === o.id
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setSelectedOrder(o)}
+                    className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                      isSelected
+                        ? 'border-indigo-500 bg-indigo-500/5 dark:bg-indigo-500/10'
+                        : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-mono-num text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {o.order_number}
+                      </span>
+                      <StatusBadge status={o.status} />
+                    </div>
+                    <div className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {o.customer_name}
+                    </div>
+                    <div className="font-mono-num text-[11px] text-zinc-500 mt-0.5">
+                      {o.garment_type} · {formatCurrency(o.total_amount)}
+                    </div>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
           {/* Printable Invoice Sheet */}
-          <div className="col-8">
+          <div className="col-span-8">
             {selectedOrder ? (
-              <div className="dd-card invoice-sheet">
-                <div className="d-flex justify-content-between align-items-start pb-4 mb-4" style={{ borderBottom: '1px solid #0d0d0d' }}>
-                  <div className="d-flex align-items-center gap-3">
+              <div className="invoice-print-sheet rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-8">
+                <div className="flex items-start justify-between pb-6 mb-6 border-b border-zinc-200 dark:border-zinc-800">
+                  <div className="flex items-center gap-3.5">
                     {profile?.logo_url ? (
                       <img
                         src={profile.logo_url}
                         alt={profile.shop_name}
-                        style={{ width: 56, height: 56, objectFit: 'contain' }}
+                        className="w-12 h-12 object-contain rounded-lg"
                       />
                     ) : (
-                      <div
-                        className="d-flex align-items-center justify-content-center"
-                        style={{ width: 48, height: 48, backgroundColor: '#0d0d0d', color: '#ffffff' }}
-                      >
-                        <FiScissors size={20} />
+                      <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <Scissors className="w-5 h-5" />
                       </div>
                     )}
                     <div>
-                      <div className="invoice-atelier-kicker mb-1">Bespoke Atelier</div>
-                      <h2 className="h2 fw-normal mb-1 invoice-atelier-title" style={{ color: '#0d0d0d' }}>
+                      <div className="text-[10px] font-semibold uppercase tracking-widest text-indigo-500 mb-0.5">
+                        Bespoke Tailoring
+                      </div>
+                      <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
                         {profile?.shop_name || "Royal Men's Tailor"}
                       </h2>
-                      <div className="small" style={{ color: '#6e6a63' }}>{profile?.address || 'Shop Address'}</div>
-                      <div className="small tabular-nums" style={{ color: '#6e6a63' }}>
+                      <div className="text-xs text-zinc-500">{profile?.address || 'Shop Address'}</div>
+                      <div className="font-mono-num text-xs text-zinc-500">
                         {profile?.phone}
-                        {profile?.email ? ` • ${profile.email}` : ''}
+                        {profile?.email ? ` · ${profile.email}` : ''}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-end">
-                    <div className="invoice-atelier-kicker mb-1">Official Receipt</div>
-                    <div className="h3 fw-normal mb-1 tabular-nums editorial-heading" style={{ color: '#0d0d0d' }}>
+                  <div className="text-right">
+                    <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+                      Invoice
+                    </div>
+                    <div className="font-mono-num text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">
                       #{selectedOrder.order_number}
                     </div>
-                    <div className="small tabular-nums" style={{ color: '#6e6a63' }}>
+                    <div className="font-mono-num text-xs text-zinc-500 mt-1">
                       Delivery: {selectedOrder.delivery_date || '—'}
                     </div>
                   </div>
                 </div>
 
-                <div className="row mb-4">
-                  <div className="col-6">
-                    <div className="text-uppercase text-muted fw-semibold mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
                       Billed To
                     </div>
-                    <div className="fw-bold fs-6" style={{ color: '#0f2140' }}>
+                    <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                       {selectedOrder.customer_name}
                     </div>
                   </div>
-                  <div className="col-6 text-end">
-                    <div className="text-uppercase text-muted fw-semibold mb-1" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
-                      Master Tailor
+                  <div className="text-right">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                      Assigned Tailor
                     </div>
-                    <div className="fw-semibold">
+                    <div className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
                       {selectedOrder.employee_name || 'Shop Master'}
                     </div>
                   </div>
                 </div>
 
-                <table className="table align-middle mb-4 small">
+                <table className="w-full text-left border-collapse mb-6">
                   <thead>
-                    <tr>
-                      <th>Garment</th>
-                      <th>Fabric &amp; Craft</th>
-                      <th>Stage</th>
-                      <th className="text-end">Amount</th>
+                    <tr className="border-y border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <th className="py-2.5">Garment</th>
+                      <th className="py-2.5">Fabric Source</th>
+                      <th className="py-2.5">Stage</th>
+                      <th className="py-2.5 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td className="fw-semibold">{selectedOrder.garment_type}</td>
-                      <td>
+                  <tbody className="text-xs">
+                    <tr className="border-b border-zinc-200 dark:border-zinc-800">
+                      <td className="py-3.5 font-semibold text-zinc-900 dark:text-zinc-100">
+                        {selectedOrder.garment_type}
+                      </td>
+                      <td className="py-3.5 text-zinc-600 dark:text-zinc-300">
                         {selectedOrder.fabric_source}
                         {selectedOrder.fabric_name
                           ? ` — ${selectedOrder.fabric_name} (${selectedOrder.fabric_meters_used}m)`
                           : ''}
                       </td>
-                      <td>{selectedOrder.status}</td>
-                      <td className="text-end fw-semibold tabular-nums">
+                      <td className="py-3.5 text-zinc-600 dark:text-zinc-300">
+                        {selectedOrder.status}
+                      </td>
+                      <td className="py-3.5 text-right font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
                         {formatCurrency(selectedOrder.total_amount)}
                       </td>
                     </tr>
                   </tbody>
                 </table>
 
-                <div className="row justify-content-end">
-                  <div className="col-5">
-                    <div className="d-flex justify-content-between py-2 border-bottom small">
-                      <span className="text-muted">Total Amount</span>
-                      <span className="fw-semibold tabular-nums">
+                <div className="flex justify-end">
+                  <div className="w-64 space-y-2 text-xs">
+                    <div className="flex justify-between py-1.5 border-b border-zinc-200 dark:border-zinc-800">
+                      <span className="text-zinc-500">Total Amount</span>
+                      <span className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
                         {formatCurrency(selectedOrder.total_amount)}
                       </span>
                     </div>
-                    <div className="d-flex justify-content-between py-2 border-bottom small">
-                      <span className="text-muted">Advance Paid</span>
-                      <span className="fw-semibold text-success tabular-nums">
+                    <div className="flex justify-between py-1.5 border-b border-zinc-200 dark:border-zinc-800">
+                      <span className="text-zinc-500">Advance Paid</span>
+                      <span className="font-mono-num font-semibold text-emerald-500">
                         {formatCurrency(selectedOrder.advance_payment)}
                       </span>
                     </div>
-                    <div className="d-flex justify-content-between py-3 mt-1 invoice-hairline">
-                      <span className="fw-bold" style={{ color: '#0f2140' }}>
-                        Balance Due
-                      </span>
-                      <span className="h5 fw-bold mb-0 tabular-nums" style={{ color: '#0f2140' }}>
+                    <div className="flex justify-between pt-2">
+                      <span className="font-bold text-zinc-900 dark:text-zinc-50">Balance Due</span>
+                      <span className="font-mono-num text-base font-bold text-zinc-900 dark:text-zinc-50">
                         {formatCurrency(selectedOrder.remaining_amount)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 invoice-hairline d-flex justify-content-between align-items-center text-muted small">
+                <div className="mt-10 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
                   <span>Thank you for choosing {profile?.shop_name || "Royal Men's Tailor"}.</span>
-                  <span className="invoice-atelier-kicker" style={{ color: '#64748b' }}>
-                    Handcrafted Tailoring
-                  </span>
+                  <span>Handcrafted Tailoring</span>
                 </div>
               </div>
             ) : (
-              <div className="dd-card text-center py-5 text-muted">
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-12 text-center text-xs text-zinc-500">
                 No orders available to generate an invoice.
               </div>
             )}
