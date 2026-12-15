@@ -15,7 +15,7 @@ function buildTemplateValues(garmentType, existingData = {}) {
 }
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none transition-colors'
+  'w-full h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white dark:bg-[#141F19] text-xs text-[#203228] dark:text-[#F7E4E8] focus:border-[#355342] outline-none transition-colors'
 
 function MeasurementsPage() {
   const [measurements, setMeasurements] = useState([])
@@ -124,26 +124,24 @@ function MeasurementsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Measurements
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Garment-specific templates for Shirt, Suit, Blazer, Kurta, and Sherwani
-          </p>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+            03 / Garment Specs
+          </div>
+          <h1 className="font-display text-4xl font-bold tracking-tight">Measurements</h1>
         </div>
         <button
           type="button"
           onClick={openAddModal}
-          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>New Measurement</span>
         </button>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-3 flex flex-wrap items-center gap-3">
+      <div className="sonder-card p-3 flex flex-wrap items-center gap-3">
         <select
           className={`${INPUT_CLS} w-60`}
           value={customerFilter}

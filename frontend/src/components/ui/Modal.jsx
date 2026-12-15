@@ -26,27 +26,25 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-lg', c
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#203228]/70 backdrop-blur-xs"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`relative z-10 w-full ${maxWidth} rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-900 dark:text-zinc-50 shadow-2xl overflow-hidden`}
+            className={`sonder-card relative z-10 w-full ${maxWidth} shadow-2xl overflow-hidden text-[#203228] dark:text-[#F7E4E8]`}
           >
-            <div className="flex items-start justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-start justify-between px-5 py-4 border-b border-[#355342]/25 bg-[#F7E4E8]/50 dark:bg-[#141F19]/60">
               <div>
-                <h2 className="text-base font-semibold tracking-tight">{title}</h2>
-                {subtitle && (
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{subtitle}</p>
-                )}
+                <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
+                {subtitle && <p className="text-xs opacity-70 mt-0.5">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-[#D7DDD9]/60 dark:hover:bg-[#23362C] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

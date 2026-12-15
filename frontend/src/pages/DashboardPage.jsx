@@ -57,8 +57,8 @@ function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-12 text-center text-sm text-zinc-500">
-        Loading command center...
+      <div className="sonder-card p-12 text-center text-sm opacity-60">
+        Loading atelier overview...
       </div>
     )
   }
@@ -66,7 +66,7 @@ function DashboardPage() {
   if (error || !summary) {
     return (
       <div
-        className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-400"
+        className="rounded-lg border border-[#824953]/40 bg-[#824953]/10 p-4 text-sm text-[#824953]"
         role="alert"
       >
         {error || 'Dashboard data unavailable.'}
@@ -88,27 +88,28 @@ function DashboardPage() {
 
   const kpiCards = [
     {
+      index: '01',
       label: 'Active Orders',
       value: kpis.active_orders,
       context: `${readyCount} ready for pickup`,
       icon: Package,
-      accent: 'text-sky-500 bg-sky-500/10 border-sky-500/20',
     },
     {
+      index: '02',
       label: 'Monthly Revenue',
       value: formatCurrency(kpis.monthly_revenue),
       context: 'Current billing month',
       icon: IndianRupee,
-      accent: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
     },
     {
+      index: '03',
       label: 'Inventory Value',
       value: formatCurrency(kpis.inventory_value),
       context: 'Active shop fabric stock',
       icon: Layers,
-      accent: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
     },
     {
+      index: '04',
       label: 'Low Stock Items',
       value: kpis.low_stock_count,
       context:
@@ -116,26 +117,21 @@ function DashboardPage() {
           ? `${kpis.low_stock_count} fabrics below threshold`
           : 'All stock healthy',
       icon: AlertTriangle,
-      accent:
-        kpis.low_stock_count > 0
-          ? 'text-rose-500 bg-rose-500/10 border-rose-500/20'
-          : 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20',
-      valueClass: kpis.low_stock_count > 0 ? 'text-rose-500' : '',
+      isAlert: kpis.low_stock_count > 0,
     },
   ]
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Editorial Header */}
+      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Dashboard
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Real-time overview for {shopName}
-          </p>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+            00 / Studio Overview
+          </div>
+          <h1 className="font-display text-4xl font-bold tracking-tight">Dashboard</h1>
         </div>
+        <div className="text-xs font-semibold uppercase tracking-widest opacity-70">{shopName}</div>
       </div>
 
       {/* 4 Scannable KPI Cards */}
@@ -145,26 +141,30 @@ function DashboardPage() {
           return (
             <div
               key={card.label}
-              className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-4 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+              className="sonder-card p-5 hover:border-[#355342] transition-colors"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  {card.label}
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#355342] dark:text-[#D7DDD9]/70">
+                  {card.index} / {card.label}
                 </span>
                 <div
-                  className={`w-8 h-8 rounded-lg border flex items-center justify-center ${card.accent}`}
+                  className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
+                    card.isAlert
+                      ? 'bg-[#824953]/15 border-[#824953]/40 text-[#824953]'
+                      : 'bg-[#D7DDD9]/60 dark:bg-[#23362C] border-[#355342]/25 text-[#355342] dark:text-[#F7E4E8]'
+                  }`}
                 >
                   <Icon className="w-4 h-4" strokeWidth={1.75} />
                 </div>
               </div>
               <div
                 className={`text-2xl font-bold font-mono-num tracking-tight ${
-                  card.valueClass || 'text-zinc-900 dark:text-zinc-50'
+                  card.isAlert ? 'text-[#824953] dark:text-rose-400' : ''
                 }`}
               >
                 {card.value}
               </div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{card.context}</div>
+              <div className="text-xs opacity-65 mt-1">{card.context}</div>
             </div>
           )
         })}
@@ -172,65 +172,65 @@ function DashboardPage() {
 
       {/* Visual Pipeline & Revenue Row */}
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-7 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
+        <div className="col-span-7 sonder-card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Revenue Overview
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355342] dark:text-[#D7DDD9]/80">
+              01 / Revenue Overview
             </h2>
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueOverview} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
+                  <linearGradient id="sonderRevGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#355342" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#355342" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  stroke={theme === 'dark' ? '#27272A' : '#E4E4E7'}
+                  stroke={theme === 'dark' ? 'rgba(215,221,217,0.12)' : 'rgba(53,83,66,0.14)'}
                   strokeDasharray="3 3"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: 11, fill: '#A1A1AA' }}
+                  tick={{ fontSize: 11, fill: theme === 'dark' ? '#D7DDD9' : '#355342' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#A1A1AA' }}
+                  tick={{ fontSize: 11, fill: theme === 'dark' ? '#D7DDD9' : '#355342' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   formatter={(val) => formatCurrency(val)}
                   contentStyle={{
-                    backgroundColor: theme === 'dark' ? '#18181B' : '#FFFFFF',
-                    border: `1px solid ${theme === 'dark' ? '#27272A' : '#E4E4E7'}`,
+                    backgroundColor: theme === 'dark' ? '#1B2A22' : '#FFFFFF',
+                    border: '1px solid #355342',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: theme === 'dark' ? '#FAFAFA' : '#09090B',
+                    color: theme === 'dark' ? '#F7E4E8' : '#203228',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#6366F1"
-                  strokeWidth={2}
-                  fill="url(#revGrad)"
+                  stroke="#355342"
+                  strokeWidth={2.5}
+                  fill="url(#sonderRevGrad)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="col-span-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
+        <div className="col-span-5 sonder-stone-card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Order Pipeline Breakdown
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#203228] dark:text-[#F7E4E8]">
+              02 / Order Pipeline
             </h2>
-            <span className="font-mono-num text-xs text-zinc-400">
+            <span className="font-mono-num text-xs font-semibold opacity-75">
               {totalPipelineOrders} total
             </span>
           </div>
@@ -238,7 +238,7 @@ function DashboardPage() {
             {ORDER_STATUSES.map((status) => {
               const count = statusBreakdown[status] || 0
               const pct = Math.round((count / totalPipelineOrders) * 100)
-              const color = STATUS_COLORS[status] || '#94A3B8'
+              const color = STATUS_COLORS[status] || '#355342'
               return (
                 <div key={status} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
@@ -247,15 +247,13 @@ function DashboardPage() {
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: color }}
                       />
-                      <span className="text-zinc-700 dark:text-zinc-200 font-medium">
-                        {status}
-                      </span>
+                      <span className="font-medium">{status}</span>
                     </div>
-                    <span className="font-mono-num text-zinc-500 dark:text-zinc-400">
+                    <span className="font-mono-num opacity-75">
                       {count} <span className="text-[10px]">({pct}%)</span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-white/70 dark:bg-[#141F19] overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${pct}%`, backgroundColor: color }}
@@ -271,14 +269,14 @@ function DashboardPage() {
       {/* Actionable Bottom Row */}
       <div className="grid grid-cols-12 gap-4">
         {/* Recent Orders */}
-        <div className="col-span-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
-            Recent Orders
+        <div className="col-span-6 sonder-card p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355342] dark:text-[#D7DDD9]/80 mb-3">
+            03 / Recent Orders
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-[#355342]/25 text-[11px] font-semibold uppercase tracking-wider opacity-65">
                   <th className="py-2 pr-3">Order</th>
                   <th className="py-2 pr-3">Customer</th>
                   <th className="py-2 pr-3">Garment</th>
@@ -286,35 +284,29 @@ function DashboardPage() {
                   <th className="py-2 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
+              <tbody className="divide-y divide-[#355342]/15 text-xs">
                 {recentOrders.map((order) => {
                   const stageIdx = ORDER_STATUSES.indexOf(order.status) + 1
                   return (
                     <tr
                       key={order.id}
-                      className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
+                      className="hover:bg-[#F7E4E8]/40 dark:hover:bg-[#23362C]/50 transition-colors"
                     >
                       <td className="py-2.5 pr-3">
-                        <div className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
-                          {order.order_number}
-                        </div>
-                        <div className="w-12 h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 mt-1 overflow-hidden">
+                        <div className="font-mono-num font-semibold">{order.order_number}</div>
+                        <div className="w-12 h-1 rounded-full bg-[#D7DDD9] dark:bg-[#141F19] mt-1 overflow-hidden">
                           <div
                             className="h-full rounded-full"
                             style={{
                               width: `${Math.round((stageIdx / ORDER_STATUSES.length) * 100)}%`,
-                              backgroundColor: STATUS_COLORS[order.status] || '#6366F1',
+                              backgroundColor: STATUS_COLORS[order.status] || '#355342',
                             }}
                           />
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3 text-zinc-700 dark:text-zinc-200 font-medium">
-                        {order.customer_name}
-                      </td>
-                      <td className="py-2.5 pr-3 text-zinc-500 dark:text-zinc-400">
-                        {order.garment_type}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right font-mono-num font-medium text-zinc-900 dark:text-zinc-100">
+                      <td className="py-2.5 pr-3 font-medium">{order.customer_name}</td>
+                      <td className="py-2.5 pr-3 opacity-75">{order.garment_type}</td>
+                      <td className="py-2.5 pr-3 text-right font-mono-num font-semibold">
                         {formatCurrency(order.total_amount)}
                       </td>
                       <td className="py-2.5 text-right">
@@ -329,18 +321,18 @@ function DashboardPage() {
         </div>
 
         {/* Ready for Pickup */}
-        <div className="col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
+        <div className="col-span-3 sonder-card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Ready for Pickup
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355342] dark:text-[#D7DDD9]/80">
+              04 / Ready for Pickup
             </h2>
-            <span className="font-mono-num text-xs text-emerald-500 font-semibold">
+            <span className="font-mono-num text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
               {readyForPickup.length}
             </span>
           </div>
           <div className="space-y-2.5">
             {readyForPickup.length === 0 ? (
-              <div className="py-6 text-center text-xs text-zinc-500">
+              <div className="py-6 text-center text-xs opacity-60">
                 No orders ready for pickup.
               </div>
             ) : (
@@ -355,13 +347,11 @@ function DashboardPage() {
                 return (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181B] flex items-center justify-between gap-2"
+                    className="p-3 rounded-lg border border-[#355342]/20 bg-[#D7DDD9]/45 dark:bg-[#23362C] flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                        {item.customer_name}
-                      </div>
-                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs font-semibold truncate">{item.customer_name}</div>
+                      <div className="text-[11px] opacity-70">
                         {item.garment_type} ·{' '}
                         <span className="font-mono-num">{item.order_number}</span>
                       </div>
@@ -371,9 +361,9 @@ function DashboardPage() {
                         href={waUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-zinc-950 border border-emerald-500/30 text-[11px] font-semibold transition-colors"
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#355342] hover:bg-[#203228] text-[#F7E4E8] text-[10px] font-semibold uppercase tracking-wider transition-colors"
                       >
-                        <MessageCircle className="w-3 h-3" strokeWidth={2} />
+                        <MessageCircle className="w-3 h-3 text-emerald-300" strokeWidth={2} />
                         <span>WhatsApp</span>
                         <ArrowUpRight className="w-3 h-3" strokeWidth={2} />
                       </a>
@@ -386,22 +376,20 @@ function DashboardPage() {
         </div>
 
         {/* Recent Activity */}
-        <div className="col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
-            Recent Activity
+        <div className="col-span-3 sonder-card p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355342] dark:text-[#D7DDD9]/80 mb-3">
+            05 / Recent Activity
           </h2>
           <div className="space-y-3">
             {recentActivity.map((item) => (
               <div key={item.id} className="flex items-start gap-2.5 text-xs">
                 <CheckCircle2
                   className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
-                    item.type === 'notification' ? 'text-emerald-500' : 'text-zinc-400'
+                    item.type === 'notification' ? 'text-emerald-600 dark:text-emerald-400' : 'opacity-50'
                   }`}
                   strokeWidth={2}
                 />
-                <span className="text-zinc-700 dark:text-zinc-300 leading-snug">
-                  {item.message}
-                </span>
+                <span className="leading-snug opacity-85">{item.message}</span>
               </div>
             ))}
           </div>

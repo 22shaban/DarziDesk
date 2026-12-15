@@ -3,8 +3,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Sonder Tattoo London Exact Color Tokens */
+:root {
+  --sonder-canvas: #f7e4e8;
+  --sonder-surface: #ffffff;
+  --sonder-stone: #d7ddd9;
+  --sonder-ink: #203228;
+  --sonder-accent: #355342;
+  --sonder-plum: #824953;
+  --sonder-border: rgba(53, 83, 66, 0.24);
+  --sonder-border-strong: #355342;
+}
+
+.dark {
+  --sonder-canvas: #141f19;
+  --sonder-surface: #1b2a22;
+  --sonder-stone: #23362c;
+  --sonder-ink: #f7e4e8;
+  --sonder-accent: #355342;
+  --sonder-plum: #824953;
+  --sonder-border: rgba(215, 221, 217, 0.16);
+  --sonder-border-strong: #d7ddd9;
 }
 
 @layer base {
@@ -15,20 +39,66 @@
   }
 
   body {
-    background-color: #fafafa;
-    color: #09090b;
+    background-color: var(--sonder-canvas);
+    color: var(--sonder-ink);
     margin: 0;
   }
+}
 
-  .dark body {
-    background-color: #09090b;
-    color: #fafafa;
-  }
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
 }
 
 .font-mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.sonder-card {
+  background-color: var(--sonder-surface);
+  border: 1px solid var(--sonder-border);
+  border-radius: 8px;
+}
+
+.sonder-stone-card {
+  background-color: var(--sonder-stone);
+  border: 1px solid var(--sonder-border);
+  border-radius: 8px;
+}
+
+.sonder-btn-primary {
+  background-color: #355342;
+  color: #f7e4e8;
+  border: 1px solid #355342;
+  border-radius: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sonder-btn-primary:hover {
+  background-color: #203228;
+  border-color: #203228;
+  color: #ffffff;
+}
+
+.sonder-btn-outline {
+  background-color: transparent;
+  color: var(--sonder-ink);
+  border: 1px solid var(--sonder-border-strong);
+  border-radius: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sonder-btn-outline:hover {
+  background-color: #355342;
+  border-color: #355342;
+  color: #f7e4e8;
 }
 
 /* Custom subtle scrollbars */
@@ -42,12 +112,8 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.25);
+  background: rgba(53, 83, 66, 0.25);
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.45);
 }
 
 /* Print Styles for Invoices — Crisp White-Paper Atelier Receipt */
@@ -63,7 +129,7 @@
   body,
   .dark body {
     background: #ffffff !important;
-    color: #09090b !important;
+    color: #203228 !important;
   }
 
   main {
@@ -73,14 +139,9 @@
 
   .invoice-print-sheet {
     background: #ffffff !important;
-    color: #09090b !important;
+    color: #203228 !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
-  }
-
-  .invoice-print-sheet * {
-    color: #09090b !important;
-    border-color: #e4e4e7 !important;
   }
 }

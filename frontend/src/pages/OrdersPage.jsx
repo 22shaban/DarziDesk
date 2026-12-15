@@ -29,7 +29,7 @@ const INITIAL_FORM = {
 }
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-xs text-zinc-900 dark:text-zinc-100 focus:border-indigo-500 outline-none transition-colors'
+  'w-full h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white dark:bg-[#141F19] text-xs text-[#203228] dark:text-[#F7E4E8] focus:border-[#355342] outline-none transition-colors'
 
 function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -197,19 +197,17 @@ function OrdersPage() {
       </AnimatePresence>
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Orders
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Track tailoring orders across the 7-step production pipeline
-          </p>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+            01 / Production Pipeline
+          </div>
+          <h1 className="font-display text-4xl font-bold tracking-tight">Orders</h1>
         </div>
         <button
           type="button"
           onClick={handleOpenModal}
-          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>New Order</span>
@@ -217,7 +215,7 @@ function OrdersPage() {
       </div>
 
       {/* Filter Tabs + Search */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="sonder-card p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {['All', ...ORDER_STATUSES].map((st) => {
             const active = statusFilter === st
@@ -228,16 +226,16 @@ function OrdersPage() {
                 onClick={() => setStatusFilter(st)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                   active
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    ? 'bg-[#355342] text-[#F7E4E8]'
+                    : 'opacity-75 hover:opacity-100 hover:bg-[#D7DDD9]/60 dark:hover:bg-[#23362C]'
                 }`}
               >
                 <span>{st}</span>
                 <span
-                  className={`font-mono-num text-[10px] px-1.5 py-0.2 rounded ${
+                  className={`font-mono-num text-[10px] px-1.5 rounded ${
                     active
-                      ? 'bg-white/20 text-white'
-                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                      ? 'bg-white/20 text-[#F7E4E8]'
+                      : 'bg-[#D7DDD9]/70 dark:bg-[#23362C]'
                   }`}
                 >
                   {statusCounts[st] ?? 0}
@@ -247,11 +245,11 @@ function OrdersPage() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] w-64 focus-within:border-indigo-500">
-          <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+        <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-[#F7E4E8]/40 dark:bg-[#141F19] w-64 focus-within:border-[#355342]">
+          <Search className="w-3.5 h-3.5 opacity-60 shrink-0" />
           <input
             type="text"
-            className="w-full bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 outline-none"
+            className="w-full bg-transparent text-xs placeholder-[#203228]/50 dark:placeholder-[#D7DDD9]/50 outline-none"
             placeholder="Search order #, customer..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -260,7 +258,7 @@ function OrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
+      <div className="sonder-card overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-zinc-500">Loading orders...</div>
         ) : filteredOrders.length === 0 ? (
@@ -480,8 +478,8 @@ function OrdersPage() {
                     onClick={() => setForm({ ...form, fabric_source: src })}
                     className={`h-9 rounded-lg border text-xs font-medium transition-colors ${
                       form.fabric_source === src
-                        ? 'bg-indigo-600 border-indigo-600 text-white'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] text-zinc-600 dark:text-zinc-300'
+                        ? 'bg-[#355342] border-[#355342] text-[#F7E4E8]'
+                        : 'border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-[#F7E4E8]/40 dark:bg-[#141F19]'
                     }`}
                   >
                     {src}
@@ -624,7 +622,7 @@ function OrdersPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold"
+              className="sonder-btn-primary h-9 px-4 text-xs"
             >
               {submitting ? 'Creating...' : 'Create Order'}
             </button>

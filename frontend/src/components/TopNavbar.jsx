@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
+  ArrowRight,
   Bell,
   ChevronDown,
   KeyRound,
@@ -126,15 +127,15 @@ function TopNavbar() {
       searchResults.fabrics?.length > 0)
 
   return (
-    <header className="no-print sticky top-0 z-20 h-14 px-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#09090B]/85 backdrop-blur-md flex items-center justify-between gap-4">
+    <header className="no-print sticky top-0 z-20 h-14 px-6 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15 bg-[#F7E4E8]/90 dark:bg-[#141F19]/90 backdrop-blur-md flex items-center justify-between gap-4">
       {/* Command-style Global Search */}
       <div className="relative w-80 md:w-96" ref={searchRef}>
-        <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#111114] focus-within:border-indigo-500 transition-colors">
-          <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+        <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white/80 dark:bg-[#1B2A22] focus-within:border-[#355342] dark:focus-within:border-[#F7E4E8] transition-colors">
+          <Search className="w-3.5 h-3.5 text-[#355342] dark:text-[#D7DDD9] shrink-0" strokeWidth={1.75} />
           <input
             ref={searchInputRef}
             type="text"
-            className="w-full bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 outline-none"
+            className="w-full bg-transparent text-[13px] text-[#203228] dark:text-[#F7E4E8] placeholder-[#203228]/50 dark:placeholder-[#D7DDD9]/50 outline-none"
             placeholder="Search customers, orders, fabrics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -142,20 +143,20 @@ function TopNavbar() {
               if (searchResults) setSearchOpen(true)
             }}
           />
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-zinc-200/70 dark:bg-zinc-800 rounded border border-zinc-300 dark:border-zinc-700">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[#355342] dark:text-[#D7DDD9] bg-[#D7DDD9]/60 dark:bg-[#23362C] rounded border border-[#355342]/25">
             Ctrl K
           </kbd>
         </div>
 
         {searchOpen && searchResults && (
-          <div className="absolute top-11 left-0 right-0 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-2xl p-2 max-h-80 overflow-y-auto z-50">
+          <div className="sonder-card absolute top-11 left-0 right-0 shadow-2xl p-2 max-h-80 overflow-y-auto z-50">
             {!hasSearchResults ? (
-              <div className="px-3 py-3 text-xs text-zinc-500">No matching records found.</div>
+              <div className="px-3 py-3 text-xs opacity-60">No matching records found.</div>
             ) : (
               <div className="space-y-2">
                 {searchResults.customers?.length > 0 && (
                   <div>
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider opacity-60">
                       Customers
                     </div>
                     {searchResults.customers.map((c) => (
@@ -166,10 +167,10 @@ function TopNavbar() {
                           setSearchOpen(false)
                           navigate('/customers')
                         }}
-                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between"
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-[#D7DDD9]/50 dark:hover:bg-[#23362C] flex items-center justify-between"
                       >
                         <span className="font-medium">{c.name}</span>
-                        <span className="font-mono-num text-zinc-400">{c.phone}</span>
+                        <span className="font-mono-num opacity-70">{c.phone}</span>
                       </button>
                     ))}
                   </div>
@@ -177,7 +178,7 @@ function TopNavbar() {
 
                 {searchResults.orders?.length > 0 && (
                   <div>
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider opacity-60">
                       Orders
                     </div>
                     {searchResults.orders.map((o) => (
@@ -188,15 +189,15 @@ function TopNavbar() {
                           setSearchOpen(false)
                           navigate('/orders')
                         }}
-                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between"
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-[#D7DDD9]/50 dark:hover:bg-[#23362C] flex items-center justify-between"
                       >
                         <span>
-                          <span className="font-mono-num font-semibold text-indigo-500 dark:text-indigo-400">
+                          <span className="font-mono-num font-semibold text-[#355342] dark:text-[#F7E4E8]">
                             {o.order_number}
                           </span>{' '}
                           · {o.customer_name}
                         </span>
-                        <span className="text-zinc-400">{o.garment_type}</span>
+                        <span className="opacity-70">{o.garment_type}</span>
                       </button>
                     ))}
                   </div>
@@ -204,7 +205,7 @@ function TopNavbar() {
 
                 {searchResults.fabrics?.length > 0 && (
                   <div>
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider opacity-60">
                       Fabrics
                     </div>
                     {searchResults.fabrics.map((f) => (
@@ -215,12 +216,12 @@ function TopNavbar() {
                           setSearchOpen(false)
                           navigate('/inventory')
                         }}
-                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between"
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-[#D7DDD9]/50 dark:hover:bg-[#23362C] flex items-center justify-between"
                       >
                         <span>
-                          {f.name} <span className="text-zinc-400">({f.color})</span>
+                          {f.name} <span className="opacity-70">({f.color})</span>
                         </span>
-                        <span className="font-mono-num text-zinc-400">{f.quantity_meters} m</span>
+                        <span className="font-mono-num opacity-70">{f.quantity_meters} m</span>
                       </button>
                     ))}
                   </div>
@@ -237,8 +238,8 @@ function TopNavbar() {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors"
+          title={theme === 'dark' ? 'Switch to Sonder Light' : 'Switch to Botanical Dark'}
+          className="h-9 w-9 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white/80 dark:bg-[#1B2A22] text-[#203228] dark:text-[#F7E4E8] hover:bg-[#D7DDD9] dark:hover:bg-[#23362C] flex items-center justify-center transition-colors"
         >
           {theme === 'dark' ? (
             <Sun className="w-4 h-4" strokeWidth={1.75} />
@@ -255,23 +256,23 @@ function TopNavbar() {
               setNotifOpen((prev) => !prev)
             }}
             aria-label="Notifications"
-            className="relative h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors"
+            className="relative h-9 w-9 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white/80 dark:bg-[#1B2A22] text-[#203228] dark:text-[#F7E4E8] hover:bg-[#D7DDD9] dark:hover:bg-[#23362C] flex items-center justify-center transition-colors"
           >
             <Bell className="w-4 h-4" strokeWidth={1.75} />
             {readyAlertsCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-zinc-950 font-mono-num text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#824953] text-[#F7E4E8] font-mono-num text-[10px] font-bold flex items-center justify-center">
                 {readyAlertsCount}
               </span>
             )}
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-2xl p-3 z-50">
-              <div className="pb-2 mb-2 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="sonder-card absolute right-0 mt-2 w-80 shadow-2xl p-3 z-50">
+              <div className="pb-2 mb-2 border-b border-[#355342]/20 text-xs font-semibold uppercase tracking-wider">
                 Notifications &amp; Activity
               </div>
               {notifications.length === 0 ? (
-                <div className="py-4 text-center text-xs text-zinc-500">
+                <div className="py-4 text-center text-xs opacity-60">
                   No recent notifications.
                 </div>
               ) : (
@@ -279,10 +280,10 @@ function TopNavbar() {
                   {notifications.map((item) => (
                     <div
                       key={item.id}
-                      className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800/80 text-xs"
+                      className="p-2.5 rounded-lg bg-[#D7DDD9]/45 dark:bg-[#23362C] border border-[#355342]/15 text-xs"
                     >
-                      <div className="text-zinc-800 dark:text-zinc-200">{item.message}</div>
-                      <div className="mt-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+                      <div>{item.message}</div>
+                      <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider opacity-60">
                         {item.type === 'notification' ? 'Ready Notification' : 'Activity'}
                       </div>
                     </div>
@@ -296,34 +297,35 @@ function TopNavbar() {
         <button
           type="button"
           onClick={() => navigate('/orders?new=1')}
-          className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm"
+          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
         >
-          <Plus className="w-4 h-4" strokeWidth={2} />
+          <Plus className="w-3.5 h-3.5" strokeWidth={2} />
           <span>New Order</span>
+          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
         </button>
 
         <div className="relative" ref={shopMenuRef}>
           <button
             type="button"
             onClick={() => setShopMenuOpen((prev) => !prev)}
-            className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-2 transition-colors"
+            className="h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white/80 dark:bg-[#1B2A22] text-[#203228] dark:text-[#F7E4E8] hover:bg-[#D7DDD9] dark:hover:bg-[#23362C] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
           >
-            <Store className="w-3.5 h-3.5 text-indigo-500" strokeWidth={1.75} />
+            <Store className="w-3.5 h-3.5 text-[#355342] dark:text-[#D7DDD9]" strokeWidth={1.75} />
             <span className="max-w-[140px] truncate">{shopName}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+            <ChevronDown className="w-3.5 h-3.5 opacity-60" strokeWidth={1.75} />
           </button>
 
           {shopMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-2xl p-1.5 z-50">
+            <div className="sonder-card absolute right-0 mt-2 w-48 shadow-2xl p-1.5 z-50">
               <button
                 type="button"
                 onClick={() => {
                   setShopMenuOpen(false)
                   navigate('/settings')
                 }}
-                className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-2 rounded-lg text-xs hover:bg-[#D7DDD9]/50 dark:hover:bg-[#23362C] flex items-center gap-2"
               >
-                <User className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                <User className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
                 <span>Store Profile</span>
               </button>
               <button
@@ -332,16 +334,16 @@ function TopNavbar() {
                   setShopMenuOpen(false)
                   navigate('/settings')
                 }}
-                className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-2 rounded-lg text-xs hover:bg-[#D7DDD9]/50 dark:hover:bg-[#23362C] flex items-center gap-2"
               >
-                <KeyRound className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                <KeyRound className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
                 <span>Change Password</span>
               </button>
-              <div className="my-1 border-t border-zinc-200 dark:border-zinc-800" />
+              <div className="my-1 border-t border-[#355342]/20" />
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 flex items-center gap-2"
+                className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-[#824953] dark:text-rose-400 hover:bg-[#824953]/10 flex items-center gap-2"
               >
                 <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Logout</span>
