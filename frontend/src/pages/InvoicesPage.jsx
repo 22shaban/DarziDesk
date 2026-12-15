@@ -34,9 +34,9 @@ function InvoicesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="no-print flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
+      <div className="no-print flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
             06 / Client Billing
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight">Invoices</h1>
@@ -45,7 +45,7 @@ function InvoicesPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
+            className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
           >
             <Printer className="w-4 h-4" />
             <span>Print Invoice</span>
@@ -54,11 +54,11 @@ function InvoicesPage() {
       </div>
 
       {loading ? (
-        <div className="sonder-card p-10 text-center text-xs opacity-60">Loading invoices...</div>
+        <div className="dd-surface p-10 text-center text-xs opacity-60">Loading invoices...</div>
       ) : (
         <div className="grid grid-cols-12 gap-4">
           {/* Order selector list */}
-          <div className="no-print col-span-4 sonder-card p-4 space-y-2.5">
+          <div className="no-print col-span-4 dd-surface p-4 space-y-2.5">
             <div className="text-[11px] font-semibold uppercase tracking-wider opacity-60 mb-2">
               Select Order
             </div>
@@ -72,8 +72,8 @@ function InvoicesPage() {
                     onClick={() => setSelectedOrder(o)}
                     className={`w-full text-left p-3 rounded-lg border transition-colors ${
                       isSelected
-                        ? 'border-[#355342] bg-[#D7DDD9]/50 dark:bg-[#23362C]'
-                        : 'border-[#355342]/20 hover:bg-[#F7E4E8]/40 dark:hover:bg-[#23362C]/50'
+                        ? 'border-[var(--dd-border-strong)] bg-[var(--dd-hover)]'
+                        : 'border-[var(--dd-border)] hover:bg-[var(--dd-hover)]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -97,8 +97,8 @@ function InvoicesPage() {
           {/* Printable Invoice Sheet */}
           <div className="col-span-8">
             {selectedOrder ? (
-              <div className="invoice-print-sheet sonder-card p-8">
-                <div className="flex items-start justify-between pb-6 mb-6 border-b border-[#355342]/25">
+              <div className="invoice-print-sheet dd-surface p-8">
+                <div className="flex items-start justify-between pb-6 mb-6 border-b border-[var(--dd-border)]">
                   <div className="flex items-center gap-3.5">
                     {profile?.logo_url ? (
                       <img
@@ -107,12 +107,12 @@ function InvoicesPage() {
                         className="w-12 h-12 object-contain rounded-lg"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-lg bg-[#355342] text-[#F7E4E8] flex items-center justify-center">
+                      <div className="w-11 h-11 rounded-lg bg-[var(--dd-ink)] text-[var(--dd-canvas)] flex items-center justify-center">
                         <Scissors className="w-5 h-5" />
                       </div>
                     )}
                     <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#355342] dark:text-[#D7DDD9]/70 mb-0.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--dd-muted)] mb-0.5">
                         Bespoke Atelier
                       </div>
                       <h2 className="font-display text-2xl font-bold">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { ArrowRight, Lock, Scissors, User } from 'lucide-react'
+import { ArrowRight, Lock, User } from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
 
 function LoginPage() {
@@ -31,24 +31,21 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#203228] flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-xl border border-[#355342] bg-[#F7E4E8] text-[#203228] p-8 shadow-2xl">
-        <div className="flex flex-col items-center text-center mb-7 pb-5 border-b border-[#355342]/25">
-          <div className="w-11 h-11 rounded-lg bg-[#355342] text-[#F7E4E8] flex items-center justify-center mb-3">
-            <Scissors className="w-5 h-5" strokeWidth={1.75} />
+    <div className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
+      <div className="w-full max-w-md border border-[#1F1F1F] bg-[#0A0A0A] text-[#FAFAFA] p-8">
+        <div className="flex flex-col items-center text-center mb-7 pb-5 border-b border-[#1F1F1F]">
+          <div className="text-[10px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#8E8E93] mb-2">
+            DARZIDESK // 02
           </div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#355342] mb-1">
-            Bespoke Atelier
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-[#203228]">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-[#FAFAFA]">
             DarziDesk
           </h1>
-          <p className="text-xs text-[#203228]/70 mt-1">Tailor Shop Management System</p>
+          <p className="text-xs text-[#8E8E93] mt-1">Tailor Shop Management System</p>
         </div>
 
         {error && (
           <div
-            className="mb-4 px-3 py-2 rounded-lg border border-[#824953]/40 bg-[#824953]/10 text-[#824953] text-xs font-medium"
+            className="mb-4 px-3 py-2 border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs font-medium"
             role="alert"
           >
             {error}
@@ -59,16 +56,16 @@ function LoginPage() {
           <div>
             <label
               htmlFor="username"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-[#355342] mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93] mb-1.5"
             >
               Username
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#355342]/60 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-[#8E8E93] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="username"
                 type="text"
-                className="w-full h-10 pl-9 pr-3 rounded-lg border border-[#355342]/30 bg-white text-sm text-[#203228] placeholder-[#203228]/40 focus:border-[#355342] outline-none transition-colors"
+                className="w-full h-10 pl-9 pr-3 border border-[#1F1F1F] bg-[#000000] text-sm text-[#FAFAFA] placeholder-[#8E8E93]/50 focus:border-[#FAFAFA] outline-none transition-colors"
                 placeholder="Enter username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -81,16 +78,16 @@ function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-[#355342] mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93] mb-1.5"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#355342]/60 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#8E8E93] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="password"
                 type="password"
-                className="w-full h-10 pl-9 pr-3 rounded-lg border border-[#355342]/30 bg-white text-sm text-[#203228] placeholder-[#203228]/40 focus:border-[#355342] outline-none transition-colors"
+                className="w-full h-10 pl-9 pr-3 border border-[#1F1F1F] bg-[#000000] text-sm text-[#FAFAFA] placeholder-[#8E8E93]/50 focus:border-[#FAFAFA] outline-none transition-colors"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -102,22 +99,17 @@ function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="sonder-btn-primary w-full h-10 text-xs inline-flex items-center justify-center gap-2 mt-2"
+            className="w-full h-10 bg-[#FAFAFA] hover:bg-[#E4E2DC] text-[#000000] text-xs font-semibold uppercase tracking-[0.1em] inline-flex items-center justify-center gap-2 mt-2 transition-colors"
           >
             <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="mt-6 pt-4 border-t border-[#355342]/20 text-center text-xs text-[#203228]/70">
+        <div className="mt-6 pt-4 border-t border-[#1F1F1F] text-center text-xs text-[#8E8E93]">
           Local dev credentials:{' '}
-          <code className="font-mono-num font-semibold bg-[#D7DDD9] px-1.5 py-0.5 rounded">
-            admin
-          </code>{' '}
-          /{' '}
-          <code className="font-mono-num font-semibold bg-[#D7DDD9] px-1.5 py-0.5 rounded">
-            admin123
-          </code>
+          <code className="font-mono-num font-semibold text-[#FAFAFA]">admin</code> /{' '}
+          <code className="font-mono-num font-semibold text-[#FAFAFA]">admin123</code>
         </div>
       </div>
     </div>

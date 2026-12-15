@@ -25,11 +25,7 @@ def _generate_order_number() -> str:
 
 def _log_ready_notification(order: Order) -> None:
     customer_name = order.customer.name if order.customer else "Customer"
-    contact = ""
-    if order.customer:
-        contact = order.customer.email or order.customer.phone or ""
-    contact_note = f" (notify {customer_name} at {contact})" if contact else f" (notify {customer_name})"
-    log_activity(f"Order #{order.order_number} marked Ready{contact_note}", "notification")
+    log_activity(f"{order.order_number} marked Ready · {customer_name}", "notification")
 
 
 @orders_blueprint.get("")

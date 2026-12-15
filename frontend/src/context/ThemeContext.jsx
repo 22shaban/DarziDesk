@@ -7,7 +7,7 @@ const ThemeContext = createContext({
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('darzidesk_theme_v3')
+    const saved = localStorage.getItem('darzidesk_theme_v4')
     return saved === 'dark' ? 'dark' : 'light'
   })
 
@@ -18,7 +18,7 @@ export function ThemeProvider({ children }) {
     } else {
       root.classList.remove('dark')
     }
-    localStorage.setItem('darzidesk_theme_v3', theme)
+    localStorage.setItem('darzidesk_theme_v4', theme)
   }, [theme])
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))

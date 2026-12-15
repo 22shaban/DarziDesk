@@ -13,7 +13,7 @@ const INITIAL_FORM = {
 }
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white dark:bg-[#141F19] text-xs text-[#203228] dark:text-[#F7E4E8] focus:border-[#355342] outline-none transition-colors'
+  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
 
 function CustomersPage() {
   const [customers, setCustomers] = useState([])
@@ -105,9 +105,9 @@ function CustomersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
+      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
             02 / Client Directory
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight">Customers</h1>
@@ -115,15 +115,15 @@ function CustomersPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
+          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Add Customer</span>
         </button>
       </div>
 
-      <div className="sonder-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-[#F7E4E8]/40 dark:bg-[#141F19] w-80 focus-within:border-[#355342]">
+      <div className="dd-surface p-3 flex items-center justify-between">
+        <div className="flex items-center gap-2 h-8 px-2.5 rounded-[2px] border border-[var(--dd-border)] bg-[var(--dd-canvas)] w-80 focus-within:border-[var(--dd-border-strong)]">
           <Search className="w-3.5 h-3.5 opacity-60 shrink-0" />
           <input
             type="text"
@@ -142,7 +142,7 @@ function CustomersPage() {
         <div
           className={`${
             selectedCustomer ? 'col-span-7' : 'col-span-12'
-          } sonder-card overflow-hidden`}
+          } dd-surface overflow-hidden`}
         >
           {loading ? (
             <div className="p-10 text-center text-xs text-zinc-500">Loading customers...</div>

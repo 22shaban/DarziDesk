@@ -3,7 +3,7 @@ import { CheckCircle2, Database, Download, KeyRound, Save, User } from 'lucide-r
 import apiClient, { authStorage } from '../api/client'
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white dark:bg-[#141F19] text-xs text-[#203228] dark:text-[#F7E4E8] focus:border-[#355342] outline-none transition-colors'
+  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
 
 function SettingsPage() {
   const [activeTab, setActiveTab] = useState('profile')
@@ -124,15 +124,15 @@ function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+      <div className="pb-3 border-b border-[var(--dd-border)]">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
           08 / Atelier Preferences
         </div>
         <h1 className="font-display text-4xl font-bold tracking-tight">Settings</h1>
       </div>
 
       {/* Tabs */}
-      <div className="sonder-card p-2 inline-flex flex-wrap gap-1.5">
+      <div className="dd-surface p-2 inline-flex flex-wrap gap-1.5">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -144,8 +144,8 @@ function SettingsPage() {
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               activeTab === id
-                ? 'bg-[#355342] text-[#F7E4E8]'
-                : 'opacity-75 hover:opacity-100 hover:bg-[#D7DDD9]/60 dark:hover:bg-[#23362C]'
+                ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
+                : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ function SettingsPage() {
         </div>
       )}
 
-      <div className="sonder-card p-6">
+      <div className="dd-surface p-6">
         {activeTab === 'profile' && (
           <form onSubmit={handleSaveProfile} className="grid grid-cols-2 gap-4 max-w-2xl">
             <div>
@@ -249,7 +249,7 @@ function SettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="sonder-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="dd-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{saving ? 'Saving...' : 'Save Store Profile'}</span>
@@ -302,7 +302,7 @@ function SettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="sonder-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="dd-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>{saving ? 'Updating...' : 'Update Password'}</span>
@@ -327,7 +327,7 @@ function SettingsPage() {
               <button
                 type="button"
                 onClick={handleDownloadDb}
-                className="sonder-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5"
+                className="dd-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 <span>Download darzidesk.db</span>

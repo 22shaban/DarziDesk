@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+import sys
+
 from app import create_app
 from models import (
     ActivityLog,
@@ -12,12 +15,14 @@ from models import (
 )
 
 
-def seed_database() -> None:
+def seed_database(reset: bool = False) -> None:
     app = create_app()
     with app.app_context():
+        if reset:
+            db.drop_all()
         db.create_all()
 
-        if User.query.filter_by(username="admin").first():
+        if not reset and User.query.filter_by(username="admin").first():
             print("Database already seeded. Skipping.")
             return
 
@@ -88,13 +93,13 @@ def seed_database() -> None:
         db.session.add_all(measurements)
         db.session.flush()
 
-        # 5. Fabrics (6 total, 2 low-stock: quantity_meters <= low_stock_threshold)
+        # 5. Fabrics (6 total, 2 low-stock)
         fabrics = [
             Fabric(name="Raymond Super 120s Wool", color="Navy Blue", quantity_meters=28.0, unit_price=1450.0, low_stock_threshold=10.0),
             Fabric(name="Italian Linen", color="Ivory White", quantity_meters=22.5, unit_price=1100.0, low_stock_threshold=10.0),
             Fabric(name="Egyptian Cotton Giza", color="Sky Blue", quantity_meters=35.0, unit_price=750.0, low_stock_threshold=12.0),
-            Fabric(name="Banarasi Silk Brocade", color="Royal Gold", quantity_meters=6.5, unit_price=2200.0, low_stock_threshold=10.0),  # Low stock
-            Fabric(name="Cashmere Blend Tweed", color="Charcoal Grey", quantity_meters=4.0, unit_price=1950.0, low_stock_threshold=8.0),   # Low stock
+            Fabric(name="Banarasi Silk Brocade", color="Royal Gold", quantity_meters=6.5, unit_price=2200.0, low_stock_threshold=10.0),
+            Fabric(name="Cashmere Blend Tweed", color="Charcoal Grey", quantity_meters=4.0, unit_price=1950.0, low_stock_threshold=8.0),
             Fabric(name="Pure Khadi Cotton", color="Cream", quantity_meters=19.0, unit_price=620.0, low_stock_threshold=8.0),
         ]
         db.session.add_all(fabrics)
@@ -109,11 +114,58 @@ def seed_database() -> None:
         db.session.add_all(employees)
         db.session.flush()
 
-        # 7. Orders (8 across all workflow stages, including 2 in Ready status)
+        # 7. Historical Orders (5 months: Jul-Nov 2026) for organic 6-month Revenue Sparkline
+        historical_orders = [
+            ("ORD-091", customers[0].id, "Suit", "Shop Fabric", fabrics[0].id, 3.0, measurements[0].id, employees[0].id, "2026-07-22", 16400.0, 16400.0, "Delivered", datetime(2026, 7, 14, 10, 0, tzinfo=timezone.utc)),
+            ("ORD-092", customers[1].id, "Blazer", "Shop Fabric", fabrics[4].id, 2.4, measurements[3].id, employees[0].id, "2026-07-29", 12000.0, 12000.0, "Delivered", datetime(2026, 7, 21, 11, 30, tzinfo=timezone.utc)),
+            ("ORD-093", customers[4].id, "Sherwani", "Shop Fabric", fabrics[3].id, 4.0, measurements[4].id, employees[0].id, "2026-08-25", 22500.0, 22500.0, "Delivered", datetime(2026, 8, 12, 9, 15, tzinfo=timezone.utc)),
+            ("ORD-094", customers[2].id, "Suit", "Customer Fabric", None, 0.0, measurements[0].id, employees[1].id, "2026-08-30", 12400.0, 12400.0, "Delivered", datetime(2026, 8, 19, 14, 0, tzinfo=timezone.utc)),
+            ("ORD-095", customers[3].id, "Blazer", "Shop Fabric", fabrics[1].id, 2.5, measurements[3].id, employees[1].id, "2026-09-21", 19200.0, 19200.0, "Delivered", datetime(2026, 9, 10, 12, 0, tzinfo=timezone.utc)),
+            ("ORD-096", customers[0].id, "Suit", "Customer Fabric", None, 0.0, measurements[0].id, employees[2].id, "2026-09-28", 12000.0, 12000.0, "Delivered", datetime(2026, 9, 18, 16, 0, tzinfo=timezone.utc)),
+            ("ORD-097", customers[4].id, "Sherwani", "Shop Fabric", fabrics[3].id, 4.2, measurements[4].id, employees[0].id, "2026-10-20", 26800.0, 26800.0, "Delivered", datetime(2026, 10, 9, 10, 45, tzinfo=timezone.utc)),
+            ("ORD-098", customers[1].id, "Suit", "Shop Fabric", fabrics[0].id, 3.2, measurements[0].id, employees[1].id, "2026-10-29", 15800.0, 15800.0, "Delivered", datetime(2026, 10, 20, 15, 20, tzinfo=timezone.utc)),
+            ("ORD-099", customers[3].id, "Sherwani", "Shop Fabric", fabrics[3].id, 4.0, measurements[4].id, employees[0].id, "2026-11-19", 29500.0, 29500.0, "Delivered", datetime(2026, 11, 7, 11, 0, tzinfo=timezone.utc)),
+            ("ORD-100", customers[2].id, "Suit", "Shop Fabric", fabrics[0].id, 3.1, measurements[0].id, employees[2].id, "2026-11-27", 19300.0, 19300.0, "Delivered", datetime(2026, 11, 18, 13, 30, tzinfo=timezone.utc)),
+        ]
+        for (
+            order_number,
+            customer_id,
+            garment_type,
+            fabric_source,
+            fabric_id,
+            fabric_meters_used,
+            measurement_id,
+            employee_id,
+            delivery_date,
+            total_amount,
+            advance_payment,
+            status,
+            created_at,
+        ) in historical_orders:
+            db.session.add(
+                Order(
+                    order_number=order_number,
+                    customer_id=customer_id,
+                    garment_type=garment_type,
+                    fabric_source=fabric_source,
+                    fabric_id=fabric_id,
+                    fabric_meters_used=fabric_meters_used,
+                    measurement_id=measurement_id,
+                    employee_id=employee_id,
+                    delivery_date=delivery_date,
+                    total_amount=total_amount,
+                    advance_payment=advance_payment,
+                    remaining_amount=0.0,
+                    status=status,
+                    created_at=created_at,
+                )
+            )
+
+        # 8. Current Month Orders (Dec 2026, 8 orders across all workflow stages, 2 Ready, 1 Overdue/Due Today)
         orders_spec = [
-            ("ORD-101", customers[0].id, "Suit", "Shop Fabric", fabrics[0].id, 3.2, measurements[0].id, employees[0].id, "2026-12-18", 12500.0, 5000.0, "Ready"),
-            ("ORD-102", customers[1].id, "Shirt", "Shop Fabric", fabrics[2].id, 2.2, measurements[1].id, employees[1].id, "2026-12-19", 2800.0, 1000.0, "Ready"),
-            ("ORD-103", customers[2].id, "Kurta", "Customer Fabric", None, 0.0, measurements[2].id, employees[1].id, "2026-12-20", 2200.0, 1000.0, "New"),
+            ("ORD-101", customers[0].id, "Suit", "Shop Fabric", fabrics[0].id, 3.2, measurements[0].id, employees[0].id, "2026-12-16", 12500.0, 5000.0, "Ready"),
+            ("ORD-102", customers[1].id, "Shirt", "Shop Fabric", fabrics[2].id, 2.2, measurements[1].id, employees[1].id, "2026-12-18", 2800.0, 1000.0, "Ready"),
+            ("ORD-103", customers[2].id, "Kurta", "Customer Fabric", None, 0.0, measurements[2].id, employees[1].id, "2026-12-15", 2200.0, 1000.0, "New"),
             ("ORD-104", customers[3].id, "Blazer", "Shop Fabric", fabrics[4].id, 2.5, measurements[3].id, employees[0].id, "2026-12-21", 8500.0, 4000.0, "Measurements"),
             ("ORD-105", customers[4].id, "Sherwani", "Shop Fabric", fabrics[3].id, 4.0, measurements[4].id, employees[0].id, "2026-12-24", 18000.0, 8000.0, "Cutting"),
             ("ORD-106", customers[0].id, "Shirt", "Shop Fabric", fabrics[1].id, 2.1, measurements[1].id, employees[1].id, "2026-12-22", 3200.0, 1500.0, "Stitching"),
@@ -151,13 +203,13 @@ def seed_database() -> None:
             )
             db.session.add(order)
 
-        # 8. Activity Logs
+        # 9. Clean Activity Logs (no legacy email text)
         activities = [
-            ActivityLog(message="Order #ORD-101 marked Ready (notify Ahmed Khan at ahmed.khan@example.com)", type="notification"),
-            ActivityLog(message="Order #ORD-102 marked Ready (notify Rohan Mehta at rohan.mehta@example.com)", type="notification"),
-            ActivityLog(message="New Customer Added: Imran Qureshi", type="customer"),
-            ActivityLog(message="Inventory Updated: Banarasi Silk Brocade (6.5m)", type="inventory"),
-            ActivityLog(message="Employee Assigned: Master Salim to ORD-105", type="employee"),
+            ActivityLog(message="ORD-101 marked Ready · Ahmed Khan", type="notification"),
+            ActivityLog(message="ORD-102 marked Ready · Rohan Mehta", type="notification"),
+            ActivityLog(message="New Customer Added · Imran Qureshi", type="customer"),
+            ActivityLog(message="Inventory Updated · Banarasi Silk Brocade (6.5m)", type="inventory"),
+            ActivityLog(message="Employee Assigned · Master Salim → ORD-105", type="employee"),
         ]
         db.session.add_all(activities)
 
@@ -166,4 +218,4 @@ def seed_database() -> None:
 
 
 if __name__ == "__main__":
-    seed_database()
+    seed_database(reset="--reset" in sys.argv)

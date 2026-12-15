@@ -14,7 +14,7 @@ const INITIAL_FORM = {
 }
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[#355342]/30 dark:border-[#D7DDD9]/20 bg-white dark:bg-[#141F19] text-xs text-[#203228] dark:text-[#F7E4E8] focus:border-[#355342] outline-none transition-colors'
+  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
 
 function InventoryPage() {
   const [fabrics, setFabrics] = useState([])
@@ -104,9 +104,9 @@ function InventoryPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
+      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
             04 / Textile Stock
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight">
@@ -116,7 +116,7 @@ function InventoryPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
+          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Add Fabric</span>
@@ -124,8 +124,8 @@ function InventoryPage() {
       </div>
 
       {/* Business Rule Indicator */}
-      <div className="sonder-stone-card px-4 py-3 flex items-center gap-3 text-xs">
-        <Info className="w-4 h-4 text-[#355342] dark:text-[#F7E4E8] shrink-0" />
+      <div className="dd-surface px-4 py-3 flex items-center gap-3 text-xs">
+        <Info className="w-4 h-4 text-[var(--dd-ink)] shrink-0" />
         <span>
           <strong>Inventory Deduction Rule:</strong> Orders using <strong>Shop Fabric</strong>{' '}
           automatically deduct meters used from stock. Orders using{' '}
@@ -134,7 +134,7 @@ function InventoryPage() {
       </div>
 
       {/* Inventory Table */}
-      <div className="sonder-card overflow-hidden">
+      <div className="dd-surface overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-zinc-500">Loading inventory...</div>
         ) : fabrics.length === 0 ? (

@@ -8,29 +8,26 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Sonder Architectural Atelier Color Tokens */
+/* Light Mode — Warm Off-White Atelier */
 :root {
-  --sonder-canvas: #f7e4e8;
-  --sonder-surface: #ffffff;
-  --sonder-stone: #e8dfe1;
-  --sonder-ink: #203228;
-  --sonder-muted: #52635a;
-  --sonder-accent: #355342;
-  --sonder-plum: #824953;
-  --sonder-border: rgba(32, 50, 40, 0.18);
-  --sonder-border-strong: #203228;
+  --dd-canvas: #f6f5f1;
+  --dd-surface: #ffffff;
+  --dd-hover: #f0efe9;
+  --dd-border: #e4e2dc;
+  --dd-border-strong: #111111;
+  --dd-ink: #111111;
+  --dd-muted: #666560;
 }
 
+/* Dark Mode — True AMOLED Black */
 .dark {
-  --sonder-canvas: #141f19;
-  --sonder-surface: #192720;
-  --sonder-stone: #21332a;
-  --sonder-ink: #f7e4e8;
-  --sonder-muted: #b8c4bd;
-  --sonder-accent: #355342;
-  --sonder-plum: #b46976;
-  --sonder-border: rgba(247, 228, 232, 0.16);
-  --sonder-border-strong: #f7e4e8;
+  --dd-canvas: #000000;
+  --dd-surface: #0a0a0a;
+  --dd-hover: #111111;
+  --dd-border: #1f1f1f;
+  --dd-border-strong: #333333;
+  --dd-ink: #fafafa;
+  --dd-muted: #8e8e93;
 }
 
 @layer base {
@@ -41,8 +38,8 @@
   }
 
   body {
-    background-color: var(--sonder-canvas);
-    color: var(--sonder-ink);
+    background-color: var(--dd-canvas);
+    color: var(--dd-ink);
     margin: 0;
   }
 }
@@ -57,38 +54,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-.sonder-card {
-  background-color: var(--sonder-surface);
-  border: 1px solid var(--sonder-border);
+.dd-surface {
+  background-color: var(--dd-surface);
+  border: 1px solid var(--dd-border);
   border-radius: 2px;
 }
 
-.sonder-stone-card {
-  background-color: var(--sonder-stone);
-  border: 1px solid var(--sonder-border);
-  border-radius: 2px;
-}
-
-.sonder-btn-primary {
-  background-color: var(--sonder-ink);
-  color: var(--sonder-canvas);
-  border: 1px solid var(--sonder-ink);
+.dd-btn-primary {
+  background-color: var(--dd-ink);
+  color: var(--dd-canvas);
+  border: 1px solid var(--dd-ink);
   border-radius: 2px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.sonder-btn-primary:hover {
-  background-color: transparent;
-  color: var(--sonder-ink);
+.dd-btn-primary:hover {
+  opacity: 0.85;
 }
 
-.sonder-btn-outline {
+.dd-btn-outline {
   background-color: transparent;
-  color: var(--sonder-ink);
-  border: 1px solid var(--sonder-border-strong);
+  color: var(--dd-ink);
+  border: 1px solid var(--dd-border-strong);
   border-radius: 2px;
   font-weight: 600;
   text-transform: uppercase;
@@ -96,9 +86,9 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.sonder-btn-outline:hover {
-  background-color: var(--sonder-ink);
-  color: var(--sonder-canvas);
+.dd-btn-outline:hover {
+  background-color: var(--dd-ink);
+  color: var(--dd-canvas);
 }
 
 /* Custom subtle scrollbars */
@@ -112,7 +102,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(32, 50, 40, 0.25);
+  background: rgba(142, 142, 147, 0.25);
   border-radius: 0px;
 }
 
@@ -128,7 +118,7 @@
   body,
   .dark body {
     background: #ffffff !important;
-    color: #203228 !important;
+    color: #111111 !important;
   }
 
   main {
@@ -138,7 +128,7 @@
 
   .invoice-print-sheet {
     background: #ffffff !important;
-    color: #203228 !important;
+    color: #111111 !important;
     border: none !important;
     padding: 0 !important;
   }

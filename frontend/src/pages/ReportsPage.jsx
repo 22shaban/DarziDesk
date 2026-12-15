@@ -89,9 +89,9 @@ function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[#355342]/25 dark:border-[#D7DDD9]/15">
+      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#355342] dark:text-[#D7DDD9]/70 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
             07 / Studio Analytics · {shopName}
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight">Reports</h1>
@@ -100,7 +100,7 @@ function ReportsPage() {
           type="button"
           onClick={handleExportCsv}
           disabled={!reports}
-          className="sonder-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
         >
           <Download className="w-4 h-4" />
           <span>Export CSV</span>
@@ -108,7 +108,7 @@ function ReportsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="sonder-card p-2 inline-flex flex-wrap gap-1.5">
+      <div className="dd-surface p-2 inline-flex flex-wrap gap-1.5">
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -116,8 +116,8 @@ function ReportsPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               activeTab === tab.id
-                ? 'bg-[#355342] text-[#F7E4E8]'
-                : 'opacity-75 hover:opacity-100 hover:bg-[#D7DDD9]/60 dark:hover:bg-[#23362C]'
+                ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
+                : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
             }`}
           >
             {tab.label}
@@ -126,9 +126,9 @@ function ReportsPage() {
       </div>
 
       {loading || !reports ? (
-        <div className="sonder-card p-10 text-center text-xs opacity-60">Loading reports...</div>
+        <div className="dd-surface p-10 text-center text-xs opacity-60">Loading reports...</div>
       ) : (
-        <div className="sonder-card p-5">
+        <div className="dd-surface p-5">
           {activeTab === 'revenue' && (
             <div className="space-y-5">
               <div className="grid grid-cols-3 gap-4">

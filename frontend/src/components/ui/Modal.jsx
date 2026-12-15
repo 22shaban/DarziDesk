@@ -26,25 +26,27 @@ export function Modal({ open, onClose, title, subtitle, children }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#203228]/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
           />
           <motion.div
             initial={{ x: 480 }}
             animate={{ x: 0 }}
             exit={{ x: 480 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="relative z-10 w-[480px] max-w-full h-screen flex flex-col border-l border-[#203228]/25 dark:border-[#F7E4E8]/20 bg-white dark:bg-[#192720] text-[#203228] dark:text-[#F7E4E8] overflow-y-auto"
+            className="relative z-10 w-[480px] max-w-full h-screen flex flex-col border-l border-[var(--dd-border)] bg-[var(--dd-surface)] text-[var(--dd-ink)] overflow-y-auto"
           >
-            <div className="flex items-start justify-between px-6 py-5 border-b border-[#203228]/20 dark:border-[#F7E4E8]/15 shrink-0">
+            <div className="flex items-start justify-between px-6 py-5 border-b border-[var(--dd-border)] shrink-0">
               <div>
                 <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
-                {subtitle && <p className="text-xs opacity-65 mt-0.5">{subtitle}</p>}
+                {subtitle && (
+                  <p className="text-xs text-[var(--dd-muted)] mt-0.5">{subtitle}</p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="p-1.5 rounded-[2px] border border-transparent hover:border-[#203228]/30 dark:hover:border-[#F7E4E8]/30 opacity-70 hover:opacity-100 transition-colors"
+                className="p-1.5 rounded-[2px] border border-transparent hover:border-[var(--dd-border-strong)] text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
