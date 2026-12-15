@@ -1,4 +1,12 @@
-export const GARMENT_TYPES = ['Shirt', 'Suit', 'Blazer', 'Kurta', 'Sherwani']
+export const GARMENT_TYPES = [
+  'Shirt',
+  'Suit',
+  'Blazer',
+  'Kurta',
+  'Sherwani',
+  'Trouser',
+  'Waistcoat',
+]
 
 export const FABRIC_SOURCES = ['Customer Fabric', 'Shop Fabric']
 
@@ -28,6 +36,8 @@ export const MEASUREMENT_TEMPLATES = {
   Blazer: ['chest', 'waist', 'hip', 'shoulder', 'sleeve', 'length'],
   Kurta: ['chest', 'waist', 'hip', 'shoulder', 'sleeve', 'length', 'neck', 'collar'],
   Sherwani: ['chest', 'waist', 'hip', 'shoulder', 'sleeve', 'length', 'neck', 'collar'],
+  Trouser: ['waist', 'hip', 'length'],
+  Waistcoat: ['chest', 'waist', 'shoulder', 'length'],
 }
 
 export function formatCurrency(value) {

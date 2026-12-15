@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Database, Download, KeyRound, Save, User } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Download,
+  KeyRound,
+  Save,
+  Upload,
+  User,
+} from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
 
 const INPUT_CLS =
@@ -113,6 +122,27 @@ function SettingsPage() {
       showFeedback('SQLite database backup downloaded.')
     } catch {
       showFeedback('Failed to download database backup.', true)
+    }
+  }
+
+  const handleRestoreDb = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    setSaving(true)
+    const formData = new FormData()
+    formData.append('file', file)
+    try {
+      const res = await apiClient.post('/restore', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      window.dispatchEvent(new Event('darzidesk:profile-updated'))
+      showFeedback(res.data?.message || 'Database restored successfully.')
+    } catch (err) {
+      showFeedback(err.response?.data?.error || 'Failed to restore database.', true)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -312,26 +342,50 @@ function SettingsPage() {
         )}
 
         {activeTab === 'backup' && (
-          <div className="space-y-3 max-w-lg">
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-              Local SQLite Database Backup
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Download a full copy of your local{' '}
-              <code className="font-mono-num text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
-                darzidesk.db
-              </code>{' '}
-              SQLite database file for safekeeping or offline transfer.
-            </p>
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleDownloadDb}
-                className="dd-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download darzidesk.db</span>
-              </button>
+          <div className="space-y-6 max-w-xl">
+            <div className="space-y-3">
+              <h2 className="text-sm font-bold">Local SQLite Database Backup</h2>
+              <p className="text-xs text-[var(--dd-muted)]">
+                Download a full copy of your local{' '}
+                <code className="font-mono-num px-1.5 py-0.5 border border-[var(--dd-border)]">
+                  darzidesk.db
+                </code>{' '}
+                SQLite database file for safekeeping or offline transfer.
+              </p>
+              <div>
+                <button
+                  type="button"
+                  onClick={handleDownloadDb}
+                  className="dd-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download darzidesk.db</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-[var(--dd-border)] space-y-3">
+              <h2 className="text-sm font-bold">Restore Database (.db)</h2>
+              <div className="p-3 border border-amber-500/35 bg-amber-500/10 text-xs flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <span>
+                  This will replace your current shop data. A safety backup will be created
+                  automatically.
+                </span>
+              </div>
+              <div>
+                <label className="dd-btn-outline h-9 px-4 text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{saving ? 'Restoring...' : 'Upload & Restore .db'}</span>
+                  <input
+                    type="file"
+                    accept=".db,.sqlite,.sqlite3"
+                    onChange={handleRestoreDb}
+                    disabled={saving}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           </div>
         )}

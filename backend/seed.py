@@ -9,6 +9,7 @@ from models import (
     Fabric,
     Measurement,
     Order,
+    OrderItem,
     StoreProfile,
     User,
     db,
@@ -200,8 +201,63 @@ def seed_database(reset: bool = False) -> None:
                 advance_payment=advance_payment,
                 remaining_amount=round(total_amount - advance_payment, 2),
                 status=status,
+                items=[
+                    OrderItem(
+                        garment_type=garment_type,
+                        fabric_source=fabric_source,
+                        fabric_id=fabric_id,
+                        fabric_meters_used=fabric_meters_used,
+                        measurement_id=measurement_id,
+                        item_price=total_amount,
+                    )
+                ],
             )
             db.session.add(order)
+
+        # 8b. Multi-Item Wedding Set Order (ORD-109)
+        wedding_order = Order(
+            order_number="ORD-109",
+            customer_id=customers[4].id,
+            garment_type="Sherwani + 2 more",
+            fabric_source="Shop Fabric",
+            fabric_id=fabrics[3].id,
+            fabric_meters_used=4.0,
+            measurement_id=measurements[4].id,
+            employee_id=employees[0].id,
+            delivery_date="2026-12-26",
+            total_amount=24000.0,
+            advance_payment=10000.0,
+            remaining_amount=14000.0,
+            status="Stitching",
+            items=[
+                OrderItem(
+                    garment_type="Sherwani",
+                    fabric_source="Shop Fabric",
+                    fabric_id=fabrics[3].id,
+                    fabric_meters_used=4.0,
+                    measurement_id=measurements[4].id,
+                    item_price=16500.0,
+                    notes="Embroidered collar & cuffs",
+                ),
+                OrderItem(
+                    garment_type="Kurta",
+                    fabric_source="Shop Fabric",
+                    fabric_id=fabrics[5].id,
+                    fabric_meters_used=2.5,
+                    measurement_id=measurements[2].id,
+                    item_price=4500.0,
+                ),
+                OrderItem(
+                    garment_type="Trouser",
+                    fabric_source="Customer Fabric",
+                    fabric_id=None,
+                    fabric_meters_used=0.0,
+                    measurement_id=None,
+                    item_price=3000.0,
+                ),
+            ],
+        )
+        db.session.add(wedding_order)
 
         # 9. Clean Activity Logs (no legacy email text)
         activities = [

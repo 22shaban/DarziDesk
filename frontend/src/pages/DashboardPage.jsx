@@ -441,6 +441,31 @@ function DashboardPage() {
                 </div>
               </div>
 
+              {/* Line Items Breakdown */}
+              {quickOrder.items?.length > 0 && (
+                <div className="border-t border-[var(--dd-border)] pt-4">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--dd-muted)] mb-2">
+                    Garments ({quickOrder.items.length})
+                  </div>
+                  <div className="divide-y divide-[var(--dd-border)] text-xs">
+                    {quickOrder.items.map((it) => (
+                      <div key={it.id} className="py-2 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-medium">{it.garment_type}</div>
+                          <div className="text-[11px] text-[var(--dd-muted)]">
+                            {it.fabric_source}
+                            {it.fabric_name ? ` · ${it.fabric_name} (${it.fabric_meters_used}m)` : ''}
+                          </div>
+                        </div>
+                        <span className="font-mono-num font-semibold">
+                          {formatCurrency(it.item_price)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Fabric & Billing */}
               <div className="border-t border-[var(--dd-border)] pt-4 space-y-2 text-xs">
                 <div className="flex justify-between">

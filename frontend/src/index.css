@@ -132,4 +132,15 @@
     border: none !important;
     padding: 0 !important;
   }
+
+  .invoice-print-sheet.thermal-80mm {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+  }
+
+  .invoice-print-sheet.a5-compact {
+    max-width: 148mm !important;
+    margin: 0 auto !important;
+  }
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, MessageCircle, Plus, Search } from 'lucide-react'
+import { ArrowRight, CheckCircle2, MessageCircle, Plus, Search, Trash2 } from 'lucide-react'
 import apiClient from '../api/client'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
@@ -14,22 +14,28 @@ import {
   formatCurrency,
 } from '../constants/tailoring'
 
+function createBlankItem(defaultFabricId = '') {
+  return {
+    garment_type: 'Suit',
+    fabric_source: 'Customer Fabric',
+    fabric_id: defaultFabricId,
+    fabric_meters_used: '3.0',
+    measurement_id: '',
+    item_price: '',
+  }
+}
+
 const INITIAL_FORM = {
   customer_id: '',
-  garment_type: 'Suit',
-  fabric_source: 'Customer Fabric',
-  fabric_id: '',
-  fabric_meters_used: '3.0',
-  measurement_id: '',
   employee_id: '',
   delivery_date: '',
-  total_amount: '',
   advance_payment: '0',
   status: 'New',
+  items: [createBlankItem()],
 }
 
 const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
+  'w-full h-9 px-3 rounded-[2px] border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
 
 function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -74,12 +80,26 @@ function OrdersPage() {
     loadData()
   }, [loadData])
 
+  const handleOpenModal = useCallback(() => {
+    const defaultFabricId = fabrics[0]?.id ? String(fabrics[0].id) : ''
+    setForm({
+      customer_id: customers[0]?.id ? String(customers[0].id) : '',
+      employee_id: employees[0]?.id ? String(employees[0].id) : '',
+      delivery_date: '',
+      advance_payment: '0',
+      status: 'New',
+      items: [createBlankItem(defaultFabricId)],
+    })
+    setFormError('')
+    setModalOpen(true)
+  }, [customers, employees, fabrics])
+
   useEffect(() => {
     if (searchParams.get('new') === '1') {
-      setModalOpen(true)
+      handleOpenModal()
       setSearchParams({}, { replace: true })
     }
-  }, [searchParams, setSearchParams])
+  }, [searchParams, setSearchParams, handleOpenModal])
 
   const showToast = (msg) => {
     setToastMessage(msg)
@@ -116,21 +136,35 @@ function OrdersPage() {
     return measurements.filter((m) => String(m.customer_id) === String(form.customer_id))
   }, [measurements, form.customer_id])
 
-  const remainingAmount = useMemo(() => {
-    const total = parseFloat(form.total_amount || 0)
-    const advance = parseFloat(form.advance_payment || 0)
-    return Math.max(0, total - advance)
-  }, [form.total_amount, form.advance_payment])
+  const runningTotal = useMemo(() => {
+    return form.items.reduce((sum, item) => sum + (parseFloat(item.item_price) || 0), 0)
+  }, [form.items])
 
-  const handleOpenModal = () => {
-    setForm({
-      ...INITIAL_FORM,
-      customer_id: customers[0]?.id ? String(customers[0].id) : '',
-      fabric_id: fabrics[0]?.id ? String(fabrics[0].id) : '',
-      employee_id: employees[0]?.id ? String(employees[0].id) : '',
-    })
-    setFormError('')
-    setModalOpen(true)
+  const remainingAmount = useMemo(() => {
+    const advance = parseFloat(form.advance_payment || 0)
+    return Math.max(0, runningTotal - advance)
+  }, [runningTotal, form.advance_payment])
+
+  const updateItem = (idx, patch) => {
+    setForm((prev) => ({
+      ...prev,
+      items: prev.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)),
+    }))
+  }
+
+  const addItem = () => {
+    const defaultFabricId = fabrics[0]?.id ? String(fabrics[0].id) : ''
+    setForm((prev) => ({
+      ...prev,
+      items: [...prev.items, createBlankItem(defaultFabricId)],
+    }))
+  }
+
+  const removeItem = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      items: prev.items.filter((_, i) => i !== idx),
+    }))
   }
 
   const handleCreateOrder = async (e) => {
@@ -141,17 +175,19 @@ function OrdersPage() {
     try {
       const payload = {
         customer_id: Number(form.customer_id),
-        garment_type: form.garment_type,
-        fabric_source: form.fabric_source,
-        fabric_id: form.fabric_source === 'Shop Fabric' ? Number(form.fabric_id) : null,
-        fabric_meters_used:
-          form.fabric_source === 'Shop Fabric' ? parseFloat(form.fabric_meters_used || 0) : 0,
-        measurement_id: form.measurement_id ? Number(form.measurement_id) : null,
         employee_id: form.employee_id ? Number(form.employee_id) : null,
         delivery_date: form.delivery_date || null,
-        total_amount: parseFloat(form.total_amount || 0),
         advance_payment: parseFloat(form.advance_payment || 0),
         status: form.status,
+        items: form.items.map((it) => ({
+          garment_type: it.garment_type,
+          fabric_source: it.fabric_source,
+          fabric_id: it.fabric_source === 'Shop Fabric' ? Number(it.fabric_id) : null,
+          fabric_meters_used:
+            it.fabric_source === 'Shop Fabric' ? parseFloat(it.fabric_meters_used || 0) : 0,
+          measurement_id: it.measurement_id ? Number(it.measurement_id) : null,
+          item_price: parseFloat(it.item_price || 0),
+        })),
       }
 
       const res = await apiClient.post('/orders', payload)
@@ -187,7 +223,7 @@ function OrdersPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-100 shadow-2xl flex items-center gap-2.5 text-xs font-medium"
+            className="fixed bottom-5 right-5 z-50 px-4 py-3 border border-[var(--dd-border-strong)] bg-[var(--dd-ink)] text-[var(--dd-canvas)] flex items-center gap-2.5 text-xs font-medium"
             role="status"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -224,7 +260,7 @@ function OrdersPage() {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                className={`px-2.5 py-1.5 rounded-[2px] text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                   active
                     ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
                     : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
@@ -232,10 +268,8 @@ function OrdersPage() {
               >
                 <span>{st}</span>
                 <span
-                  className={`font-mono-num text-[10px] px-1.5 rounded ${
-                    active
-                      ? 'bg-current/15'
-                      : 'bg-[var(--dd-hover)]'
+                  className={`font-mono-num text-[10px] px-1.5 rounded-[2px] ${
+                    active ? 'bg-current/15' : 'bg-[var(--dd-hover)]'
                   }`}
                 >
                   {statusCounts[st] ?? 0}
@@ -260,19 +294,19 @@ function OrdersPage() {
       {/* Orders Table */}
       <div className="dd-surface overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-xs text-zinc-500">Loading orders...</div>
+          <div className="p-10 text-center text-xs text-[var(--dd-muted)]">Loading orders...</div>
         ) : filteredOrders.length === 0 ? (
-          <div className="p-10 text-center text-xs text-zinc-500">
+          <div className="p-10 text-center text-xs text-[var(--dd-muted)]">
             No orders match your filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-[var(--dd-border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--dd-muted)]">
                   <th className="py-2.5 px-4">Order</th>
                   <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Garment &amp; Fabric</th>
+                  <th className="py-2.5 px-3">Garment &amp; Items</th>
                   <th className="py-2.5 px-3">Tailor</th>
                   <th className="py-2.5 px-3">Delivery</th>
                   <th className="py-2.5 px-3">Payment</th>
@@ -280,7 +314,7 @@ function OrdersPage() {
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
+              <tbody className="divide-y divide-[var(--dd-border)] text-xs">
                 {filteredOrders.map((order) => {
                   const currentIdx = ORDER_STATUSES.indexOf(order.status)
                   const stageNum = currentIdx + 1
@@ -302,32 +336,38 @@ function OrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
+                      className="hover:bg-[var(--dd-hover)] transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                      <td className="py-3 px-4 font-mono-num font-semibold">
                         {order.order_number}
                       </td>
-                      <td className="py-3 px-3 font-medium text-zinc-800 dark:text-zinc-200">
-                        {order.customer_name}
-                      </td>
+                      <td className="py-3 px-3 font-medium">{order.customer_name}</td>
                       <td className="py-3 px-3">
-                        <div className="text-zinc-800 dark:text-zinc-200 font-medium">
-                          {order.garment_type}
-                        </div>
-                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                          {order.fabric_source === 'Shop Fabric' && order.fabric_name
-                            ? `${order.fabric_name} (${order.fabric_meters_used}m)`
-                            : order.fabric_source}
-                        </div>
+                        <div className="font-medium">{order.garment_type}</div>
+                        {order.items?.length > 1 ? (
+                          <div className="text-[11px] text-[var(--dd-muted)] mt-0.5 space-y-0.5">
+                            {order.items.map((it) => (
+                              <div key={it.id} className="font-mono-num">
+                                · {it.garment_type} ({formatCurrency(it.item_price)})
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-[var(--dd-muted)]">
+                            {order.fabric_source === 'Shop Fabric' && order.fabric_name
+                              ? `${order.fabric_name} (${order.fabric_meters_used}m)`
+                              : order.fabric_source}
+                          </div>
+                        )}
                       </td>
-                      <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300">
+                      <td className="py-3 px-3 text-[var(--dd-muted)]">
                         {order.employee_name || 'Unassigned'}
                       </td>
-                      <td className="py-3 px-3 font-mono-num text-zinc-500 dark:text-zinc-400">
+                      <td className="py-3 px-3 font-mono-num text-[var(--dd-muted)]">
                         {order.delivery_date || '—'}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
+                        <div className="font-mono-num font-semibold">
                           {formatCurrency(order.total_amount)}
                         </div>
                         {order.remaining_amount > 0 ? (
@@ -345,13 +385,13 @@ function OrdersPage() {
                             aria-label={`Status for ${order.order_number}`}
                             value={order.status}
                             onChange={(e) => handleStatusChange(order, e.target.value)}
-                            className="bg-transparent border border-zinc-200 dark:border-zinc-700 rounded px-1.5 py-0.5 text-[11px] text-zinc-600 dark:text-zinc-300 outline-none cursor-pointer"
+                            className="bg-transparent border border-[var(--dd-border)] rounded-[2px] px-1.5 py-0.5 text-[11px] outline-none cursor-pointer"
                           >
                             {ORDER_STATUSES.map((st) => (
                               <option
                                 key={st}
                                 value={st}
-                                className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                                className="bg-[var(--dd-surface)] text-[var(--dd-ink)]"
                               >
                                 {st}
                               </option>
@@ -363,12 +403,12 @@ function OrdersPage() {
                             <span
                               key={st}
                               title={st}
-                              className="h-1 flex-1 rounded-full transition-colors"
+                              className="h-1 flex-1 transition-colors"
                               style={{
                                 backgroundColor:
                                   idx < stageNum
-                                    ? STATUS_COLORS[order.status] || '#6366F1'
-                                    : 'rgba(161, 161, 170, 0.22)',
+                                    ? STATUS_COLORS[order.status] || '#111111'
+                                    : 'rgba(142, 142, 147, 0.22)',
                               }}
                             />
                           ))}
@@ -380,7 +420,7 @@ function OrdersPage() {
                             <button
                               type="button"
                               onClick={() => handleStatusChange(order, nextStatus)}
-                              className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+                              className="px-2.5 py-1 rounded-[2px] border border-[var(--dd-border)] hover:border-[var(--dd-border-strong)] text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
                             >
                               <span>{nextStatus}</span>
                               <ArrowRight className="w-3 h-3" />
@@ -393,7 +433,7 @@ function OrdersPage() {
                               href={waUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-zinc-950 border border-emerald-500/30 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                              className="px-2.5 py-1 rounded-[2px] bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-zinc-950 border border-emerald-500/30 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                             >
                               <MessageCircle className="w-3 h-3" />
                               <span>WhatsApp</span>
@@ -410,32 +450,28 @@ function OrdersPage() {
         )}
       </div>
 
-      {/* New Order Slide-Over Drawer */}
+      {/* New Multi-Item Order Slide-Over Drawer */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Create New Order"
-        subtitle="Shop Fabric orders automatically deduct meters from inventory."
+        subtitle="Add one or more garments. Shop Fabric deducts stock per item."
       >
         <form onSubmit={handleCreateOrder} className="flex-1 flex flex-col justify-between">
           <div className="p-6 space-y-4">
             {formError && (
-              <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-xs">
                 {formError}
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Customer
-                </label>
+                <label className="block text-xs font-medium mb-1">Customer</label>
                 <select
                   className={INPUT_CLS}
                   value={form.customer_id}
-                  onChange={(e) =>
-                    setForm({ ...form, customer_id: e.target.value, measurement_id: '' })
-                  }
+                  onChange={(e) => setForm({ ...form, customer_id: e.target.value })}
                   required
                 >
                   <option value="">Select customer...</option>
@@ -446,106 +482,8 @@ function OrdersPage() {
                   ))}
                 </select>
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Garment Type
-                </label>
-                <select
-                  className={INPUT_CLS}
-                  value={form.garment_type}
-                  onChange={(e) => setForm({ ...form, garment_type: e.target.value })}
-                >
-                  {GARMENT_TYPES.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                Fabric Source
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {FABRIC_SOURCES.map((src) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setForm({ ...form, fabric_source: src })}
-                    className={`h-9 rounded-lg border text-xs font-medium transition-colors ${
-                      form.fabric_source === src
-                        ? 'bg-[var(--dd-ink)] border-[var(--dd-ink)] text-[var(--dd-canvas)]'
-                        : 'border-[var(--dd-border)] bg-[var(--dd-canvas)]'
-                    }`}
-                  >
-                    {src}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {form.fabric_source === 'Shop Fabric' && (
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                    Select Shop Fabric
-                  </label>
-                  <select
-                    className={INPUT_CLS}
-                    value={form.fabric_id}
-                    onChange={(e) => setForm({ ...form, fabric_id: e.target.value })}
-                    required
-                  >
-                    <option value="">Select fabric...</option>
-                    {fabrics.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name} ({f.color}) — {f.quantity_meters}m available
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                    Meters Used
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    className={`${INPUT_CLS} font-mono-num`}
-                    value={form.fabric_meters_used}
-                    onChange={(e) => setForm({ ...form, fabric_meters_used: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Measurement Set
-                </label>
-                <select
-                  className={INPUT_CLS}
-                  value={form.measurement_id}
-                  onChange={(e) => setForm({ ...form, measurement_id: e.target.value })}
-                >
-                  <option value="">Optional / Add later</option>
-                  {customerMeasurements.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.garment_type} — {m.customer_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Assigned Tailor
-                </label>
+                <label className="block text-xs font-medium mb-1">Assigned Tailor</label>
                 <select
                   className={INPUT_CLS}
                   value={form.employee_id}
@@ -554,33 +492,169 @@ function OrdersPage() {
                   <option value="">Unassigned</option>
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.role})
+                      {emp.name}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
+            {/* Garment Line Items */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--dd-muted)]">
+                  Garment Items ({form.items.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={addItem}
+                  className="dd-btn-outline px-2.5 py-1 text-[10px] inline-flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Garment</span>
+                </button>
+              </div>
+
+              {form.items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 border border-[var(--dd-border)] bg-[var(--dd-canvas)]/50 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-num text-[10px] font-semibold uppercase text-[var(--dd-muted)]">
+                      Item #{idx + 1}
+                    </span>
+                    {form.items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(idx)}
+                        aria-label={`Remove item ${idx + 1}`}
+                        className="text-rose-500 hover:opacity-75 p-0.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                        Garment
+                      </label>
+                      <select
+                        className={INPUT_CLS}
+                        value={item.garment_type}
+                        onChange={(e) => updateItem(idx, { garment_type: e.target.value })}
+                      >
+                        {GARMENT_TYPES.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                        Price (₹)
+                      </label>
+                      <input
+                        type="number"
+                        step="1"
+                        min="0"
+                        className={`${INPUT_CLS} font-mono-num`}
+                        value={item.item_price}
+                        onChange={(e) => updateItem(idx, { item_price: e.target.value })}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                        Fabric Source
+                      </label>
+                      <select
+                        className={INPUT_CLS}
+                        value={item.fabric_source}
+                        onChange={(e) => updateItem(idx, { fabric_source: e.target.value })}
+                      >
+                        {FABRIC_SOURCES.map((src) => (
+                          <option key={src} value={src}>
+                            {src}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                        Measurement
+                      </label>
+                      <select
+                        className={INPUT_CLS}
+                        value={item.measurement_id}
+                        onChange={(e) => updateItem(idx, { measurement_id: e.target.value })}
+                      >
+                        <option value="">Optional</option>
+                        {customerMeasurements.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.garment_type} — {m.customer_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {item.fabric_source === 'Shop Fabric' && (
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="col-span-2">
+                        <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                          Shop Fabric
+                        </label>
+                        <select
+                          className={INPUT_CLS}
+                          value={item.fabric_id}
+                          onChange={(e) => updateItem(idx, { fabric_id: e.target.value })}
+                          required
+                        >
+                          <option value="">Select fabric...</option>
+                          {fabrics.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name} ({f.quantity_meters}m)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[var(--dd-muted)] mb-1">
+                          Meters
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0.1"
+                          className={`${INPUT_CLS} font-mono-num`}
+                          value={item.fabric_meters_used}
+                          onChange={(e) =>
+                            updateItem(idx, { fabric_meters_used: e.target.value })
+                          }
+                          required
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
+              <div>
                 <label className="block text-xs font-medium mb-1">Delivery Date</label>
                 <input
                   type="date"
                   className={`${INPUT_CLS} font-mono-num`}
                   value={form.delivery_date}
                   onChange={(e) => setForm({ ...form, delivery_date: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">Total Amount (₹)</label>
-                <input
-                  type="number"
-                  step="1"
-                  min="0"
-                  className={`${INPUT_CLS} font-mono-num`}
-                  value={form.total_amount}
-                  onChange={(e) => setForm({ ...form, total_amount: e.target.value })}
-                  required
                 />
               </div>
               <div>
@@ -596,19 +670,25 @@ function OrdersPage() {
               </div>
             </div>
 
-            <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#09090B] flex items-center justify-between text-xs">
-              <span className="text-zinc-500">Auto-calculated Remaining Balance</span>
-              <span className="font-mono-num font-bold text-sm text-zinc-900 dark:text-zinc-50">
-                {formatCurrency(remainingAmount)}
-              </span>
+            <div className="p-3 border border-[var(--dd-border)] bg-[var(--dd-canvas)] space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--dd-muted)]">Running Total ({form.items.length} items)</span>
+                <span className="font-mono-num font-semibold">{formatCurrency(runningTotal)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--dd-muted)]">Remaining Balance</span>
+                <span className="font-mono-num font-bold text-sm">
+                  {formatCurrency(remainingAmount)}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2 bg-zinc-50 dark:bg-zinc-900/40">
+          <div className="px-6 py-4 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="dd-btn-outline h-9 px-3.5 text-xs"
             >
               Cancel
             </button>

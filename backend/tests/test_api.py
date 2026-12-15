@@ -1,5 +1,7 @@
+import io
 import os
 import sys
+import tempfile
 import unittest
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -188,6 +190,96 @@ class DarziDeskApiTestCase(unittest.TestCase):
             resp = self.client.open("/api/v1/does-not-exist", method=method, headers=headers)
             self.assertEqual(resp.status_code, 404)
             self.assertEqual(resp.get_json(), {"error": "Not found"})
+
+    def test_multi_item_order_calculates_total_and_deducts_multiple_fabrics(self) -> None:
+        headers = self._auth_headers()
+        fab2_resp = self.client.post(
+            "/api/v1/fabrics",
+            headers=headers,
+            json={"name": "Silk Brocade", "color": "Gold", "quantity_meters": 15.0, "unit_price": 2000},
+        )
+        self.assertEqual(fab2_resp.status_code, 201)
+        fab2_id = fab2_resp.get_json()["id"]
+
+        order_resp = self.client.post(
+            "/api/v1/orders",
+            headers=headers,
+            json={
+                "customer_id": self.customer_id,
+                "advance_payment": 5000,
+                "items": [
+                    {
+                        "garment_type": "Sherwani",
+                        "fabric_source": "Shop Fabric",
+                        "fabric_id": fab2_id,
+                        "fabric_meters_used": 4.0,
+                        "item_price": 15000,
+                    },
+                    {
+                        "garment_type": "Kurta",
+                        "fabric_source": "Shop Fabric",
+                        "fabric_id": self.fabric_id,
+                        "fabric_meters_used": 2.5,
+                        "item_price": 4000,
+                    },
+                    {
+                        "garment_type": "Trouser",
+                        "fabric_source": "Customer Fabric",
+                        "item_price": 2000,
+                    },
+                ],
+            },
+        )
+        self.assertEqual(order_resp.status_code, 201)
+        data = order_resp.get_json()
+        self.assertEqual(data["garment_type"], "Sherwani + 2 more")
+        self.assertEqual(data["total_amount"], 21000.0)
+        self.assertEqual(data["remaining_amount"], 16000.0)
+        self.assertEqual(len(data["items"]), 3)
+
+        fab1 = self.client.get(f"/api/v1/fabrics/{self.fabric_id}", headers=headers).get_json()
+        fab2 = self.client.get(f"/api/v1/fabrics/{fab2_id}", headers=headers).get_json()
+        self.assertEqual(fab1["quantity_meters"], 17.5)
+        self.assertEqual(fab2["quantity_meters"], 11.0)
+
+    def test_restore_rejects_non_sqlite_file_with_400(self) -> None:
+        tmp_fd, tmp_db = tempfile.mkstemp(suffix=".db")
+        os.close(tmp_fd)
+        try:
+            file_app = create_app(
+                {
+                    "TESTING": True,
+                    "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_db.replace(os.sep, '/')}",
+                    "SECRET_KEY": "test-secret-key",
+                }
+            )
+            with file_app.app_context():
+                db.create_all()
+                u = User(username="admin", role="owner")
+                u.set_password("admin123")
+                db.session.add(u)
+                db.session.commit()
+
+            client = file_app.test_client()
+            login = client.post(
+                "/api/v1/auth/login", json={"username": "admin", "password": "admin123"}
+            )
+            headers = {"Authorization": f"Bearer {login.get_json()['token']}"}
+
+            resp = client.post(
+                "/api/v1/restore",
+                headers=headers,
+                data={"file": (io.BytesIO(b"not-a-sqlite-file"), "bad.db")},
+                content_type="multipart/form-data",
+            )
+            self.assertEqual(resp.status_code, 400)
+            self.assertIn("not a valid SQLite database", resp.get_json()["error"])
+        finally:
+            with file_app.app_context():
+                db.session.remove()
+                db.engine.dispose()
+            if os.path.exists(tmp_db):
+                os.remove(tmp_db)
 
 
 if __name__ == "__main__":

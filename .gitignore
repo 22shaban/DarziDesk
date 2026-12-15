@@ -220,6 +220,7 @@ __marimo__/
 # DarziDesk 2.0 local database, virtualenvs, frontend & test artifacts
 *.db
 *.sqlite3
+*.bak
 .venv/
 backend/.venv/
 backend/.secret_key

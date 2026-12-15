@@ -6,7 +6,15 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
 
-GARMENT_TYPES = ("Shirt", "Suit", "Blazer", "Kurta", "Sherwani")
+GARMENT_TYPES = (
+    "Shirt",
+    "Suit",
+    "Blazer",
+    "Kurta",
+    "Sherwani",
+    "Trouser",
+    "Waistcoat",
+)
 FABRIC_SOURCES = ("Customer Fabric", "Shop Fabric")
 ORDER_STATUSES = (
     "New",
@@ -207,6 +215,9 @@ class Order(db.Model):
     fabric = db.relationship("Fabric")
     measurement = db.relationship("Measurement")
     employee = db.relationship("Employee", back_populates="orders")
+    items = db.relationship(
+        "OrderItem", back_populates="order", cascade="all, delete-orphan"
+    )
 
     def to_dict(self) -> dict:
         return {
@@ -228,7 +239,46 @@ class Order(db.Model):
             "advance_payment": self.advance_payment,
             "remaining_amount": self.remaining_amount,
             "status": self.status,
+            "items": [item.to_dict() for item in self.items],
             "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class OrderItem(db.Model):
+    __tablename__ = "order_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(
+        db.Integer, db.ForeignKey("orders.id", ondelete="CASCADE"), nullable=False
+    )
+    garment_type = db.Column(db.String(40), nullable=False)
+    fabric_source = db.Column(db.String(40), nullable=False, default="Customer Fabric")
+    fabric_id = db.Column(
+        db.Integer, db.ForeignKey("fabrics.id", ondelete="SET NULL"), nullable=True
+    )
+    fabric_meters_used = db.Column(db.Float, nullable=False, default=0.0)
+    measurement_id = db.Column(
+        db.Integer, db.ForeignKey("measurements.id", ondelete="SET NULL"), nullable=True
+    )
+    item_price = db.Column(db.Float, nullable=False, default=0.0)
+    notes = db.Column(db.Text, nullable=True, default="")
+
+    order = db.relationship("Order", back_populates="items")
+    fabric = db.relationship("Fabric")
+    measurement = db.relationship("Measurement")
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "order_id": self.order_id,
+            "garment_type": self.garment_type,
+            "fabric_source": self.fabric_source,
+            "fabric_id": self.fabric_id,
+            "fabric_name": self.fabric.name if self.fabric else None,
+            "fabric_meters_used": self.fabric_meters_used,
+            "measurement_id": self.measurement_id,
+            "item_price": self.item_price,
+            "notes": self.notes,
         }
 
 

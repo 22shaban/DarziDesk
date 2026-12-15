@@ -1,6 +1,9 @@
 from collections import defaultdict
 from datetime import datetime, timezone
 import os
+import shutil
+import sqlite3
+import tempfile
 
 from flask import Blueprint, current_app, request, send_file
 from sqlalchemy import or_
@@ -14,7 +17,9 @@ from models import (
     ORDER_STATUSES,
     Order,
     StoreProfile,
+    db,
 )
+from utils.response import error_response, log_activity
 
 
 dashboard_blueprint = Blueprint("dashboard", __name__)
@@ -171,20 +176,27 @@ def global_search():
     }, 200
 
 
+def _resolve_sqlite_path() -> str | None:
+    db_uri = current_app.config["SQLALCHEMY_DATABASE_URI"]
+    if not db_uri.startswith("sqlite:///"):
+        return None
+    db_rel = db_uri.replace("sqlite:///", "", 1)
+    if db_rel == ":memory:":
+        return None
+    return (
+        db_rel
+        if os.path.isabs(db_rel)
+        else os.path.join(current_app.instance_path, db_rel)
+    )
+
+
 @dashboard_blueprint.get("/backup")
 def download_backup():
     fmt = (request.args.get("format") or "json").lower()
     if fmt == "db":
-        db_uri = current_app.config["SQLALCHEMY_DATABASE_URI"]
-        if db_uri.startswith("sqlite:///"):
-            db_rel = db_uri.replace("sqlite:///", "", 1)
-            db_path = (
-                db_rel
-                if os.path.isabs(db_rel)
-                else os.path.join(current_app.instance_path, db_rel)
-            )
-            if os.path.exists(db_path):
-                return send_file(db_path, as_attachment=True, download_name="darzidesk_backup.db")
+        db_path = _resolve_sqlite_path()
+        if db_path and os.path.exists(db_path):
+            return send_file(db_path, as_attachment=True, download_name="darzidesk_backup.db")
 
     profile = StoreProfile.query.first()
     return {
@@ -197,3 +209,65 @@ def download_backup():
         "orders": [o.to_dict() for o in Order.query.all()],
         "activity_logs": [a.to_dict() for a in ActivityLog.query.all()],
     }, 200
+
+
+@dashboard_blueprint.post("/restore")
+def restore_database():
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        return error_response("A .db backup file is required.", 400)
+
+    db_path = _resolve_sqlite_path()
+    if not db_path:
+        return error_response("Database restore is only supported for file-backed SQLite.", 400)
+
+    header = uploaded.stream.read(16)
+    uploaded.stream.seek(0)
+    if header != b"SQLite format 3\x00":
+        return error_response("Invalid file: uploaded file is not a valid SQLite database.", 400)
+
+    tmp_fd, tmp_path = tempfile.mkstemp(suffix=".db")
+    os.close(tmp_fd)
+    try:
+        uploaded.save(tmp_path)
+
+        # Verify required tables exist before replacing the live DB
+        conn = sqlite3.connect(tmp_path)
+        try:
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+        finally:
+            conn.close()
+
+        required_tables = {"users", "orders", "customers"}
+        missing = required_tables - tables
+        if missing:
+            return error_response(
+                f"Invalid DarziDesk backup: missing tables ({', '.join(sorted(missing))}).",
+                400,
+            )
+
+        # Create safety backup of current live database
+        if os.path.exists(db_path):
+            backup_path = os.path.join(os.path.dirname(db_path), "darzidesk.pre_restore.bak")
+            shutil.copy2(db_path, backup_path)
+
+        db.session.remove()
+        db.engine.dispose()
+        shutil.copyfile(tmp_path, db_path)
+
+        log_activity("Database restored from backup", "settings")
+        db.session.commit()
+
+        return {
+            "message": "Database restored successfully. A safety backup was created at darzidesk.pre_restore.bak."
+        }, 200
+    except sqlite3.DatabaseError:
+        return error_response("Corrupted or unreadable SQLite database file.", 400)
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)

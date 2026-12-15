@@ -52,7 +52,7 @@ DarziDesk2.0/
 
 ## 4. Relational Data Model (`backend/models/models.py`)
 
-8 SQLAlchemy tables: `users`, `store_profiles`, `customers`, `measurements`, `fabrics`, `employees`, `orders`, `activity_logs`.
+9 SQLAlchemy tables: `users`, `store_profiles`, `customers`, `measurements`, `fabrics`, `employees`, `orders`, `order_items`, `activity_logs`.
 
 ## 5. Gate 2 Approval
 

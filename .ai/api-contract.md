@@ -38,16 +38,18 @@
 ### Orders (`backend/routes/orders.py`)
 - `GET /api/v1/orders` (`?status=...`), `GET /api/v1/orders/<id>`, `POST /api/v1/orders`, `PUT /api/v1/orders/<id>`, `DELETE /api/v1/orders/<id>`.
 - `PATCH /api/v1/orders/<id>/status` — Advances/updates workflow status (`New`, `Measurements`, `Cutting`, `Stitching`, `Quality Check`, `Ready`, `Delivered`).
+- **Multi-Item Payload (`items`):** Accepts an `items` array of `{garment_type, fabric_source, fabric_id, fabric_meters_used, measurement_id, item_price, notes}` (with legacy single-garment fallback).
 - **Business Rules:**
-  1. `Shop Fabric` deducts `fabric_meters_used` from `Fabric.quantity_meters` (validating stock); `Customer Fabric` leaves inventory unchanged.
-  2. `remaining_amount = round(total_amount - advance_payment, 2)`.
+  1. `Shop Fabric` deducts `fabric_meters_used` from `Fabric.quantity_meters` per item; `Customer Fabric` leaves inventory unchanged.
+  2. `total_amount` auto-sums `item_price` across items; `remaining_amount = round(total_amount - advance_payment, 2)`.
   3. Transitioning to `Ready` writes a notification entry to `ActivityLog`.
 
-### Dashboard, Reports, Search & Backup (`backend/routes/dashboard.py`)
+### Dashboard, Reports, Search, Backup & Restore (`backend/routes/dashboard.py`)
 - `GET /api/v1/dashboard/summary` — Returns `kpis`, `revenue_overview`, `order_status_breakdown`, `recent_orders`, `recent_activity`, `ready_for_pickup` (includes `customer_phone` and `order_number`).
 - `GET /api/v1/reports` — Returns `revenue`, `inventory`, `orders`, and `employee_performance`.
 - `GET /api/v1/search?q=...` — Searches across `customers`, `orders`, and `fabrics`.
 - `GET /api/v1/backup` — Returns JSON dump by default, or sends `darzidesk_backup.db` when `?format=db`.
+- `POST /api/v1/restore` — Protected multipart `.db` upload; validates `SQLite format 3\x00` header and required tables (`users`, `orders`, `customers`), backs up live DB to `darzidesk.pre_restore.bak`, and swaps in the uploaded database.
 
 ## 3. Error Handling
 
