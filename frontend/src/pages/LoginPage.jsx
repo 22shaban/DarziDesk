@@ -31,16 +31,18 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
-      <div className="w-full max-w-md border border-[#1F1F1F] bg-[#0A0A0A] text-[#FAFAFA] p-8">
-        <div className="flex flex-col items-center text-center mb-6 pb-5 border-b border-[#1F1F1F]">
-          <div className="text-[10px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#3b82f6] mb-1.5">
-            DARZIDESK ERP
+    <div className="min-h-screen bg-[#FAF8F2] flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-[16px] border-[1.5px] border-[#18181B] bg-white text-[#18181B] p-8 shadow-[3px_3px_0px_#18181B]">
+        <div className="flex flex-col items-center text-center mb-6 pb-5 border-b-[1.5px] border-[#18181B]">
+          <div className="px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-[#F6E266] text-[10px] font-mono-num font-bold uppercase tracking-[0.14em] text-[#18181B] mb-2">
+            DARZIDESK
           </div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-[#FAFAFA]">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-[#18181B]">
             Sign in to DarziDesk
           </h1>
-          <p className="text-[12px] text-[#8E8E93] mt-1">Tailor Shop Operations &amp; Inventory</p>
+          <p className="text-[12px] font-medium text-[#6B6963] mt-1">
+            Tailor Shop Operations &amp; Inventory
+          </p>
         </div>
 
         {error && (

@@ -16,7 +16,6 @@ import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import {
   ORDER_STATUSES,
-  STATUS_COLORS,
   buildReadyWhatsAppUrl,
   formatCurrency,
 } from '../constants/tailoring'
@@ -32,26 +31,24 @@ function formatTime(isoString) {
 }
 
 function getDueMeta(deliveryDate, status) {
-  if (!deliveryDate || status === 'Delivered') return { label: deliveryDate || '—', overdue: false, today: false }
+  if (!deliveryDate || status === 'Delivered') {
+    return { label: deliveryDate || '—', overdue: false, today: false }
+  }
   const todayStr = new Date().toISOString().slice(0, 10)
-  if (deliveryDate < todayStr) return { label: `${deliveryDate} (Overdue)`, overdue: true, today: false }
-  if (deliveryDate === todayStr) return { label: `${deliveryDate} (Today)`, overdue: false, today: true }
+  if (deliveryDate < todayStr) return { label: `${deliveryDate} · Overdue`, overdue: true, today: false }
+  if (deliveryDate === todayStr) return { label: `${deliveryDate} · Today`, overdue: false, today: true }
   return { label: deliveryDate, overdue: false, today: false }
 }
 
 function StageProgressBar({ status }) {
   const idx = ORDER_STATUSES.indexOf(status)
+  const pct = idx >= 0 ? Math.round(((idx + 1) / ORDER_STATUSES.length) * 100) : 14
   return (
-    <div className="flex items-center gap-0.5" title={`Stage ${idx + 1} of ${ORDER_STATUSES.length}: ${status}`}>
-      {ORDER_STATUSES.map((st, i) => (
-        <span
-          key={st}
-          className="h-1.5 w-3 rounded-[1px]"
-          style={{
-            backgroundColor: i <= idx ? STATUS_COLORS[st] || 'var(--dd-accent)' : 'var(--dd-border)',
-          }}
-        />
-      ))}
+    <div
+      className="w-16 h-2.5 rounded-full border-[1.25px] border-[#18181B] bg-[#F4F1EA] overflow-hidden"
+      title={`Stage ${idx + 1} of ${ORDER_STATUSES.length}: ${status}`}
+    >
+      <div className="h-full bg-[#18181B] rounded-full" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -82,7 +79,7 @@ function DashboardPage() {
       setFabrics(Array.isArray(fabRes.data) ? fabRes.data : fabRes.data?.fabrics || [])
       if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
     } catch {
-      setError('Unable to load ERP operational summary.')
+      setError('Unable to load operational summary.')
     } finally {
       setLoading(false)
     }
@@ -100,7 +97,7 @@ function DashboardPage() {
     setAdvancingId(order.id)
     try {
       const res = await apiClient.patch(`/orders/${order.id}/status`, { status: nextStatus })
-      toast.success(`${order.order_number} advanced to ${nextStatus}`)
+      toast.success(`${order.order_number} moved to ${nextStatus}`)
       if (quickOrder?.id === order.id) {
         setQuickOrder(res.data)
       }
@@ -135,6 +132,15 @@ function DashboardPage() {
     })
   }, [fabrics])
 
+  const pipelineCounts = useMemo(() => {
+    const stages = ['New', 'Cutting', 'Stitching', 'Quality Check', 'Ready']
+    const total = Math.max(1, orders.filter((o) => o.status !== 'Delivered').length)
+    return stages.map((st) => {
+      const count = orders.filter((o) => o.status === st).length
+      return { stage: st, count, pct: Math.round((count / total) * 100) }
+    })
+  }, [orders])
+
   if (error && !summary) {
     return (
       <div className="dd-surface">
@@ -156,71 +162,61 @@ function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      {/* 1. Compact 48px Single-Line KPI Strip */}
+      {/* 1. Top 4 Pastel KPI Cards */}
       <section
         aria-label="Key Performance Indicators"
-        className="dd-surface h-12 flex items-center divide-x divide-[var(--dd-border)] overflow-x-auto"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
       >
-        <div className="flex-1 min-w-[140px] px-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--dd-muted)]">
-            Active Orders
-          </span>
-          <span className="font-mono-num text-[14px] font-bold">
-            {loading ? '—' : String(kpis.active_orders ?? 0).padStart(2, '0')}
-          </span>
-        </div>
-
-        <div className="flex-1 min-w-[160px] px-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--dd-muted)]">
+        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
             Monthly Revenue
           </span>
-          <span className="font-mono-num text-[14px] font-bold">
+          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
             {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
-          </span>
+          </div>
         </div>
 
-        <div className="flex-1 min-w-[160px] px-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--dd-muted)]">
+        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
+            Active Orders
+          </span>
+          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
+            {loading ? '—' : String(kpis.active_orders ?? 0).padStart(2, '0')}
+          </div>
+        </div>
+
+        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
             Inventory Value
           </span>
-          <span className="font-mono-num text-[14px] font-bold">
+          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
             {loading ? '—' : formatCurrency(kpis.inventory_value ?? 0)}
-          </span>
+          </div>
         </div>
 
-        <div className="flex-1 min-w-[130px] px-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--dd-muted)]">
-            Low Stock
-          </span>
-          <span
-            className={`font-mono-num text-[14px] font-bold ${
-              (kpis.low_stock_count ?? 0) > 0 ? 'text-rose-600 dark:text-rose-400' : ''
-            }`}
-          >
-            {loading ? '—' : String(kpis.low_stock_count ?? 0).padStart(2, '0')}
-          </span>
-        </div>
-
-        <div className="flex-1 min-w-[150px] px-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--dd-muted)]">
-            Ready Pickup
-          </span>
-          <span
-            className={`font-mono-num text-[14px] font-bold ${
-              readyForPickup.length > 0 ? 'text-emerald-600 dark:text-emerald-400' : ''
-            }`}
-          >
-            {loading ? '—' : String(readyForPickup.length).padStart(2, '0')}
-          </span>
+        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
+              Ready / Low Stock
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2.5 mt-2">
+            <span className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none">
+              {loading ? '—' : String(readyForPickup.length).padStart(2, '0')}
+            </span>
+            <span className="text-[11.5px] font-bold opacity-80">
+              ready · {loading ? '—' : kpis.low_stock_count ?? 0} low stock
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 2. Actionable Operational Queues (65% Left / 35% Right) */}
+      {/* 2. Main 2-Column Workspace (65% Left / 35% Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left (65% -> 8 cols on 12-col grid): Priority Work Queue */}
+        {/* Left (65% -> 8 cols): Priority Orders */}
         <section className="lg:col-span-8 dd-surface overflow-hidden">
-          <div className="px-4 h-10 border-b border-[var(--dd-border)] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1" role="tablist" aria-label="Work queue filter">
+          <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Work queue filter">
               {[
                 { id: 'due', label: 'Due Today / Overdue' },
                 { id: 'production', label: 'In Production' },
@@ -232,10 +228,10 @@ function DashboardPage() {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium transition-colors ${
+                  className={`h-7 px-3 rounded-[9px] text-[11.5px] font-bold transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
-                      : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
+                      ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
+                      : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
                   }`}
                 >
                   {tab.label}
@@ -248,13 +244,13 @@ function DashboardPage() {
                 type="button"
                 onClick={loadDashboard}
                 title="Refresh queue"
-                className="h-7 w-7 rounded-[3px] border border-[var(--dd-border)] inline-flex items-center justify-center text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:border-[var(--dd-border-strong)]"
+                className="dd-btn-outline h-7 w-7 inline-flex items-center justify-center"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <Link
                 to="/orders"
-                className="text-[11.5px] font-medium text-[var(--dd-accent)] hover:underline inline-flex items-center gap-1"
+                className="dd-btn-outline h-7 px-2.5 text-[11.5px] inline-flex items-center gap-1"
               >
                 <span>All Orders</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -288,16 +284,16 @@ function DashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="h-8 border-b border-[var(--dd-border)] bg-[var(--dd-canvas)]/60 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                    <th className="px-3">Order</th>
+                  <tr className="h-9 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                    <th className="px-3.5">Order</th>
                     <th className="px-3">Customer</th>
                     <th className="px-3">Stage</th>
                     <th className="px-3">Due</th>
                     <th className="px-3 text-right">Balance</th>
-                    <th className="px-3 text-right">Action</th>
+                    <th className="px-3.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--dd-border)]">
+                <tbody className="divide-y divide-[var(--dd-border-soft)]">
                   {queueRows.map((order) => {
                     const due = getDueMeta(order.delivery_date, order.status)
                     const idx = ORDER_STATUSES.indexOf(order.status)
@@ -315,13 +311,17 @@ function DashboardPage() {
                             setQuickOrder(order)
                           }
                         }}
-                        className="h-9 hover:bg-[var(--dd-hover)] cursor-pointer transition-colors"
+                        className={`h-10 cursor-pointer transition-colors ${
+                          due.overdue
+                            ? 'bg-[#F5B8A8]/20 hover:bg-[#F5B8A8]/35'
+                            : 'hover:bg-[var(--dd-tint)]'
+                        }`}
                       >
-                        <td className="px-3 font-mono-num text-[12px] font-semibold whitespace-nowrap">
+                        <td className="px-3.5 font-mono-num text-[12px] font-bold whitespace-nowrap">
                           {order.order_number}
                         </td>
                         <td className="px-3 min-w-[140px]">
-                          <div className="text-[12.5px] font-medium truncate max-w-[180px]">
+                          <div className="text-[12.5px] font-semibold truncate max-w-[180px]">
                             {order.customer_name}
                           </div>
                         </td>
@@ -335,9 +335,9 @@ function DashboardPage() {
                           <span
                             className={
                               due.overdue
-                                ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                ? 'text-rose-700 dark:text-rose-400 font-bold'
                                 : due.today
-                                ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                                ? 'text-amber-700 dark:text-amber-400 font-bold'
                                 : 'text-[var(--dd-muted)]'
                             }
                           >
@@ -346,26 +346,30 @@ function DashboardPage() {
                         </td>
                         <td className="px-3 font-mono-num text-[12px] text-right whitespace-nowrap">
                           {balance > 0 ? (
-                            <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                            <span className="text-rose-700 dark:text-rose-400 font-bold">
                               {formatCurrency(balance)}
                             </span>
                           ) : (
-                            <span className="text-emerald-600 dark:text-emerald-400">Paid</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                              Paid
+                            </span>
                           )}
                         </td>
-                        <td className="px-3 text-right whitespace-nowrap">
+                        <td className="px-3.5 text-right whitespace-nowrap">
                           {canAdvance ? (
                             <LoadingButton
                               type="button"
                               loading={advancingId === order.id}
                               onClick={(e) => handleAdvanceOrder(order, e)}
-                              className="dd-btn-outline h-6 px-2 text-[11px]"
+                              className="dd-btn-outline h-6.5 px-2.5 text-[11px]"
                             >
                               <span>Advance</span>
                               <ArrowRight className="w-3 h-3" />
                             </LoadingButton>
                           ) : (
-                            <span className="text-[11px] text-[var(--dd-muted)]">Done</span>
+                            <span className="text-[11px] font-semibold text-[var(--dd-muted)]">
+                              Done
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -377,15 +381,15 @@ function DashboardPage() {
           )}
         </section>
 
-        {/* Right (35% -> 4 cols): Pickup & Alerts Rail */}
+        {/* Right (35% -> 4 cols): Ready for Pickup, Pipeline & Low Stock, Activity */}
         <aside className="lg:col-span-4 space-y-4">
           {/* Ready for Pickup */}
           <section className="dd-surface overflow-hidden">
-            <div className="px-3.5 h-9 border-b border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
                 Ready for Pickup
               </span>
-              <span className="font-mono-num text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--dd-mint)] text-[#18181B] border-[1.25px] border-[#18181B]">
                 {readyForPickup.length}
               </span>
             </div>
@@ -397,7 +401,7 @@ function DashboardPage() {
                 No orders currently waiting for pickup.
               </div>
             ) : (
-              <div className="divide-y divide-[var(--dd-border)]">
+              <div className="p-3 space-y-2">
                 {readyForPickup.map((item) => {
                   const waUrl = buildReadyWhatsAppUrl({
                     phone: item.customer_phone,
@@ -409,17 +413,17 @@ function DashboardPage() {
                   return (
                     <div
                       key={item.id}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-[var(--dd-hover)]"
+                      className="p-3 rounded-[12px] border-[1.5px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-[12.5px] font-medium truncate">
-                          <span className="font-mono-num font-semibold">{item.order_number}</span>{' '}
-                          · {item.customer_name}
+                        <div className="text-[12.5px] font-bold truncate">
+                          <span className="font-mono-num">{item.order_number}</span> ·{' '}
+                          {item.customer_name}
                         </div>
-                        <div className="text-[11px] text-[var(--dd-muted)] truncate">
+                        <div className="text-[11px] font-medium opacity-80 truncate">
                           {item.garment_type}
                           {Number(item.remaining_amount || 0) > 0 && (
-                            <span className="font-mono-num text-rose-600 dark:text-rose-400 ml-1.5">
+                            <span className="font-mono-num font-bold ml-1.5">
                               · Due {formatCurrency(item.remaining_amount)}
                             </span>
                           )}
@@ -430,7 +434,7 @@ function DashboardPage() {
                           href={waUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-6 px-2 rounded-[3px] border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1 shrink-0 hover:bg-emerald-500/20"
+                          className="h-7 px-2.5 rounded-[8px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 shadow-[1.5px_1.5px_0px_#18181B]"
                         >
                           <MessageCircle className="w-3 h-3" />
                           <span>WhatsApp</span>
@@ -444,63 +448,80 @@ function DashboardPage() {
             )}
           </section>
 
-          {/* Low Stock Alerts */}
+          {/* Order Pipeline & Low Stock */}
           <section className="dd-surface overflow-hidden">
-            <div className="px-3.5 h-9 border-b border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                Low Stock Alerts
+            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
+                Order Pipeline &amp; Stock
               </span>
-              <span
-                className={`font-mono-num text-[11px] font-semibold ${
-                  lowStockItems.length > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[var(--dd-muted)]'
-                }`}
-              >
-                {lowStockItems.length}
+              <span className="font-mono-num text-[11px] font-bold text-[var(--dd-muted)]">
+                {lowStockItems.length} alerts
               </span>
             </div>
 
-            {loading ? (
-              <TableSkeleton rows={2} cols={3} />
-            ) : lowStockItems.length === 0 ? (
-              <div className="p-4 text-[12px] text-[var(--dd-muted)] flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-emerald-500" />
-                <span>All fabrics above threshold.</span>
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--dd-border)]">
-                {lowStockItems.slice(0, 5).map((fab) => (
-                  <div
-                    key={fab.id}
-                    className="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-[var(--dd-hover)]"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-medium truncate">
-                        {fab.name} <span className="text-[var(--dd-muted)]">({fab.color})</span>
-                      </div>
-                      <div className="font-mono-num text-[11px] text-rose-600 dark:text-rose-400">
-                        {fab.quantity_meters} m left
-                      </div>
+            <div className="p-3.5 space-y-3">
+              {/* Chunky Outlined Pipeline Bars */}
+              <div className="space-y-2">
+                {pipelineCounts.map((p) => (
+                  <div key={p.stage} className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span>{p.stage}</span>
+                      <span className="font-mono-num font-bold">{p.count}</span>
                     </div>
-                    <Link
-                      to={`/inventory?q=${encodeURIComponent(fab.name)}`}
-                      className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1 shrink-0"
-                    >
-                      <span>Restock</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
+                    <div className="h-2.5 w-full rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
+                      <div
+                        className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full transition-all"
+                        style={{ width: `${Math.max(p.count > 0 ? 8 : 0, p.pct)}%` }}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
-            )}
+
+              {/* Low Stock Alerts */}
+              {lowStockItems.length === 0 ? (
+                <div className="pt-2 border-t-[1.5px] border-[var(--dd-border-soft)] text-[12px] text-[var(--dd-muted)] flex items-center gap-2">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>All fabrics above threshold.</span>
+                </div>
+              ) : (
+                <div className="pt-2.5 border-t-[1.5px] border-[var(--dd-border-soft)] space-y-2">
+                  {lowStockItems.slice(0, 4).map((fab) => (
+                    <div
+                      key={fab.id}
+                      className="p-2.5 rounded-[10px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[12px] font-bold truncate">
+                          {fab.name} ({fab.color})
+                        </div>
+                        <div className="font-mono-num text-[11px] font-semibold">
+                          {fab.quantity_meters} m left
+                        </div>
+                      </div>
+                      <Link
+                        to={`/inventory?q=${encodeURIComponent(fab.name)}`}
+                        className="h-6.5 px-2 rounded-[8px] border-[1.5px] border-[#18181B] bg-white text-[#18181B] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                      >
+                        <span>Restock</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
 
           {/* Live Activity Log */}
           <section className="dd-surface overflow-hidden">
-            <div className="px-3.5 h-9 border-b border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
                 Live Activity Log
               </span>
-              <span className="font-mono-num text-[10px] text-[var(--dd-muted)]">Recent</span>
+              <span className="font-mono-num text-[10.5px] font-semibold text-[var(--dd-muted)]">
+                Recent
+              </span>
             </div>
 
             {loading ? (
@@ -508,11 +529,11 @@ function DashboardPage() {
             ) : recentActivity.length === 0 ? (
               <div className="p-4 text-[12px] text-[var(--dd-muted)]">No activity logged yet.</div>
             ) : (
-              <div className="divide-y divide-[var(--dd-border)] max-h-60 overflow-y-auto">
-                {recentActivity.slice(0, 8).map((act) => (
-                  <div key={act.id} className="px-3.5 py-2 flex items-start justify-between gap-2">
-                    <span className="text-[12px] leading-snug">{act.message}</span>
-                    <span className="font-mono-num text-[10.5px] text-[var(--dd-muted)] shrink-0">
+              <div className="divide-y divide-[var(--dd-border-soft)] max-h-56 overflow-y-auto">
+                {recentActivity.slice(0, 6).map((act) => (
+                  <div key={act.id} className="px-4 py-2.5 flex items-start justify-between gap-2">
+                    <span className="text-[12px] font-medium leading-snug">{act.message}</span>
+                    <span className="font-mono-num text-[10.5px] font-semibold text-[var(--dd-muted)] shrink-0">
                       {formatTime(act.created_at)}
                     </span>
                   </div>
@@ -534,49 +555,41 @@ function DashboardPage() {
           <div className="p-5 space-y-4">
             <div className="flex items-center justify-between">
               <StatusBadge status={quickOrder.status} />
-              <span className="font-mono-num text-[12px] text-[var(--dd-muted)]">
+              <span className="font-mono-num text-[12px] font-semibold text-[var(--dd-muted)]">
                 Due {quickOrder.delivery_date || '—'}
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 p-3 dd-surface bg-[var(--dd-canvas)] font-mono-num text-[12px]">
+            <div className="grid grid-cols-3 gap-2 p-3 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] font-mono-num text-[12px]">
               <div>
-                <div className="text-[10px] uppercase text-[var(--dd-muted)]">Total</div>
-                <div className="font-semibold mt-0.5">{formatCurrency(quickOrder.total_amount)}</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Total</div>
+                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.total_amount)}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-[var(--dd-muted)]">Advance</div>
-                <div className="font-semibold mt-0.5">{formatCurrency(quickOrder.advance_payment)}</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Advance</div>
+                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.advance_payment)}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-[var(--dd-muted)]">Balance</div>
-                <div
-                  className={`font-semibold mt-0.5 ${
-                    Number(quickOrder.remaining_amount || 0) > 0
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  {formatCurrency(quickOrder.remaining_amount)}
-                </div>
+                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Balance</div>
+                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.remaining_amount)}</div>
               </div>
             </div>
 
             {Array.isArray(quickOrder.items) && quickOrder.items.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
                   Garment Items ({quickOrder.items.length})
                 </div>
-                <div className="dd-surface divide-y divide-[var(--dd-border)]">
+                <div className="dd-surface divide-y divide-[var(--dd-border-soft)]">
                   {quickOrder.items.map((item, i) => (
                     <div key={item.id || i} className="px-3 py-2 flex items-center justify-between text-[12px]">
                       <div>
-                        <span className="font-medium">{item.garment_type}</span>
+                        <span className="font-bold">{item.garment_type}</span>
                         <span className="text-[var(--dd-muted)] ml-2 text-[11px]">
                           {item.fabric_source}
                         </span>
                       </div>
-                      <span className="font-mono-num font-semibold">
+                      <span className="font-mono-num font-bold">
                         {formatCurrency(item.item_price)}
                       </span>
                     </div>

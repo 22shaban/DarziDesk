@@ -41,25 +41,25 @@ export function TopBar({ onOpenCmd, notifications, onRefreshNotifications }) {
   }, [])
 
   return (
-    <header className="no-print sticky top-0 z-30 h-11 border-b border-[var(--dd-border)] bg-[var(--dd-surface)] px-5 flex items-center justify-between gap-4 shrink-0">
+    <header className="no-print sticky top-0 z-30 h-12 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-canvas)] px-5 flex items-center justify-between gap-4 shrink-0">
       {/* Left: Live Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] min-w-0">
-        <span className="text-[var(--dd-muted)] font-medium">{breadcrumb.section}</span>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] min-w-0">
+        <span className="text-[var(--dd-muted)] font-semibold">{breadcrumb.section}</span>
         <ChevronRight className="w-3.5 h-3.5 text-[var(--dd-muted)] shrink-0" />
-        <span className="font-semibold text-[var(--dd-ink)] truncate">{breadcrumb.page}</span>
+        <span className="font-bold text-[var(--dd-ink)] truncate">{breadcrumb.page}</span>
       </nav>
 
       {/* Right: cmdk Trigger, Theme Toggle, Notifications, + New Order */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2.5 shrink-0">
         <button
           type="button"
           onClick={onOpenCmd}
           aria-label="Open command palette"
-          className="h-7 px-2.5 border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-canvas)] hover:border-[var(--dd-border-strong)] inline-flex items-center gap-2 text-[11.5px] text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
+          className="h-8 px-3 border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] hover:border-[var(--dd-border-strong)] inline-flex items-center gap-2 text-[12px] font-medium text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
         >
           <Search className="w-3.5 h-3.5 shrink-0" />
           <span className="hidden sm:inline">Search orders, customers, or jump...</span>
-          <kbd className="font-mono-num text-[10px] px-1 py-0.2 border border-[var(--dd-border)] rounded-[2px] bg-[var(--dd-surface)] text-[var(--dd-muted)]">
+          <kbd className="font-mono-num text-[10px] font-bold px-1.5 py-0.5 border border-[var(--dd-border-soft)] rounded-[6px] bg-[var(--dd-tint)] text-[var(--dd-ink)]">
             ⌘K
           </kbd>
         </button>
@@ -68,13 +68,13 @@ export function TopBar({ onOpenCmd, notifications, onRefreshNotifications }) {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          title={theme === 'dark' ? 'Switch to Off-White Light' : 'Switch to AMOLED Dark'}
-          className="h-7 w-7 border border-[var(--dd-border)] rounded-[3px] inline-flex items-center justify-center text-[var(--dd-ink)] hover:border-[var(--dd-border-strong)] hover:bg-[var(--dd-hover)] transition-colors"
+          title={theme === 'dark' ? 'Switch to Warm Cream Light' : 'Switch to AMOLED Dark'}
+          className="h-8 w-8 border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] inline-flex items-center justify-center text-[var(--dd-ink)] hover:bg-[var(--dd-tint)] transition-colors"
         >
           {theme === 'dark' ? (
-            <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <Sun className="w-4 h-4" strokeWidth={2} />
           ) : (
-            <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <Moon className="w-4 h-4" strokeWidth={2} />
           )}
         </button>
 
@@ -86,19 +86,19 @@ export function TopBar({ onOpenCmd, notifications, onRefreshNotifications }) {
               setNotifOpen((prev) => !prev)
             }}
             aria-label="Notifications"
-            className="relative h-7 w-7 border border-[var(--dd-border)] rounded-[3px] inline-flex items-center justify-center text-[var(--dd-ink)] hover:border-[var(--dd-border-strong)] hover:bg-[var(--dd-hover)] transition-colors"
+            className="relative h-8 w-8 border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] inline-flex items-center justify-center text-[var(--dd-ink)] hover:bg-[var(--dd-tint)] transition-colors"
           >
-            <Bell className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <Bell className="w-4 h-4" strokeWidth={2} />
             {readyAlertsCount > 0 && (
-              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--dd-coral)] border-[1.5px] border-[#18181B]" />
             )}
           </button>
 
           {notifOpen && (
-            <div className="dd-popover absolute right-0 mt-1.5 w-80 p-3 z-50">
-              <div className="pb-2 mb-2 border-b border-[var(--dd-border)] flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.12em]">
+            <div className="dd-popover absolute right-0 mt-2 w-80 p-3.5 z-50">
+              <div className="pb-2 mb-2 border-b-[1.5px] border-[var(--dd-border-soft)] flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em]">
                 <span>Notifications</span>
-                <span className="font-mono-num text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono-num px-2 py-0.5 rounded-full bg-[var(--dd-mint)] text-[#18181B] border border-[#18181B] text-[10px]">
                   {readyAlertsCount} ready
                 </span>
               </div>
@@ -107,11 +107,11 @@ export function TopBar({ onOpenCmd, notifications, onRefreshNotifications }) {
                   No recent activity.
                 </div>
               ) : (
-                <div className="divide-y divide-[var(--dd-border)] max-h-72 overflow-y-auto">
+                <div className="divide-y divide-[var(--dd-border-soft)] max-h-72 overflow-y-auto">
                   {notifications.map((item) => (
                     <div key={item.id} className="py-2 text-[12px]">
-                      <div>{item.message}</div>
-                      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-[var(--dd-muted)]">
+                      <div className="font-medium">{item.message}</div>
+                      <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--dd-muted)]">
                         {item.type === 'notification' ? 'Ready Alert' : 'Log'}
                       </div>
                     </div>
@@ -126,11 +126,11 @@ export function TopBar({ onOpenCmd, notifications, onRefreshNotifications }) {
           type="button"
           onClick={() => navigate('/orders?new=1')}
           title="New Order (Press N)"
-          className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
+          className="dd-btn-primary h-8 px-3.5 inline-flex items-center gap-1.5"
         >
-          <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+          <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
           <span>New Order</span>
-          <kbd className="font-mono-num text-[9px] px-1 border border-white/30 rounded-[2px] opacity-80">
+          <kbd className="font-mono-num text-[9.5px] px-1 border border-[#18181B]/35 rounded-[4px] bg-white/40">
             N
           </kbd>
         </button>

@@ -57,7 +57,7 @@ export function DataGrid({
           aria-label="Select all rows"
           checked={table.getIsAllRowsSelected()}
           onChange={table.getToggleAllRowsSelectedHandler()}
-          className="w-3.5 h-3.5 accent-[var(--dd-accent)] cursor-pointer align-middle"
+          className="w-3.5 h-3.5 accent-[#18181B] cursor-pointer align-middle"
         />
       ),
       cell: ({ row }) => (
@@ -67,7 +67,7 @@ export function DataGrid({
           checked={row.getIsSelected()}
           onChange={row.getToggleSelectedHandler()}
           onClick={(e) => e.stopPropagation()}
-          className="w-3.5 h-3.5 accent-[var(--dd-accent)] cursor-pointer align-middle"
+          className="w-3.5 h-3.5 accent-[#18181B] cursor-pointer align-middle"
         />
       ),
     }
@@ -100,16 +100,16 @@ export function DataGrid({
   return (
     <div className="dd-surface flex flex-col overflow-hidden">
       {/* Toolbar */}
-      <div className="px-3 py-2 border-b border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--dd-surface)]">
+      <div className="px-3.5 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--dd-surface)]">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
           <div className="relative w-64 max-w-full">
-            <Search className="w-3.5 h-3.5 text-[var(--dd-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[var(--dd-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={globalFilter}
               onChange={(e) => setGlobalFilter(e.target.value)}
               placeholder={searchPlaceholder}
-              className="dd-input w-full h-7 pl-8 pr-7 text-[12px]"
+              className="dd-input w-full h-8 pl-8 pr-7 text-[12px]"
             />
             {globalFilter && (
               <button
@@ -148,7 +148,7 @@ export function DataGrid({
                         type="checkbox"
                         checked={col.getIsVisible()}
                         onChange={col.getToggleVisibilityHandler()}
-                        className="w-3.5 h-3.5 accent-[var(--dd-accent)]"
+                        className="w-3.5 h-3.5 accent-[#18181B]"
                       />
                       <span className="truncate">
                         {typeof col.columnDef.header === 'string'
@@ -167,8 +167,8 @@ export function DataGrid({
 
       {/* Contextual Bulk Action Bar */}
       {enableRowSelection && selectedRows.length > 0 && bulkActions && (
-        <div className="px-3 py-1.5 border-b border-[var(--dd-border)] bg-[var(--dd-accent-soft)] flex items-center justify-between gap-3">
-          <span className="text-[12px] font-medium text-[var(--dd-accent)] font-mono-num">
+        <div className="px-3.5 py-2 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-between gap-3">
+          <span className="text-[12px] font-bold font-mono-num">
             {selectedRows.length} selected
           </span>
           <div className="flex items-center gap-2">
@@ -192,9 +192,9 @@ export function DataGrid({
       ) : (
         <div className="overflow-x-auto max-h-[calc(100vh-210px)]">
           <table className="w-full border-collapse text-left">
-            <thead className="sticky top-0 z-10 bg-[var(--dd-canvas)] border-b border-[var(--dd-border)]">
+            <thead className="sticky top-0 z-10 bg-[var(--dd-tint)] border-b-[1.5px] border-[var(--dd-border)]">
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="h-8">
+                <tr key={headerGroup.id} className="h-9">
                   {headerGroup.headers.map((header) => {
                     const canSort = header.column.getCanSort()
                     const sorted = header.column.getIsSorted()
@@ -206,7 +206,7 @@ export function DataGrid({
                             ? { width: header.column.columnDef.size }
                             : undefined
                         }
-                        className="px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)] whitespace-nowrap select-none"
+                        className="px-3 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)] whitespace-nowrap select-none"
                       >
                         {header.isPlaceholder ? null : canSort ? (
                           <button
@@ -216,9 +216,9 @@ export function DataGrid({
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {sorted === 'asc' ? (
-                              <ArrowUp className="w-3 h-3 text-[var(--dd-accent)]" />
+                              <ArrowUp className="w-3 h-3 text-[var(--dd-ink)]" />
                             ) : sorted === 'desc' ? (
-                              <ArrowDown className="w-3 h-3 text-[var(--dd-accent)]" />
+                              <ArrowDown className="w-3 h-3 text-[var(--dd-ink)]" />
                             ) : (
                               <ArrowUpDown className="w-3 h-3 opacity-35" />
                             )}
@@ -232,7 +232,7 @@ export function DataGrid({
                 </tr>
               ))}
             </thead>
-            <tbody className="divide-y divide-[var(--dd-border)]">
+            <tbody className="divide-y divide-[var(--dd-border-soft)]">
               {table.getRowModel().rows.map((row) => {
                 const isSelected =
                   selectedRowId !== undefined &&
@@ -249,12 +249,12 @@ export function DataGrid({
                         onRowClick(row.original)
                       }
                     }}
-                    className={`h-9 transition-colors ${
+                    className={`h-9.5 transition-colors ${
                       onRowClick ? 'cursor-pointer' : ''
                     } ${
                       isSelected
-                        ? 'bg-[var(--dd-accent-soft)]'
-                        : 'hover:bg-[var(--dd-hover)]'
+                        ? 'bg-[var(--dd-butter)]/35'
+                        : 'hover:bg-[var(--dd-tint)]'
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (

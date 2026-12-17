@@ -66,15 +66,15 @@ function InvoicesPage() {
         </div>
         <div className="flex items-center gap-2">
           {/* Format Switcher */}
-          <div className="inline-flex border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-surface)] p-0.5">
+          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] p-0.5">
             {RECEIPT_FORMATS.map((fmt) => (
               <button
                 key={fmt.id}
                 type="button"
                 onClick={() => setReceiptFormat(fmt.id)}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-semibold transition-colors ${
+                className={`px-2.5 py-1 rounded-[8px] text-[11px] font-bold transition-colors ${
                   receiptFormat === fmt.id
-                    ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)]'
+                    ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
                     : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                 }`}
               >

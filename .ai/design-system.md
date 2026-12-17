@@ -1,37 +1,29 @@
 # Design System & UI Plan
 
-> **Purpose:** Document the high-density Tailor Shop ERP design system implemented in DarziDesk 2.0.
+> **Purpose:** Document the Soft Neo-Brutalist / Tactile Pastel design system implemented in DarziDesk 2.0.
 > **Owner:** `ui-ux-designer`
 
 ## 1. Visual Direction & Tokens
 
-- **Style & Tone:** High-density, zero-slop Tailor Shop ERP (inspired by ERPNext, Linear, and NetSuite). **3-level elevation only** (`canvas` → `surface` → `popover`), zero decorative drop shadows, zero gradients, zero oversized hero numbers.
+- **Style & Tone:** Soft Neo-Brutalist / Tactile Pastel Tailor Shop Workspace — warm cream canvas, `1.5px solid #18181B` crisp borders, rounded `16px` cards and `10px` controls, zero blurry drop shadows, and subtle `2px 2px 0px` tactile offset on primary Butter Yellow actions.
 - **Colors:**
-  - **Off-White Light Mode (Default):** Canvas `#F6F5F1`, Surface `#FFFFFF`, Popover `#FFFFFF`, Hover `#F0EFE9`, Border `#E4E2DC`, Strong Border `#C8C5BC`, Primary Ink `#111111`, Muted `#666560`, Functional Accent `#1D4ED8`.
-  - **True AMOLED Dark Mode:** Canvas `#000000`, Surface `#0A0A0A`, Popover `#111111`, Hover `#141414`, Border `#1F1F1F`, Strong Border `#333333`, Primary Ink `#F5F5F5`, Muted `#8E8E93`, Functional Accent `#3B82F6`.
-  - **Semantic Status Dots:** Sky (`New`/`Measurements`), Amber (`Cutting`/`Stitching`), Violet (`Quality Check`), Emerald (`Ready`/`Active`/`In Stock`), Slate (`Delivered`/`Inactive`), Rose (`Low Stock`/`Overdue`/`Balance Due`).
+  - **Light Mode (Default):** Canvas `#FAF8F2` (Warm Cream), Surface `#FFFFFF`, Warm Tint `#F4F1EA`, Primary Ink & Borders `#18181B`, Muted `#6B6963`.
+  - **Dark Mode (AMOLED Toggle):** Canvas `#000000`, Surface `#0E0E10`, Tint `#16161A`, Borders `1.5px solid #3A3A40` (or `#FAFAFA` on active), keeping pastel fills with `#18181B` ink for razor-sharp contrast.
+  - **Signature Pastel Fills:** Coral/Peach `#F5B8A8` (Revenue / Stitching / Low Stock), Periwinkle `#B5CBF9` (Active Orders / New / Measurements), Butter Yellow `#F6E266` (Active Nav / Primary CTA / Cutting), Soft Lavender `#D4B5F9` (Inventory / Quality Check), Mint Green `#B7E4C7` (Ready / WhatsApp / In Stock).
 - **Typography:**
-  - Base UI: `Inter` (`13px` base density, `11px` uppercase tracked table headers).
+  - Headings & UI: `Plus Jakarta Sans` (`500`–`800`).
   - Data & Figures: `JetBrains Mono` (`tabular-nums`) for all Order IDs, `₹` amounts, stock meters, measurements, and dates.
 
-## 2. ERP Shell & Primitives
+## 2. Shell, Dashboard & Grids
 
-- **Compact Left Module Rail (`ModuleRail.jsx`, `200px` expanded / `56px` collapsed):**
-  - Grouped by domain (`OPERATIONS`, `INVENTORY`, `FINANCE`, `SYSTEM`) covering all 9 routes, plus `SQLite · Local` status dot, collapse toggle, and Logout.
-- **44px Top Utility & Breadcrumb Bar (`TopBar.jsx`):**
-  - Live module breadcrumb (`Operations / Orders`), `cmdk` Command Palette trigger (`⌘K`), Light/AMOLED Dark toggle, Notifications popover, and `+ New Order` (`N`).
-- **`cmdk` Command Palette (`CommandPalette.jsx`):**
-  - Fast `Ctrl+K` / `⌘K` module routing, quick actions, and live `/api/v1/search` record lookup.
-- **Operational Control Desk (`DashboardPage.jsx`):**
-  - `48px` single-line KPI strip + 2-column grid (65% tabbed Priority Work Queue with 36px rows and 1-click stage advance; 35% Ready for Pickup with `WhatsApp ↗`, Low Stock Alerts with `Restock →`, and Live Activity Log).
-- **TanStack `DataGrid.jsx` & `SplitPaneInspector.jsx`:**
-  - `@tanstack/react-table` with 36px dense rows, sticky headers, click-to-sort columns, column visibility toggle, inline search/filter toolbar, bulk row selection on `/orders` (`Advance Selected`, `Mark Ready`, `Export CSV`), and docked `440px`–`460px` right-hand split-pane inspector.
-  - Every table/view implements Loading (`TableSkeleton`), Empty (`EmptyState` with CTA), Error (`ErrorState` with Retry), and explicit `focus-visible`/`active`/`disabled`/`loading` states.
-  - Operational toast notifications via `sonner`.
+- **Left Module Rail (`ModuleRail.jsx`):** Warm Cream `#FAF8F2` with `1.5px solid #18181B` right border; active route highlighted in **Butter Yellow (`#F6E266`)** with `1.5px solid #18181B` border and `2px 2px 0px` offset.
+- **Top Bar (`TopBar.jsx`):** Seamless `#FAF8F2` bar with `1.5px solid #18181B` bottom border, `⌘K` Command Palette (`cmdk`), Light/AMOLED Dark toggle, Notifications popover, and tactile Butter Yellow `+ New Order` (`N`) button.
+- **Dashboard (`DashboardPage.jsx`):** 4 pastel KPI cards (`#F5B8A8`, `#B5CBF9`, `#D4B5F9`, `#F6E266`) above a 65% / 35% workspace (Priority Orders table with chunky `#18181B` progress bars + Mint Ready-for-Pickup cards + Pipeline & Low Stock bars + Live Activity).
+- **TanStack `DataGrid.jsx` & `SplitPaneInspector.jsx`:** `@tanstack/react-table` sorting, filtering, column visibility, bulk row selection on `/orders`, and docked `440px`–`460px` right-hand inspector with `sonner` toasts.
 
 ## 3. Keyboard Shortcuts
 
-- `1`–`9`: Navigate ERP modules (`Overview`, `Orders`, `Customers`, `Measurements`, `Fabric Stock`, `Invoices`, `Reports`, `Employees`, `Settings`).
+- `1`–`9`: Navigate modules (`Overview`, `Orders`, `Customers`, `Measurements`, `Fabric Stock`, `Invoices`, `Reports`, `Employees`, `Settings`).
 - `N`: Open `+ New Order` slide-over drawer.
-- `⌘K` / `Ctrl+K`: Open `cmdk` ERP Command Palette.
+- `⌘K` / `Ctrl+K`: Open `cmdk` Command Palette.
 - `Esc`: Close active drawer, popover, or command palette.

@@ -33,20 +33,22 @@ export function Modal({ open, onClose, title, subtitle, children, width = 'w-[48
             animate={{ x: 0 }}
             exit={{ x: 480 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`relative z-10 ${width} max-w-full h-screen flex flex-col border-l border-[var(--dd-border-strong)] bg-[var(--dd-surface)] text-[var(--dd-ink)] overflow-y-auto`}
+            className={`relative z-10 ${width} max-w-full h-screen flex flex-col border-l-[1.5px] border-[var(--dd-border-strong)] bg-[var(--dd-surface)] text-[var(--dd-ink)] overflow-y-auto`}
           >
-            <div className="flex items-start justify-between px-5 py-4 border-b border-[var(--dd-border)] shrink-0">
+            <div className="flex items-start justify-between px-5 py-4 border-b-[1.5px] border-[var(--dd-border)] shrink-0">
               <div>
-                <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+                <h2 className="text-[15.5px] font-bold tracking-tight">{title}</h2>
                 {subtitle && (
-                  <p className="text-[12px] text-[var(--dd-muted)] mt-0.5">{subtitle}</p>
+                  <p className="text-[12px] font-medium text-[var(--dd-muted)] mt-0.5">
+                    {subtitle}
+                  </p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="p-1.5 rounded-[3px] border border-transparent hover:border-[var(--dd-border-strong)] hover:bg-[var(--dd-hover)] text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
+                className="p-1.5 rounded-[8px] border-[1.5px] border-transparent hover:border-[var(--dd-border-strong)] hover:bg-[var(--dd-tint)] text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

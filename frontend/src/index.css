@@ -3,40 +3,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Light Mode — Off-White ERP Canvas */
+/* Light Mode — Warm Cream Soft Neo-Brutalist */
 :root {
-  --dd-canvas: #f6f5f1;
+  --dd-canvas: #faf8f2;
   --dd-surface: #ffffff;
+  --dd-tint: #f4f1ea;
   --dd-popover: #ffffff;
-  --dd-hover: #f0efe9;
-  --dd-border: #e4e2dc;
-  --dd-border-strong: #c8c5bc;
-  --dd-ink: #111111;
-  --dd-muted: #666560;
-  --dd-accent: #1d4ed8;
-  --dd-accent-hover: #1e40af;
-  --dd-accent-ink: #ffffff;
-  --dd-accent-soft: rgba(29, 78, 216, 0.08);
+  --dd-hover: #f4f1ea;
+  --dd-border: #18181b;
+  --dd-border-soft: #d9d5cc;
+  --dd-border-strong: #18181b;
+  --dd-ink: #18181b;
+  --dd-muted: #6b6963;
+
+  /* Signature Pastel Fills (paired with #18181B ink) */
+  --dd-coral: #f5b8a8;
+  --dd-periwinkle: #b5cbf9;
+  --dd-butter: #f6e266;
+  --dd-lavender: #d4b5f9;
+  --dd-mint: #b7e4c7;
+  --dd-pastel-ink: #18181b;
+  --dd-tactile-shadow: 2px 2px 0px #18181b;
 }
 
-/* Dark Mode — True AMOLED Black */
+/* Dark Mode — True AMOLED with Crisp Tactile Borders & Pastels */
 .dark {
   --dd-canvas: #000000;
-  --dd-surface: #0a0a0a;
-  --dd-popover: #111111;
-  --dd-hover: #141414;
-  --dd-border: #1f1f1f;
-  --dd-border-strong: #333333;
-  --dd-ink: #f5f5f5;
-  --dd-muted: #8e8e93;
-  --dd-accent: #3b82f6;
-  --dd-accent-hover: #2563eb;
-  --dd-accent-ink: #ffffff;
-  --dd-accent-soft: rgba(59, 130, 246, 0.14);
+  --dd-surface: #0e0e10;
+  --dd-tint: #16161a;
+  --dd-popover: #0e0e10;
+  --dd-hover: #18181d;
+  --dd-border: #3a3a40;
+  --dd-border-soft: #26262b;
+  --dd-border-strong: #fafafa;
+  --dd-ink: #fafafa;
+  --dd-muted: #a1a1aa;
+
+  --dd-coral: #f5b8a8;
+  --dd-periwinkle: #b5cbf9;
+  --dd-butter: #f6e266;
+  --dd-lavender: #d4b5f9;
+  --dd-mint: #b7e4c7;
+  --dd-pastel-ink: #18181b;
+  --dd-tactile-shadow: 2px 2px 0px #fafafa;
 }
 
 @layer base {
@@ -60,8 +73,8 @@
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--dd-accent);
-    outline-offset: 1px;
+    outline: 2px solid var(--dd-border-strong);
+    outline-offset: 2px;
   }
 }
 
@@ -70,64 +83,68 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 3-Level Elevation: canvas -> surface -> popover (no drop shadows, no gradients) */
+/* Soft Neo-Brutalist Cards & Popovers (16px radius, 1.5px crisp border) */
 .dd-surface {
   background-color: var(--dd-surface);
-  border: 1px solid var(--dd-border);
-  border-radius: 3px;
+  border: 1.5px solid var(--dd-border);
+  border-radius: 16px;
 }
 
 .dd-popover {
   background-color: var(--dd-popover);
-  border: 1px solid var(--dd-border-strong);
-  border-radius: 4px;
+  border: 1.5px solid var(--dd-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--dd-tactile-shadow);
 }
 
-/* Explicit interactive states: default, hover, active, disabled, focus-visible */
+/* Tactile Primary CTA (Butter Yellow + 1.5px border + 2px tactile offset) */
 .dd-btn-primary {
-  background-color: var(--dd-accent);
-  color: var(--dd-accent-ink);
-  border: 1px solid var(--dd-accent);
-  border-radius: 3px;
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.01em;
-  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
+  background-color: var(--dd-butter);
+  color: var(--dd-pastel-ink);
+  border: 1.5px solid var(--dd-border-strong);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  box-shadow: var(--dd-tactile-shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.12s ease;
   cursor: pointer;
 }
 
 .dd-btn-primary:hover:not(:disabled) {
-  background-color: var(--dd-accent-hover);
-  border-color: var(--dd-accent-hover);
+  transform: translate(-0.5px, -0.5px);
 }
 
 .dd-btn-primary:active:not(:disabled) {
-  transform: translateY(0.5px);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0px 0px 0px var(--dd-border-strong);
 }
 
 .dd-btn-primary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
+/* Tactile Outline Button (10px radius, 1.5px border) */
 .dd-btn-outline {
   background-color: var(--dd-surface);
   color: var(--dd-ink);
-  border: 1px solid var(--dd-border-strong);
-  border-radius: 3px;
-  font-weight: 500;
+  border: 1.5px solid var(--dd-border);
+  border-radius: 10px;
+  font-weight: 600;
   font-size: 12px;
   transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
   cursor: pointer;
 }
 
 .dd-btn-outline:hover:not(:disabled) {
-  background-color: var(--dd-hover);
-  border-color: var(--dd-ink);
+  background-color: var(--dd-tint);
+  border-color: var(--dd-border-strong);
 }
 
 .dd-btn-outline:active:not(:disabled) {
-  transform: translateY(0.5px);
+  transform: translateY(1px);
 }
 
 .dd-btn-outline:disabled {
@@ -135,13 +152,15 @@
   cursor: not-allowed;
 }
 
+/* Inputs & Selects (10px radius, 1.5px border) */
 .dd-input {
   background-color: var(--dd-surface);
   color: var(--dd-ink);
-  border: 1px solid var(--dd-border);
-  border-radius: 3px;
+  border: 1.5px solid var(--dd-border);
+  border-radius: 10px;
   font-size: 13px;
-  transition: border-color 0.12s ease;
+  font-weight: 500;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .dd-input:hover:not(:disabled) {
@@ -150,8 +169,8 @@
 
 .dd-input:focus {
   outline: none;
-  border-color: var(--dd-accent);
-  box-shadow: 0 0 0 1px var(--dd-accent);
+  border-color: var(--dd-border-strong);
+  box-shadow: var(--dd-tactile-shadow);
 }
 
 .dd-input:disabled {
@@ -170,8 +189,8 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(142, 142, 147, 0.25);
-  border-radius: 0px;
+  background: rgba(107, 105, 99, 0.28);
+  border-radius: 9999px;
 }
 
 /* Print Styles for Invoices — Crisp White-Paper Receipt */
@@ -199,7 +218,9 @@
     background: #ffffff !important;
     color: #111111 !important;
     border: none !important;
+    border-radius: 0 !important;
     padding: 0 !important;
+    box-shadow: none !important;
   }
 
   .invoice-print-sheet.thermal-80mm {

@@ -164,7 +164,7 @@ function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="dd-surface p-1 inline-flex flex-wrap gap-1">
+      <div className="dd-surface p-1 inline-flex flex-wrap gap-1 rounded-[12px]">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -174,10 +174,10 @@ function SettingsPage() {
               setStatusMsg('')
               setErrorMsg('')
             }}
-            className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
               activeTab === id
-                ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
-                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
+                ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
+                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-tint)]'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />

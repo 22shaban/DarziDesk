@@ -238,10 +238,10 @@ function InventoryPage() {
                 key={tab}
                 type="button"
                 onClick={() => setStockFilter(tab)}
-                className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium transition-colors ${
+                className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold transition-colors ${
                   stockFilter === tab
-                    ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
-                    : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
+                    ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
+                    : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:text-[var(--dd-ink)] hover:bg-[var(--dd-tint)]'
                 }`}
               >
                 {tab}
