@@ -34,6 +34,14 @@ def create_app(config_overrides: dict | None = None) -> Flask:
 
     with app.app_context():
         db.create_all()
+        # Safe lightweight migration for existing SQLite databases
+        cols = [
+            row[1]
+            for row in db.session.execute(db.text("PRAGMA table_info(order_items)")).fetchall()
+        ]
+        if "style_specs_json" not in cols:
+            db.session.execute(db.text("ALTER TABLE order_items ADD COLUMN style_specs_json TEXT"))
+            db.session.commit()
 
     @app.errorhandler(404)
     def handle_not_found(_err):

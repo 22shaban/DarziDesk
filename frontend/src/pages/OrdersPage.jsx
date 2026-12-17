@@ -17,6 +17,8 @@ import { SplitPaneInspector } from '../components/erp/SplitPaneInspector'
 import { LoadingButton } from '../components/erp/States'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { GarmentChip } from '../components/tailoring/GarmentIcons'
+import { StylePicker, StyleSpecBadges } from '../components/tailoring/StylePicker'
 import {
   FABRIC_SOURCES,
   GARMENT_TYPES,
@@ -34,6 +36,7 @@ function createBlankItem(defaultFabricId = '') {
     fabric_meters_used: '3.0',
     measurement_id: '',
     item_price: '',
+    style_specs: {},
   }
 }
 
@@ -242,6 +245,7 @@ function OrdersPage() {
             it.fabric_source === 'Shop Fabric' ? parseFloat(it.fabric_meters_used || 0) : 0,
           measurement_id: it.measurement_id ? Number(it.measurement_id) : null,
           item_price: parseFloat(it.item_price || 0),
+          style_specs: it.style_specs || {},
         })),
       }
       const res = await apiClient.post('/orders', payload)
@@ -338,10 +342,10 @@ function OrdersPage() {
         cell: ({ row }) => {
           const count = row.original.items?.length || 1
           return (
-            <span>
-              {row.original.garment_type}
+            <span className="inline-flex items-center gap-1.5">
+              <GarmentChip type={row.original.garment_type} />
               {count > 1 && (
-                <span className="ml-1.5 font-mono-num text-[10px] px-1 py-0.5 rounded-[2px] bg-[var(--dd-hover)] text-[var(--dd-muted)]">
+                <span className="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-[#18181B] bg-[#F4F1EA] text-[#18181B]">
                   +{count - 1}
                 </span>
               )}
@@ -611,12 +615,13 @@ function OrdersPage() {
                   ).map((item, idx) => (
                     <div key={item.id || idx} className="p-2.5 flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-[12.5px] font-medium">{item.garment_type}</div>
-                        <div className="text-[11px] text-[var(--dd-muted)]">
+                        <GarmentChip type={item.garment_type} />
+                        <div className="text-[11px] text-[var(--dd-muted)] mt-1">
                           {item.fabric_source === 'Shop Fabric' && item.fabric_name
                             ? `${item.fabric_name} (${item.fabric_meters_used} m)`
                             : item.fabric_source}
                         </div>
+                        <StyleSpecBadges specs={item.style_specs} />
                       </div>
                       <span className="font-mono-num text-[12px] font-semibold">
                         {formatCurrency(item.item_price)}
@@ -860,6 +865,12 @@ function OrdersPage() {
                       </div>
                     </div>
                   )}
+
+                  <StylePicker
+                    garmentType={item.garment_type}
+                    value={item.style_specs || {}}
+                    onChange={(nextSpecs) => updateItem(idx, { style_specs: nextSpecs })}
+                  />
                 </div>
               ))}
             </div>

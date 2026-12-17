@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -262,12 +263,19 @@ class OrderItem(db.Model):
     )
     item_price = db.Column(db.Float, nullable=False, default=0.0)
     notes = db.Column(db.Text, nullable=True, default="")
+    style_specs_json = db.Column(db.Text, nullable=True)
 
     order = db.relationship("Order", back_populates="items")
     fabric = db.relationship("Fabric")
     measurement = db.relationship("Measurement")
 
     def to_dict(self) -> dict:
+        try:
+            style_specs = json.loads(self.style_specs_json) if self.style_specs_json else {}
+            if not isinstance(style_specs, dict):
+                style_specs = {}
+        except (ValueError, TypeError):
+            style_specs = {}
         return {
             "id": self.id,
             "order_id": self.order_id,
@@ -279,6 +287,7 @@ class OrderItem(db.Model):
             "measurement_id": self.measurement_id,
             "item_price": self.item_price,
             "notes": self.notes,
+            "style_specs": style_specs,
         }
 
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Printer, Scissors } from 'lucide-react'
 import apiClient from '../api/client'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { GarmentChip } from '../components/tailoring/GarmentIcons'
 import { formatCurrency } from '../constants/tailoring'
 
 const RECEIPT_FORMATS = [
@@ -115,19 +116,22 @@ function InvoicesPage() {
                     key={o.id}
                     type="button"
                     onClick={() => setSelectedOrder(o)}
-                    className={`w-full text-left p-3 border transition-colors ${
+                    className={`w-full text-left p-3 rounded-[12px] border-[1.5px] transition-colors ${
                       isSelected
-                        ? 'border-[var(--dd-border-strong)] bg-[var(--dd-hover)]'
-                        : 'border-[var(--dd-border)] hover:bg-[var(--dd-hover)]'
+                        ? 'border-[#18181B] bg-[var(--dd-butter)] text-[#18181B]'
+                        : 'border-[var(--dd-border)] hover:bg-[var(--dd-tint)]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono-num text-xs font-semibold">{o.order_number}</span>
+                      <span className="font-mono-num text-xs font-bold">{o.order_number}</span>
                       <StatusBadge status={o.status} />
                     </div>
-                    <div className="text-xs font-medium">{o.customer_name}</div>
-                    <div className="font-mono-num text-[11px] text-[var(--dd-muted)] mt-0.5">
-                      {o.garment_type} · {formatCurrency(o.total_amount)}
+                    <div className="text-xs font-semibold mb-1.5">{o.customer_name}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <GarmentChip type={o.garment_type} />
+                      <span className="font-mono-num text-[11.5px] font-bold">
+                        {formatCurrency(o.total_amount)}
+                      </span>
                     </div>
                   </button>
                 )

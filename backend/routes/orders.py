@@ -1,3 +1,4 @@
+import json
 from flask import Blueprint, request
 
 from models import (
@@ -104,6 +105,13 @@ def _build_and_deduct_items(raw_items: list[dict]) -> tuple[list[OrderItem], str
         if measurement_id and not db.session.get(Measurement, measurement_id):
             return [], f"Item #{idx}: invalid measurement_id."
 
+        raw_specs = raw.get("style_specs")
+        style_specs_json = (
+            json.dumps(raw_specs)
+            if isinstance(raw_specs, dict) and len(raw_specs) > 0
+            else None
+        )
+
         built_items.append(
             OrderItem(
                 garment_type=garment_type,
@@ -113,6 +121,7 @@ def _build_and_deduct_items(raw_items: list[dict]) -> tuple[list[OrderItem], str
                 measurement_id=measurement_id,
                 item_price=item_price,
                 notes=(raw.get("notes") or "").strip(),
+                style_specs_json=style_specs_json,
             )
         )
 

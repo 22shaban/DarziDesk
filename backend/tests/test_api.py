@@ -281,6 +281,42 @@ class DarziDeskApiTestCase(unittest.TestCase):
             if os.path.exists(tmp_db):
                 os.remove(tmp_db)
 
+    def test_order_item_persists_style_specs(self):
+        headers = self._auth_headers()
+        cust = self.client.post(
+            "/api/v1/customers",
+            headers=headers,
+            json={"name": "Style Client", "phone": "+919800001111"},
+        ).get_json()
+
+        order_resp = self.client.post(
+            "/api/v1/orders",
+            headers=headers,
+            json={
+                "customer_id": cust["id"],
+                "items": [
+                    {
+                        "garment_type": "Suit",
+                        "fabric_source": "Customer Fabric",
+                        "item_price": 14000,
+                        "style_specs": {"lapel": "Peak", "vent": "Double", "cuff": "French"},
+                    }
+                ],
+            },
+        )
+        self.assertEqual(order_resp.status_code, 201)
+        created = order_resp.get_json()
+        self.assertEqual(
+            created["items"][0]["style_specs"],
+            {"lapel": "Peak", "vent": "Double", "cuff": "French"},
+        )
+
+        fetched = self.client.get(f"/api/v1/orders/{created['id']}", headers=headers).get_json()
+        self.assertEqual(
+            fetched["items"][0]["style_specs"],
+            {"lapel": "Peak", "vent": "Double", "cuff": "French"},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

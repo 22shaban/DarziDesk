@@ -128,6 +128,13 @@ def seed_database(reset: bool = False) -> None:
             ("ORD-099", customers[3].id, "Sherwani", "Shop Fabric", fabrics[3].id, 4.0, measurements[4].id, employees[0].id, "2026-11-19", 29500.0, 29500.0, "Delivered", datetime(2026, 11, 7, 11, 0, tzinfo=timezone.utc)),
             ("ORD-100", customers[2].id, "Suit", "Shop Fabric", fabrics[0].id, 3.1, measurements[0].id, employees[2].id, "2026-11-27", 19300.0, 19300.0, "Delivered", datetime(2026, 11, 18, 13, 30, tzinfo=timezone.utc)),
         ]
+        seed_style_specs = {
+            "Suit": json.dumps({"lapel": "Peak", "vent": "Double", "cuff": "French"}),
+            "Shirt": json.dumps({"collar": "Spread", "cuff": "French"}),
+            "Blazer": json.dumps({"lapel": "Notch", "vent": "Double"}),
+            "Kurta": json.dumps({"collar": "Mandarin"}),
+            "Sherwani": json.dumps({"collar": "Mandarin", "vent": "Single"}),
+        }
         for (
             order_number,
             customer_id,
@@ -173,6 +180,13 @@ def seed_database(reset: bool = False) -> None:
             ("ORD-107", customers[1].id, "Suit", "Customer Fabric", None, 0.0, measurements[0].id, employees[2].id, "2026-12-23", 9500.0, 4500.0, "Quality Check"),
             ("ORD-108", customers[2].id, "Kurta", "Shop Fabric", fabrics[5].id, 2.8, measurements[2].id, employees[2].id, "2026-12-12", 2600.0, 2600.0, "Delivered"),
         ]
+        seed_style_specs = {
+            "Suit": json.dumps({"lapel": "Peak", "vent": "Double", "cuff": "French"}),
+            "Shirt": json.dumps({"collar": "Spread", "cuff": "French"}),
+            "Blazer": json.dumps({"lapel": "Notch", "vent": "Double"}),
+            "Kurta": json.dumps({"collar": "Mandarin"}),
+            "Sherwani": json.dumps({"collar": "Mandarin", "vent": "Single"}),
+        }
         for (
             order_number,
             customer_id,
@@ -209,6 +223,7 @@ def seed_database(reset: bool = False) -> None:
                         fabric_meters_used=fabric_meters_used,
                         measurement_id=measurement_id,
                         item_price=total_amount,
+                        style_specs_json=seed_style_specs.get(garment_type),
                     )
                 ],
             )
@@ -238,6 +253,7 @@ def seed_database(reset: bool = False) -> None:
                     measurement_id=measurements[4].id,
                     item_price=16500.0,
                     notes="Embroidered collar & cuffs",
+                    style_specs_json=json.dumps({"collar": "Mandarin", "vent": "Single"}),
                 ),
                 OrderItem(
                     garment_type="Kurta",
@@ -246,6 +262,7 @@ def seed_database(reset: bool = False) -> None:
                     fabric_meters_used=2.5,
                     measurement_id=measurements[2].id,
                     item_price=4500.0,
+                    style_specs_json=json.dumps({"collar": "Cutaway"}),
                 ),
                 OrderItem(
                     garment_type="Trouser",

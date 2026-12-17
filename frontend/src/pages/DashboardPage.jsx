@@ -14,6 +14,7 @@ import apiClient from '../api/client'
 import { EmptyState, ErrorState, LoadingButton, TableSkeleton } from '../components/erp/States'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { GarmentChip } from '../components/tailoring/GarmentIcons'
 import {
   ORDER_STATUSES,
   buildReadyWhatsAppUrl,
@@ -367,9 +368,12 @@ function DashboardPage() {
                         <td className="px-4 font-mono-num text-[12px] font-bold whitespace-nowrap">
                           {order.order_number}
                         </td>
-                        <td className="px-3 min-w-[140px]">
-                          <div className="text-[12.5px] font-semibold truncate max-w-[180px]">
-                            {order.customer_name}
+                        <td className="px-3 min-w-[160px]">
+                          <div className="flex items-center gap-2">
+                            <GarmentChip type={order.garment_type} />
+                            <span className="text-[12.5px] font-semibold truncate max-w-[140px]">
+                              {order.customer_name}
+                            </span>
                           </div>
                         </td>
                         <td className="px-3 whitespace-nowrap">
@@ -467,11 +471,11 @@ function DashboardPage() {
                           <span className="font-mono-num">{item.order_number}</span> ·{' '}
                           {item.customer_name}
                         </div>
-                        <div className="text-[11px] font-medium opacity-80 truncate">
-                          {item.garment_type}
+                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                          <GarmentChip type={item.garment_type} />
                           {Number(item.remaining_amount || 0) > 0 && (
-                            <span className="font-mono-num font-bold ml-1.5">
-                              · Due {formatCurrency(item.remaining_amount)}
+                            <span className="font-mono-num text-[11px] font-bold">
+                              Due {formatCurrency(item.remaining_amount)}
                             </span>
                           )}
                         </div>
