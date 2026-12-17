@@ -24,6 +24,13 @@
   - **Band 1 (60% / 40% Tactile Hero):** Coral (`#F5B8A8`) Monthly Revenue (`52px`–`60px` `JetBrains Mono`) + 6-month Recharts sparkline | 3 stacked pastel metric cards (Periwinkle `Active Orders`, Lavender `Inventory Value`, Butter Yellow `Low Stock Alerts` + `Restock →`).
   - **Band 2 (65% / 35% Workspace):** The Atelier Ledger (default `All Recent` tab, `In Production`, `Due Today / Overdue`, chunky `#18181B` progress bars, pastel status pills, 1-click `Advance →`) | Mint `Ready for Pickup` with Butter Yellow `WhatsApp ↗`, `Order Pipeline` progress bars, and `Live Activity`.
 - **TanStack `DataGrid.jsx` & `SplitPaneInspector.jsx`:** `@tanstack/react-table` sorting, filtering, column visibility, bulk row selection on `/orders`, and docked `440px`–`460px` right-hand inspector with `sonner` toasts.
+- **Bespoke Tailoring Studio Modules:**
+  - `GarmentIcons.jsx`: Custom inline SVG garment silhouettes + pastel `<GarmentChip />` badges across Dashboard, Orders, Customers, Measurements, and Invoices.
+  - `MeasurementBlueprint.jsx`: Interactive flat-sketch SVG silhouettes with numbered callout pins and two-way input highlighting.
+  - `StylePicker.jsx`: Neo-Brutalist mini SVG style cards for Collar, Lapel, Cuff, and Vent specs inside `+ New Order` and Order Inspector.
+  - `InventoryPage.jsx`: Default **Swatch Gallery** view with SVG/CSS weave textures (`Plain`, `Twill`, `Herringbone`, `Brocade`, `Linen`, `Tweed`) tinted by `swatch_hex`, or uploaded fabric photos.
+  - `CustomersPage.jsx`: Default **Showroom Cards** view with pastel monogram avatars, garment silhouette chips, and 1-click **`Repeat Last Fit →`**.
+  - `InvoicesPage.jsx`: 4th **`Karigar Job Slip`** format (zero prices/billing; displays order/due badge, fabric swatch, style specs, `<MeasurementBlueprint />`, dimensions table, and ruled stitching notes).
 
 ## 3. Keyboard Shortcuts
 

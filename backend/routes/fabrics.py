@@ -46,12 +46,19 @@ def create_fabric():
     except ValueError as exc:
         return error_response(str(exc), 400)
 
+    swatch_hex = (data.get("swatch_hex") or "#B5CBF9").strip() or "#B5CBF9"
+    weave_pattern = (data.get("weave_pattern") or "Plain").strip() or "Plain"
+    image_url = data.get("image_url") or None
+
     fabric = Fabric(
         name=name,
         color=color,
         quantity_meters=quantity_meters,
         unit_price=unit_price,
         low_stock_threshold=low_stock_threshold,
+        swatch_hex=swatch_hex,
+        weave_pattern=weave_pattern,
+        image_url=image_url,
     )
     db.session.add(fabric)
     log_activity(f"Inventory Added: {fabric.name} ({fabric.color})", "inventory")
@@ -80,6 +87,13 @@ def update_fabric(fabric_id: int):
     except ValueError as exc:
         db.session.rollback()
         return error_response(str(exc), 400)
+
+    if "swatch_hex" in data:
+        fabric.swatch_hex = (data["swatch_hex"] or "#B5CBF9").strip() or "#B5CBF9"
+    if "weave_pattern" in data:
+        fabric.weave_pattern = (data["weave_pattern"] or "Plain").strip() or "Plain"
+    if "image_url" in data:
+        fabric.image_url = data["image_url"] or None
 
     log_activity(f"Inventory Updated: {fabric.name} ({fabric.quantity_meters}m)", "inventory")
     db.session.commit()

@@ -54,8 +54,14 @@ This script automatically creates `backend/.venv` (if missing), seeds `backend/d
 ### Orders & 7-Step Workflow
 ![DarziDesk Orders](docs/screenshots/orders.png)
 
-### Printable Invoices
+### Printable Invoices & Karigar Job Slip
 ![DarziDesk Invoices](docs/screenshots/invoices.png)
+
+### Interactive Measurement Blueprints
+![DarziDesk Measurements](docs/screenshots/measurements.png)
+
+### Visual Fabric Swatch Gallery
+![DarziDesk Inventory](docs/screenshots/inventory.png)
 
 ## Features
 

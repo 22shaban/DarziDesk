@@ -145,6 +145,9 @@ class Fabric(db.Model):
     quantity_meters = db.Column(db.Float, nullable=False, default=0.0)
     unit_price = db.Column(db.Float, nullable=False, default=0.0)
     low_stock_threshold = db.Column(db.Float, nullable=False, default=10.0)
+    swatch_hex = db.Column(db.String(16), nullable=True, default="#B5CBF9")
+    weave_pattern = db.Column(db.String(32), nullable=True, default="Plain")
+    image_url = db.Column(db.Text, nullable=True)
     updated_at = db.Column(db.DateTime, nullable=False, default=utc_now, onupdate=utc_now)
 
     def to_dict(self) -> dict:
@@ -157,6 +160,9 @@ class Fabric(db.Model):
             "low_stock_threshold": self.low_stock_threshold,
             "inventory_value": round(self.quantity_meters * self.unit_price, 2),
             "is_low_stock": self.quantity_meters <= self.low_stock_threshold,
+            "swatch_hex": self.swatch_hex or "#B5CBF9",
+            "weave_pattern": self.weave_pattern or "Plain",
+            "image_url": self.image_url,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
 

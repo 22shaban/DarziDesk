@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 import sys
 
 from app import create_app
@@ -96,12 +97,12 @@ def seed_database(reset: bool = False) -> None:
 
         # 5. Fabrics (6 total, 2 low-stock)
         fabrics = [
-            Fabric(name="Raymond Super 120s Wool", color="Navy Blue", quantity_meters=28.0, unit_price=1450.0, low_stock_threshold=10.0),
-            Fabric(name="Italian Linen", color="Ivory White", quantity_meters=22.5, unit_price=1100.0, low_stock_threshold=10.0),
-            Fabric(name="Egyptian Cotton Giza", color="Sky Blue", quantity_meters=35.0, unit_price=750.0, low_stock_threshold=12.0),
-            Fabric(name="Banarasi Silk Brocade", color="Royal Gold", quantity_meters=6.5, unit_price=2200.0, low_stock_threshold=10.0),
-            Fabric(name="Cashmere Blend Tweed", color="Charcoal Grey", quantity_meters=4.0, unit_price=1950.0, low_stock_threshold=8.0),
-            Fabric(name="Pure Khadi Cotton", color="Cream", quantity_meters=19.0, unit_price=620.0, low_stock_threshold=8.0),
+            Fabric(name="Raymond Super 120s Wool", color="Navy Blue", quantity_meters=28.0, unit_price=1450.0, low_stock_threshold=10.0, swatch_hex="#1B263B", weave_pattern="Twill"),
+            Fabric(name="Italian Linen", color="Ivory White", quantity_meters=22.5, unit_price=1100.0, low_stock_threshold=10.0, swatch_hex="#EAE0CC", weave_pattern="Linen"),
+            Fabric(name="Egyptian Cotton Giza", color="Sky Blue", quantity_meters=35.0, unit_price=750.0, low_stock_threshold=12.0, swatch_hex="#8ECAE6", weave_pattern="Plain"),
+            Fabric(name="Banarasi Silk Brocade", color="Royal Gold", quantity_meters=6.5, unit_price=2200.0, low_stock_threshold=10.0, swatch_hex="#C8A24D", weave_pattern="Brocade"),
+            Fabric(name="Cashmere Blend Tweed", color="Charcoal Grey", quantity_meters=4.0, unit_price=1950.0, low_stock_threshold=8.0, swatch_hex="#4A4E69", weave_pattern="Tweed"),
+            Fabric(name="Pure Khadi Cotton", color="Cream", quantity_meters=19.0, unit_price=620.0, low_stock_threshold=8.0, swatch_hex="#E6CCB2", weave_pattern="Plain"),
         ]
         db.session.add_all(fabrics)
         db.session.flush()

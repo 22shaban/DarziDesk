@@ -142,30 +142,44 @@ function OrdersPage() {
     loadData()
   }, [loadData])
 
-  const handleOpenModal = useCallback(() => {
-    const defaultFabricId = fabrics[0]?.id ? String(fabrics[0].id) : ''
-    setForm({
-      customer_id: customers[0]?.id ? String(customers[0].id) : '',
-      employee_id: employees[0]?.id ? String(employees[0].id) : '',
-      delivery_date: '',
-      advance_payment: '0',
-      status: 'New',
-      items: [createBlankItem(defaultFabricId)],
-    })
-    setFormError('')
-    setModalOpen(true)
-  }, [customers, employees, fabrics])
+  const handleOpenModal = useCallback(
+    (preselectedCustomerId = null) => {
+      const targetCustomerId =
+        preselectedCustomerId || (customers[0]?.id ? String(customers[0].id) : '')
+      const defaultFabricId = fabrics[0]?.id ? String(fabrics[0].id) : ''
+      const matchingMeas = measurements.find(
+        (m) => String(m.customer_id) === String(targetCustomerId)
+      )
+      const blank = createBlankItem(defaultFabricId)
+      if (matchingMeas) {
+        blank.garment_type = matchingMeas.garment_type
+        blank.measurement_id = String(matchingMeas.id)
+      }
+      setForm({
+        customer_id: String(targetCustomerId),
+        employee_id: employees[0]?.id ? String(employees[0].id) : '',
+        delivery_date: '',
+        advance_payment: '0',
+        status: 'New',
+        items: [blank],
+      })
+      setFormError('')
+      setModalOpen(true)
+    },
+    [customers, employees, fabrics, measurements]
+  )
 
   useEffect(() => {
-    if (searchParams.get('new') === '1') {
-      handleOpenModal()
+    if (!loading && searchParams.get('new') === '1') {
+      const cid = searchParams.get('customer_id')
+      handleOpenModal(cid)
       setSearchParams({}, { replace: true })
     }
     const sel = searchParams.get('selected')
     if (sel) {
       setSelectedOrderId(Number(sel))
     }
-  }, [searchParams, setSearchParams, handleOpenModal])
+  }, [loading, searchParams, setSearchParams, handleOpenModal])
 
   const statusCounts = useMemo(() => {
     const counts = { All: orders.length }

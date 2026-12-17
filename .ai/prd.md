@@ -11,7 +11,7 @@
 
 ## 2. MVP Scope (Must-Haves Only)
 
-1. **9 Core Views**: Overview (`Dashboard`), `Orders` (7-step workflow), `Customers` (preferences, measurements & history), `Measurements` (Shirt, Suit, Blazer, Kurta, Sherwani templates), `Inventory` (Shop Fabric vs. Customer Fabric stock rule), `Employees` (assigned orders), `Invoices` (printable white-paper receipt), `Reports` (Revenue, Inventory, Orders, Employee Performance + CSV export), and `Settings` (Store Profile, Password, SQLite Backup).
+1. **9 Core Views**: Overview (`Dashboard`), `Orders` (multi-item 7-step workflow + Bespoke Style Pickers), `Customers` (Showroom Fitting Cards + 1-click `Repeat Last Fit →`), `Measurements` (Interactive Measurement Blueprints for Shirt, Suit, Blazer, Kurta, Sherwani, Trouser, Waistcoat), `Inventory` (Visual Fabric Swatch Gallery with weave textures & low-stock alerts), `Employees` (assigned orders), `Invoices` (`A4 Boutique`, `A5 Compact`, `80mm Thermal`, and price-free `Karigar Job Slip`), `Reports` (CSV export), and `Settings` (Store Profile, Password, SQLite Backup & Safe Restore).
 2. **Zero-API WhatsApp Pickup Workflow**: One-click `wa.me` pre-filled pickup notifications for orders in `Ready` status.
 3. **Native Desktop Packaging**: PyWebView launcher (`scripts/start-desktop.ps1`) and optional standalone `.exe` builder (`scripts/build-exe.ps1`).
 

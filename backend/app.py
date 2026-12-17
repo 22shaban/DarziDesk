@@ -43,6 +43,18 @@ def create_app(config_overrides: dict | None = None) -> Flask:
             db.session.execute(db.text("ALTER TABLE order_items ADD COLUMN style_specs_json TEXT"))
             db.session.commit()
 
+        fab_cols = [
+            row[1]
+            for row in db.session.execute(db.text("PRAGMA table_info(fabrics)")).fetchall()
+        ]
+        if "swatch_hex" not in fab_cols:
+            db.session.execute(db.text("ALTER TABLE fabrics ADD COLUMN swatch_hex VARCHAR(16) DEFAULT '#B5CBF9'"))
+        if "weave_pattern" not in fab_cols:
+            db.session.execute(db.text("ALTER TABLE fabrics ADD COLUMN weave_pattern VARCHAR(32) DEFAULT 'Plain'"))
+        if "image_url" not in fab_cols:
+            db.session.execute(db.text("ALTER TABLE fabrics ADD COLUMN image_url TEXT"))
+        db.session.commit()
+
     @app.errorhandler(404)
     def handle_not_found(_err):
         return {"error": "Not found"}, 404

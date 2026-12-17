@@ -31,6 +31,7 @@
 
 ### Fabrics & Inventory (`backend/routes/fabrics.py`)
 - `GET /api/v1/fabrics`, `GET /api/v1/fabrics/<id>`, `POST /api/v1/fabrics`, `PUT /api/v1/fabrics/<id>`, `DELETE /api/v1/fabrics/<id>`.
+- Supports `swatch_hex`, `weave_pattern` (`Plain`, `Twill`, `Herringbone`, `Brocade`, `Linen`, `Tweed`), and optional `image_url` (base64 data URL).
 
 ### Employees (`backend/routes/employees.py`)
 - `GET /api/v1/employees`, `GET /api/v1/employees/<id>`, `POST /api/v1/employees`, `PUT /api/v1/employees/<id>`, `DELETE /api/v1/employees/<id>`.
@@ -38,7 +39,7 @@
 ### Orders (`backend/routes/orders.py`)
 - `GET /api/v1/orders` (`?status=...`), `GET /api/v1/orders/<id>`, `POST /api/v1/orders`, `PUT /api/v1/orders/<id>`, `DELETE /api/v1/orders/<id>`.
 - `PATCH /api/v1/orders/<id>/status` — Advances/updates workflow status (`New`, `Measurements`, `Cutting`, `Stitching`, `Quality Check`, `Ready`, `Delivered`).
-- **Multi-Item Payload (`items`):** Accepts an `items` array of `{garment_type, fabric_source, fabric_id, fabric_meters_used, measurement_id, item_price, notes}` (with legacy single-garment fallback).
+- **Multi-Item Payload (`items`):** Accepts an `items` array of `{garment_type, fabric_source, fabric_id, fabric_meters_used, measurement_id, item_price, notes, style_specs}` (with legacy single-garment fallback). `style_specs` is stored as `OrderItem.style_specs_json`.
 - **Business Rules:**
   1. `Shop Fabric` deducts `fabric_meters_used` from `Fabric.quantity_meters` per item; `Customer Fabric` leaves inventory unchanged.
   2. `total_amount` auto-sums `item_price` across items; `remaining_amount = round(total_amount - advance_payment, 2)`.
