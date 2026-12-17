@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { Download } from 'lucide-react'
 import apiClient from '../api/client'
 import { ErrorState, TableSkeleton } from '../components/erp/States'
+import { useTheme } from '../context/ThemeContext'
 import { formatCurrency } from '../constants/tailoring'
 
 function exportCsv(filename, headers, rows) {
@@ -35,6 +36,8 @@ function exportCsv(filename, headers, rows) {
 const DATE_RANGES = ['Today', 'This week', 'This month', 'Last month', 'This quarter']
 
 function ReportsPage() {
+  const { theme } = useTheme()
+  const isStoqo = theme === 'stoqo'
   const [reports, setReports] = useState(null)
   const [summary, setSummary] = useState(null)
   const [orders, setOrders] = useState([])
@@ -384,7 +387,13 @@ function ReportsPage() {
                       <span className="text-[var(--dd-muted)] font-semibold">({g.pct}%)</span>
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full border border-[var(--dd-border)] bg-[var(--bg-subtle)] overflow-hidden">
+                  <div
+                    className={`w-full rounded-full overflow-hidden ${
+                      isStoqo
+                        ? 'h-1 bg-[#F0F0EC]'
+                        : 'h-2.5 border border-[var(--dd-border)] bg-[var(--bg-subtle)]'
+                    }`}
+                  >
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${Math.max(6, g.pct)}%`, backgroundColor: 'var(--progress-fill)' }}
@@ -421,14 +430,25 @@ function ReportsPage() {
                     {rep.rows}
                   </td>
                   <td className="px-4 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => downloadReport(rep.id)}
-                      className="dd-btn-outline h-7 px-2.5 text-[11px] inline-flex items-center gap-1.5"
-                    >
-                      <Download className="w-3 h-3" />
-                      <span>Download</span>
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      {isStoqo && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] font-bold">
+                          Ready
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => downloadReport(rep.id)}
+                        className={
+                          isStoqo
+                            ? 'h-7 px-2.5 rounded-full text-[11px] font-semibold text-[var(--dd-ink)] hover:bg-[#F2F2EF] inline-flex items-center gap-1.5'
+                            : 'dd-btn-outline h-7 px-2.5 text-[11px] inline-flex items-center gap-1.5'
+                        }
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>Download</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

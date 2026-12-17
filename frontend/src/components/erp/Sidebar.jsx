@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { LogOut, Store } from 'lucide-react'
 import { SIDEBAR_GROUPS } from '../../constants/navigation'
+import { useTheme } from '../../context/ThemeContext'
 
 function TailorMark() {
   return (
@@ -37,6 +38,9 @@ export function Sidebar({
   counts = { activeOrders: 0, lowStock: 0 },
   onLogout,
 }) {
+  const { theme } = useTheme()
+  const isStoqo = theme === 'stoqo'
+
   return (
     <aside
       aria-label="Workspace Navigation"
@@ -124,12 +128,16 @@ export function Sidebar({
       {/* Bottom Footer: SQLite Status Card + Owner Profile Row */}
       <div className="p-3 border-t border-[var(--dd-border-soft)] space-y-2.5 shrink-0">
         <div
-          style={{ border: 'var(--border-width) solid var(--border-color)' }}
-          className="px-3 py-2 rounded-[12px] bg-[var(--bg-subtle)]"
+          style={
+            isStoqo
+              ? { backgroundColor: '#EFEFEC', border: 'none' }
+              : { border: 'var(--border-width) solid var(--border-color)' }
+          }
+          className={`px-3 py-2 rounded-xl ${isStoqo ? '' : 'bg-[var(--bg-subtle)]'}`}
         >
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Local DB Ready</span>
+            <span>{isStoqo ? 'Auto-backup on · Local DB' : 'Local DB Ready'}</span>
           </div>
           <div className="font-mono-num text-[10px] text-[var(--dd-muted)] mt-0.5">
             SQLite · darzidesk.db

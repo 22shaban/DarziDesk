@@ -261,15 +261,21 @@ function InventoryPage() {
         accessorKey: 'quantity_meters',
         header: 'Stock (m)',
         cell: ({ row }) => {
-          const isLow =
-            Number(row.original.quantity_meters) <= Number(row.original.low_stock_threshold ?? 10)
+          const qty = Number(row.original.quantity_meters ?? 0)
+          const threshold = Number(row.original.low_stock_threshold ?? 10)
+          const isOut = qty <= 0
+          const isLow = qty <= threshold
           return (
             <span
-              className={`font-mono-num font-bold ${
-                isLow ? 'text-rose-600 dark:text-rose-400' : ''
+              className={`font-mono-num font-bold px-2 py-0.5 rounded-full text-[11px] ${
+                isOut
+                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                  : isLow
+                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+                  : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
               }`}
             >
-              {row.original.quantity_meters} m
+              {qty} m
             </span>
           )
         },
@@ -369,7 +375,22 @@ function InventoryPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="hidden xl:flex items-center gap-3 text-[11px] font-semibold text-[var(--dd-muted)] mr-1">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              Healthy
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
+              Low
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-rose-500" />
+              Out
+            </span>
+          </div>
+
           {/* Swatch Gallery | Table Toggle */}
           <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-tint)] p-0.5">
             <button

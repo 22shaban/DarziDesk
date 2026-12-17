@@ -29,13 +29,24 @@ function AppRoutes() {
         theme={theme === 'amoled' ? 'dark' : 'light'}
         position="bottom-right"
         toastOptions={{
-          style: {
-            background: 'var(--dd-popover)',
-            color: 'var(--dd-ink)',
-            border: '1px solid var(--dd-border-strong)',
-            borderRadius: '4px',
-            fontSize: '12.5px',
-          },
+          style:
+            theme === 'stoqo'
+              ? {
+                  background: '#141414',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '9999px',
+                  padding: '10px 18px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                }
+              : {
+                  background: 'var(--dd-popover)',
+                  color: 'var(--dd-ink)',
+                  border: 'var(--border-width) solid var(--border-color)',
+                  borderRadius: '12px',
+                  fontSize: '12.5px',
+                },
         }}
       />
       <Routes>

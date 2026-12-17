@@ -18,6 +18,7 @@ import { GarmentChip, GarmentIcon } from '../components/tailoring/GarmentIcons'
 import { StylePicker, StyleSpecBadges } from '../components/tailoring/StylePicker'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { useTheme } from '../context/ThemeContext'
 import {
   FABRIC_SOURCES,
   GARMENT_TYPES,
@@ -91,6 +92,8 @@ function exportOrdersCsv(rows) {
 
 function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { theme } = useTheme()
+  const isStoqo = theme === 'stoqo'
   const [orders, setOrders] = useState([])
   const [customers, setCustomers] = useState([])
   const [fabrics, setFabrics] = useState([])
@@ -355,11 +358,26 @@ function OrdersPage() {
       {
         accessorKey: 'customer_name',
         header: 'Customer',
-        cell: ({ row }) => (
-          <span className="font-semibold truncate max-w-[140px] block">
-            {row.original.customer_name}
-          </span>
-        ),
+        cell: ({ row }) =>
+          isStoqo ? (
+            <div className="flex items-center gap-2.5 py-0.5">
+              <span className="w-7 h-7 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[10px] font-bold flex items-center justify-center shrink-0">
+                {initials(row.original.customer_name)}
+              </span>
+              <div className="min-w-0">
+                <div className="font-semibold text-[12.5px] leading-tight truncate max-w-[140px]">
+                  {row.original.customer_name}
+                </div>
+                <div className="text-[11px] text-[var(--dd-muted)] leading-tight">
+                  {row.original.garment_type} · {row.original.delivery_date || 'TBD'}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <span className="font-semibold truncate max-w-[140px] block">
+              {row.original.customer_name}
+            </span>
+          ),
       },
       {
         accessorKey: 'garment_type',
@@ -409,7 +427,7 @@ function OrdersPage() {
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
     ],
-    []
+    [isStoqo]
   )
 
   const selectedIdx = selectedOrder ? ORDER_STATUSES.indexOf(selectedOrder.status) : -1
@@ -463,7 +481,11 @@ function OrdersPage() {
       </div>
 
       {/* 2. Inline Status Summary Strip */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div
+        className={`flex flex-wrap items-center ${
+          isStoqo ? 'gap-5 border-b border-[var(--dd-border)]' : 'gap-1.5'
+        }`}
+      >
         {['All', ...ORDER_STATUSES].map((st) => {
           const active = statusFilter === st
           return (
@@ -471,11 +493,19 @@ function OrdersPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`h-7.5 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
-                active
-                  ? 'dd-nav-active'
-                  : 'bg-[var(--bg-surface)] text-[var(--dd-muted)] border border-[var(--dd-border)] hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
-              }`}
+              className={
+                isStoqo
+                  ? `pb-2.5 text-[12px] font-semibold inline-flex items-center gap-1.5 border-b-2 transition-colors ${
+                      active
+                        ? 'border-[#141414] text-[#141414]'
+                        : 'border-transparent text-[var(--dd-muted)] hover:text-[#141414]'
+                    }`
+                  : `h-7.5 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+                      active
+                        ? 'dd-nav-active'
+                        : 'bg-[var(--bg-surface)] text-[var(--dd-muted)] border border-[var(--dd-border)] hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
+                    }`
+              }
             >
               <span>{st}</span>
               <span className="font-mono-num text-[10px] opacity-75">
@@ -663,7 +693,16 @@ function OrdersPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <span className="w-7 h-7 rounded-[8px] border border-[#18181B] bg-[var(--dd-surface)] flex items-center justify-center shrink-0">
+                          <span
+                            style={
+                              isStoqo
+                                ? undefined
+                                : { border: '1px solid #18181B' }
+                            }
+                            className={`w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 ${
+                              isStoqo ? 'bg-[#F4F4F1] text-[#141414]' : 'bg-[var(--dd-surface)]'
+                            }`}
+                          >
                             <GarmentIcon type={item.garment_type} className="w-4 h-4" />
                           </span>
                           <div>

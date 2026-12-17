@@ -28,6 +28,7 @@ import apiClient from '../api/client'
 import { ErrorState, TableSkeleton } from '../components/erp/States'
 import { GarmentIcon } from '../components/tailoring/GarmentIcons'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { useTheme } from '../context/ThemeContext'
 import { buildReadyWhatsAppUrl, formatCurrency } from '../constants/tailoring'
 
 function getGreeting() {
@@ -75,6 +76,8 @@ function exportDashboardCsv(orders) {
 
 function DashboardPage() {
   const navigate = useNavigate()
+  const { theme } = useTheme()
+  const isStoqo = theme === 'stoqo'
   const [summary, setSummary] = useState(null)
   const [orders, setOrders] = useState([])
   const [fabrics, setFabrics] = useState([])
@@ -268,8 +271,14 @@ function DashboardPage() {
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Gross Revenue</span>
             <span
-              style={{ border: 'var(--badge-border)' }}
-              className="w-8 h-8 rounded-[10px] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-center shrink-0"
+              style={
+                isStoqo
+                  ? { backgroundColor: '#ECFDF5', color: '#059669' }
+                  : { border: 'var(--badge-border)' }
+              }
+              className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
+                isStoqo ? '' : 'bg-[var(--dd-coral)] text-[#18181B]'
+              }`}
             >
               <IndianRupee className="w-4 h-4" />
             </span>
@@ -289,8 +298,14 @@ function DashboardPage() {
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Active Orders</span>
             <span
-              style={{ border: 'var(--badge-border)' }}
-              className="w-8 h-8 rounded-[10px] bg-[var(--dd-periwinkle)] text-[#18181B] flex items-center justify-center shrink-0"
+              style={
+                isStoqo
+                  ? { backgroundColor: '#F3E8FF', color: '#7C3AED' }
+                  : { border: 'var(--badge-border)' }
+              }
+              className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
+                isStoqo ? '' : 'bg-[var(--dd-periwinkle)] text-[#18181B]'
+              }`}
             >
               <ClipboardList className="w-4 h-4" />
             </span>
@@ -309,8 +324,14 @@ function DashboardPage() {
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Inventory Value</span>
             <span
-              style={{ border: 'var(--badge-border)' }}
-              className="w-8 h-8 rounded-[10px] bg-[var(--dd-lavender)] text-[#18181B] flex items-center justify-center shrink-0"
+              style={
+                isStoqo
+                  ? { backgroundColor: '#FFFBEB', color: '#D97706' }
+                  : { border: 'var(--badge-border)' }
+              }
+              className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
+                isStoqo ? '' : 'bg-[var(--dd-lavender)] text-[#18181B]'
+              }`}
             >
               <Layers className="w-4 h-4" />
             </span>
@@ -329,8 +350,14 @@ function DashboardPage() {
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Low Stock Fabrics</span>
             <span
-              style={{ border: 'var(--badge-border)' }}
-              className="w-8 h-8 rounded-[10px] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-center shrink-0"
+              style={
+                isStoqo
+                  ? { backgroundColor: '#FEF2F2', color: '#DC2626' }
+                  : { border: 'var(--badge-border)' }
+              }
+              className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
+                isStoqo ? '' : 'bg-[var(--dd-butter)] text-[#18181B]'
+              }`}
             >
               <AlertTriangle className="w-4 h-4" />
             </span>
@@ -397,16 +424,29 @@ function DashboardPage() {
                     tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1.5px solid #18181B',
-                      borderRadius: '10px',
-                      boxShadow: '2px 2px 0px #18181B',
-                      color: '#18181B',
-                      fontSize: '12px',
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fontWeight: 700,
-                    }}
+                    contentStyle={
+                      isStoqo
+                        ? {
+                            backgroundColor: '#FFFFFF',
+                            border: '1px solid #EAEAE6',
+                            borderRadius: '12px',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                            color: '#141414',
+                            fontSize: '12px',
+                            fontFamily: 'JetBrains Mono, monospace',
+                            fontWeight: 700,
+                          }
+                        : {
+                            backgroundColor: '#FFFFFF',
+                            border: '1.5px solid #18181B',
+                            borderRadius: '10px',
+                            boxShadow: '2px 2px 0px #18181B',
+                            color: '#18181B',
+                            fontSize: '12px',
+                            fontFamily: 'JetBrains Mono, monospace',
+                            fontWeight: 700,
+                          }
+                    }
                     formatter={(val) => [formatCurrency(val), 'Revenue']}
                   />
                   <Bar
@@ -512,8 +552,10 @@ function DashboardPage() {
           {/* Live Atelier Insight Card */}
           <section className="dd-spotlight p-4 space-y-2.5">
             <span
-              style={{ border: 'var(--badge-border)' }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#18181B] text-[10.5px] font-bold"
+              style={isStoqo ? undefined : { border: 'var(--badge-border)' }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
+                isStoqo ? 'bg-[#141414] text-white' : 'bg-white text-[#18181B]'
+              }`}
             >
               <Sparkles className="w-3 h-3" />
               <span>Atelier Insight · Live</span>
@@ -559,7 +601,14 @@ function DashboardPage() {
                 return (
                   <div
                     key={`ready-${item.id}`}
-                    className="p-2.5 rounded-[12px] border-[1.25px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] flex items-center justify-between gap-2"
+                    style={
+                      isStoqo
+                        ? { backgroundColor: '#ECFDF5', border: '1px solid #D1FAE5', color: '#141414' }
+                        : undefined
+                    }
+                    className={`p-2.5 rounded-[12px] flex items-center justify-between gap-2 ${
+                      isStoqo ? '' : 'border-[1.25px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B]'
+                    }`}
                   >
                     <div className="min-w-0">
                       <div className="text-[12px] font-bold truncate">
@@ -572,7 +621,14 @@ function DashboardPage() {
                         href={waUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="h-6.5 px-2 rounded-[8px] border-[1.25px] border-[#18181B] bg-[var(--dd-butter)] text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                        style={
+                          isStoqo
+                            ? { backgroundColor: '#FFFFFF', border: '1px solid #EAEAE6', color: '#141414' }
+                            : undefined
+                        }
+                        className={`h-6.5 px-2.5 rounded-[var(--radius-btn)] text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0 ${
+                          isStoqo ? '' : 'border-[1.25px] border-[#18181B] bg-[var(--dd-butter)]'
+                        }`}
                       >
                         <MessageCircle className="w-3 h-3" />
                         <span>WhatsApp</span>
@@ -586,7 +642,14 @@ function DashboardPage() {
               {lowStockItems.slice(0, 3).map((fab) => (
                 <div
                   key={`fab-${fab.id}`}
-                  className="p-2.5 rounded-[12px] border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-between gap-2"
+                  style={
+                    isStoqo
+                      ? { backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#141414' }
+                      : undefined
+                  }
+                  className={`p-2.5 rounded-[12px] flex items-center justify-between gap-2 ${
+                    isStoqo ? '' : 'border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B]'
+                  }`}
                 >
                   <div className="min-w-0">
                     <div className="text-[12px] font-bold truncate">{fab.name}</div>
@@ -596,7 +659,14 @@ function DashboardPage() {
                   </div>
                   <Link
                     to={`/inventory?q=${encodeURIComponent(fab.name)}`}
-                    className="h-6.5 px-2 rounded-[8px] border-[1.25px] border-[#18181B] bg-white text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                    style={
+                      isStoqo
+                        ? { backgroundColor: '#FFFFFF', border: '1px solid #EAEAE6', color: '#141414' }
+                        : undefined
+                    }
+                    className={`h-6.5 px-2.5 rounded-[var(--radius-btn)] text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0 ${
+                      isStoqo ? '' : 'border-[1.25px] border-[#18181B] bg-white'
+                    }`}
                   >
                     <span>Restock</span>
                     <ArrowRight className="w-3 h-3" />
@@ -627,7 +697,13 @@ function DashboardPage() {
                     </span>
                     <span className="font-mono-num font-bold">{item.count}</span>
                   </div>
-                  <div className="h-2 w-full rounded-full border border-[var(--dd-border)] bg-[var(--bg-subtle)] overflow-hidden">
+                  <div
+                    className={`w-full rounded-full overflow-hidden ${
+                      isStoqo
+                        ? 'h-1 bg-[#F0F0EC]'
+                        : 'h-2 border border-[var(--dd-border)] bg-[var(--bg-subtle)]'
+                    }`}
+                  >
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${item.pct}%`, backgroundColor: 'var(--progress-fill)' }}

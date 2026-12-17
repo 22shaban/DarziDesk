@@ -91,20 +91,20 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-btn: none;
   --shadow-spotlight: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --shadow-modal: 0 20px 40px rgba(0, 0, 0, 0.12);
   --radius-btn: 9999px;
 
   --btn-primary-bg: #141414;
   --btn-primary-text: #ffffff;
   --btn-primary-border: #141414;
 
-  --nav-active-bg: #ebebe8;
+  --nav-active-bg: #ffffff;
   --nav-active-text: #141414;
   --nav-active-border: transparent;
-  --nav-active-shadow: none;
+  --nav-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
 
-  --insight-bg: linear-gradient(135deg, #fef9e7 0%, #fde8b0 55%, #f5c77e 100%);
-  --insight-border: #f3d999;
+  --insight-bg: linear-gradient(135deg, #fffdf5 0%, #fef3c7 55%, #fde68a 100%);
+  --insight-border: #f3e3b1;
   --insight-text: #141414;
 
   --chart-line: #8b5cf6;

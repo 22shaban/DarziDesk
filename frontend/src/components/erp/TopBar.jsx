@@ -21,6 +21,7 @@ export function TopBar({
   const location = useLocation()
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
+  const isStoqo = theme === 'stoqo'
   const [notifOpen, setNotifOpen] = useState(false)
   const [themeOpen, setThemeOpen] = useState(false)
   const notifRef = useRef(null)
@@ -62,14 +63,26 @@ export function TopBar({
         type="button"
         onClick={onOpenCmd}
         aria-label="Open command palette"
-        style={{ border: 'var(--border-width) solid var(--border-color)' }}
-        className="h-9 w-full max-w-[380px] px-3.5 rounded-[12px] bg-[var(--bg-surface)] hover:border-[var(--dd-border-strong)] inline-flex items-center justify-between gap-2 text-[12.5px] font-medium text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors"
+        style={
+          isStoqo
+            ? { backgroundColor: '#F3F3F1', border: '1px solid transparent' }
+            : { border: 'var(--border-width) solid var(--border-color)' }
+        }
+        className={`h-9 w-full max-w-[380px] px-3.5 ${
+          isStoqo ? 'rounded-full' : 'rounded-[12px] bg-[var(--bg-surface)]'
+        } hover:border-[var(--dd-border-strong)] inline-flex items-center justify-between gap-2 text-[12.5px] font-medium text-[var(--dd-muted)] hover:text-[var(--dd-ink)] transition-colors`}
       >
         <span className="inline-flex items-center gap-2 truncate">
           <Search className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Search orders, customers, fabrics...</span>
         </span>
-        <kbd className="font-mono-num text-[10.5px] font-bold px-1.5 py-0.5 border border-[var(--dd-border-soft)] rounded-[6px] bg-[var(--bg-subtle)] text-[var(--dd-ink)] shrink-0">
+        <kbd
+          className={`font-mono-num text-[10.5px] font-bold px-1.5 py-0.5 rounded-[6px] text-[var(--dd-ink)] shrink-0 ${
+            isStoqo
+              ? 'bg-white border border-[#E5E5E0]'
+              : 'border border-[var(--dd-border-soft)] bg-[var(--bg-subtle)]'
+          }`}
+        >
           ⌘K
         </kbd>
       </button>
@@ -101,18 +114,20 @@ export function TopBar({
             {visibleStaff.map((emp, idx) => (
               <span
                 key={emp.id}
-                style={{ border: 'var(--badge-border)' }}
+                style={isStoqo ? undefined : { border: 'var(--badge-border)' }}
                 className={`w-7 h-7 rounded-full text-[#18181B] text-[10px] font-extrabold flex items-center justify-center ${
-                  AVATAR_COLORS[idx % AVATAR_COLORS.length]
-                }`}
+                  isStoqo ? 'ring-2 ring-white' : ''
+                } ${AVATAR_COLORS[idx % AVATAR_COLORS.length]}`}
               >
                 {initials(emp.name)}
               </span>
             ))}
             {extraStaff > 0 && (
               <span
-                style={{ border: 'var(--badge-border)' }}
-                className="w-7 h-7 rounded-full bg-[var(--bg-subtle)] text-[10px] font-bold flex items-center justify-center"
+                style={isStoqo ? undefined : { border: 'var(--badge-border)' }}
+                className={`w-7 h-7 rounded-full bg-[var(--bg-subtle)] text-[10px] font-bold flex items-center justify-center ${
+                  isStoqo ? 'ring-2 ring-white' : ''
+                }`}
               >
                 +{extraStaff}
               </span>

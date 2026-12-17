@@ -10,7 +10,7 @@ Users can switch seamlessly at any time via the **TopBar Theme Switcher** or **S
 1. **`neo-brutal` (Default — Soft Neo-Brutalist / Tactile Pastel):**
    - Warm Cream canvas (`#FAF8F2`), Pure White cards (`#FFFFFF`), Warm Tint (`#F4F1EA`), `1.5px solid #18181B` borders, `2px 2px 0px #18181B` tactile offset shadows, Butter Yellow (`#F6E266`) active nav & primary CTAs, and pastel fills (`#F5B8A8`, `#B5CBF9`, `#D4B5F9`, `#B7E4C7`).
 2. **`stoqo` (Clean Minimalist Retail/Atelier):**
-   - Soft warm stone canvas (`#F7F7F5`), `#FFFFFF` cards, `#F5F5F3` sidebar, `1px solid #EAEAE6` hairlines, whisper-soft card shadow (`0 1px 2px rgba(0,0,0,0.03)`), matte black (`#141414`) pill-shaped (`9999px`) primary buttons, `#EBEBE8` active nav pill, Violet (`#8B5CF6` / `#9333EA`) charts & progress bars, warm sunlit amber gradient `Atelier Insight` card, and borderless translucent status pills.
+   - Soft warm stone canvas (`#F7F7F5`), `#FFFFFF` cards, `#F5F5F3` sidebar with floating pure white active nav pill (`0 1px 3px rgba(0,0,0,0.07)`), `Auto-backup on · Local DB` card (`#EFEFEC`), `1px solid #EAEAE6` hairlines, matte black (`#141414`) pill-shaped (`9999px`) primary buttons, Violet (`#8B5CF6` / `#9333EA`) charts & slim `4px` progress bars, warm sunlit amber gradient `Atelier Insight` card, borderless underlined status strip & stacked 2-line customer cells on `/orders`, and floating matte-black `sonner` toast pills.
 3. **`amoled` (True AMOLED Dark Mode):**
    - Pure `#000000` canvas, `#0E0E10` cards, `1.5px solid #27272A` borders, `#FAFAFA` ink, and high-contrast pastel accents.
 
