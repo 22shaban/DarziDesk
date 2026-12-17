@@ -1,34 +1,37 @@
 # Design System & UI Plan
 
-> **Purpose:** Document the live editorial atelier design system implemented in DarziDesk 2.0.
+> **Purpose:** Document the high-density Tailor Shop ERP design system implemented in DarziDesk 2.0.
 > **Owner:** `ui-ux-designer`
 
 ## 1. Visual Direction & Tokens
 
-- **Style & Tone:** High-contrast London/Swiss asymmetric editorial atelier workspace (inspired by Studio Barry / Linear / Raycast), zero left sidebar, zero drop shadows, `0px`–`2px` sharp geometry, and `1px` architectural hairline dividers.
+- **Style & Tone:** High-density, zero-slop Tailor Shop ERP (inspired by ERPNext, Linear, and NetSuite). **3-level elevation only** (`canvas` → `surface` → `popover`), zero decorative drop shadows, zero gradients, zero oversized hero numbers.
 - **Colors:**
-  - **Light Mode (Default):** Canvas `#F6F5F1` (Warm Off-White), Surface `#FFFFFF`, Hover `#F0EFE9`, Border `#E4E2DC`, Strong Border `#111111`, Primary Ink `#111111`, Secondary Ink `#666560`.
-  - **Dark Mode (True AMOLED):** Canvas `#000000`, Surface `#0A0A0A`, Hover `#111111`, Border `#1F1F1F`, Active Border `#333333`, Primary Ink `#FAFAFA`, Secondary Ink `#8E8E93`, Primary CTA `#FAFAFA` bg / `#000000` text.
-  - **Semantic Status Dots:** Sky Blue (`#38BDF8`) for `New`/`Measurements`, Amber (`#F59E0B`) for `Cutting`/`Stitching`, Violet (`#A78BFA`) for `Quality Check`, Emerald (`#10B981`) for `Ready`/`Active`/`In Stock`, Slate (`#94A3B8`) for `Delivered`/`Inactive`, Rose (`#E11D48` / `#F43F5E`) for `Low Stock`/`Overdue`/`Balance Due`.
+  - **Off-White Light Mode (Default):** Canvas `#F6F5F1`, Surface `#FFFFFF`, Popover `#FFFFFF`, Hover `#F0EFE9`, Border `#E4E2DC`, Strong Border `#C8C5BC`, Primary Ink `#111111`, Muted `#666560`, Functional Accent `#1D4ED8`.
+  - **True AMOLED Dark Mode:** Canvas `#000000`, Surface `#0A0A0A`, Popover `#111111`, Hover `#141414`, Border `#1F1F1F`, Strong Border `#333333`, Primary Ink `#F5F5F5`, Muted `#8E8E93`, Functional Accent `#3B82F6`.
+  - **Semantic Status Dots:** Sky (`New`/`Measurements`), Amber (`Cutting`/`Stitching`), Violet (`Quality Check`), Emerald (`Ready`/`Active`/`In Stock`), Slate (`Delivered`/`Inactive`), Rose (`Low Stock`/`Overdue`/`Balance Due`).
 - **Typography:**
-  - Display Headings: `Cormorant Garamond` (tight `-0.025em` tracking).
-  - UI & Micro-Labels: `Plus Jakarta Sans` (`11px` uppercase tracked `0.12em`–`0.16em` headers).
-  - Data & Figures: `JetBrains Mono` (`tabular-nums`) for all Order IDs, `₹` amounts, stock meters, dates, and measurements.
+  - Base UI: `Inter` (`13px` base density, `11px` uppercase tracked table headers).
+  - Data & Figures: `JetBrains Mono` (`tabular-nums`) for all Order IDs, `₹` amounts, stock meters, measurements, and dates.
 
-## 2. Layout & Navigation Architecture
+## 2. ERP Shell & Primitives
 
-- **Top Architectural Nav (`56px`, sticky):**
-  - **Left:** `16px` inline SVG tailor's mark + `DARZIDESK // 02` + dynamic Shop Name.
-  - **Center:** `01 Overview`, `02 Orders`, `03 Customers`, `04 Measurements`, `05 Inventory`, `06 More ▾` (`Employees`, `Invoices`, `Reports`, `Settings`, `Logout`) with `2px` bottom ink bar on active route.
-  - **Right:** `⌘K` Command Search overlay, Light/Dark theme toggle, Notifications bell, `+ NEW ORDER` (`N` hotkey).
-- **Dashboard Asymmetric Bands (separated by `1px dashed` tailor's stitch rule):**
-  - **Band 1 (60% / 40%):** Oversized `64px` Monthly Revenue + inline Recharts sparkline | 3 stacked hairline metric rows (`Active Orders`, `Inventory Value`, `Low Stock Alerts`).
-  - **Band 2 (65% / 35%):** The Atelier Ledger (clickable order rows with `Due Today`/`Overdue` alerts & 7-segment stage bar) | Pinned Action Rail (`Ready for Pickup` with `WHATSAPP ↗` + `Live Activity`).
-- **Slide-Over Drawers (`480px`, `100vh`):** Right-hand Framer Motion drawers (`180ms`) for Order Quick-View, `+ New Order`, Customers, Measurements, Fabrics, and Employees.
+- **Compact Left Module Rail (`ModuleRail.jsx`, `200px` expanded / `56px` collapsed):**
+  - Grouped by domain (`OPERATIONS`, `INVENTORY`, `FINANCE`, `SYSTEM`) covering all 9 routes, plus `SQLite · Local` status dot, collapse toggle, and Logout.
+- **44px Top Utility & Breadcrumb Bar (`TopBar.jsx`):**
+  - Live module breadcrumb (`Operations / Orders`), `cmdk` Command Palette trigger (`⌘K`), Light/AMOLED Dark toggle, Notifications popover, and `+ New Order` (`N`).
+- **`cmdk` Command Palette (`CommandPalette.jsx`):**
+  - Fast `Ctrl+K` / `⌘K` module routing, quick actions, and live `/api/v1/search` record lookup.
+- **Operational Control Desk (`DashboardPage.jsx`):**
+  - `48px` single-line KPI strip + 2-column grid (65% tabbed Priority Work Queue with 36px rows and 1-click stage advance; 35% Ready for Pickup with `WhatsApp ↗`, Low Stock Alerts with `Restock →`, and Live Activity Log).
+- **TanStack `DataGrid.jsx` & `SplitPaneInspector.jsx`:**
+  - `@tanstack/react-table` with 36px dense rows, sticky headers, click-to-sort columns, column visibility toggle, inline search/filter toolbar, bulk row selection on `/orders` (`Advance Selected`, `Mark Ready`, `Export CSV`), and docked `440px`–`460px` right-hand split-pane inspector.
+  - Every table/view implements Loading (`TableSkeleton`), Empty (`EmptyState` with CTA), Error (`ErrorState` with Retry), and explicit `focus-visible`/`active`/`disabled`/`loading` states.
+  - Operational toast notifications via `sonner`.
 
 ## 3. Keyboard Shortcuts
 
-- `1`–`5`: Navigate primary views (`Overview`, `Orders`, `Customers`, `Measurements`, `Inventory`).
+- `1`–`9`: Navigate ERP modules (`Overview`, `Orders`, `Customers`, `Measurements`, `Fabric Stock`, `Invoices`, `Reports`, `Employees`, `Settings`).
 - `N`: Open `+ New Order` slide-over drawer.
-- `⌘K` / `Ctrl+K`: Open Global Search command palette.
-- `Esc`: Close active drawer, dropdown, or command palette.
+- `⌘K` / `Ctrl+K`: Open `cmdk` ERP Command Palette.
+- `Esc`: Close active drawer, popover, or command palette.

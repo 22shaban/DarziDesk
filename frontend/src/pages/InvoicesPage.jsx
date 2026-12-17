@@ -57,24 +57,24 @@ function InvoicesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="no-print flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-            06 / Client Billing
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">Invoices</h1>
-        </div>
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--dd-border)]">
         <div className="flex items-center gap-3">
+          <h1 className="text-[15px] font-semibold tracking-tight">Invoices &amp; Receipts</h1>
+          <span className="text-[11px] font-mono-num text-[var(--dd-muted)]">
+            {orders.length} orders
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
           {/* Format Switcher */}
-          <div className="inline-flex border border-[var(--dd-border)] bg-[var(--dd-surface)] p-0.5">
+          <div className="inline-flex border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-surface)] p-0.5">
             {RECEIPT_FORMATS.map((fmt) => (
               <button
                 key={fmt.id}
                 type="button"
                 onClick={() => setReceiptFormat(fmt.id)}
-                className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-semibold transition-colors ${
                   receiptFormat === fmt.id
-                    ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
+                    ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)]'
                     : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                 }`}
               >
@@ -87,7 +87,7 @@ function InvoicesPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
+              className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
               <span>Print Invoice</span>

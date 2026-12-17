@@ -88,36 +88,34 @@ function ReportsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-            07 / Studio Analytics · {shopName}
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">Reports</h1>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--dd-border)]">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[15px] font-semibold tracking-tight">Reports &amp; Analytics</h1>
+          <span className="text-[12px] text-[var(--dd-muted)]">{shopName}</span>
         </div>
         <button
           type="button"
           onClick={handleExportCsv}
           disabled={!reports}
-          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
+          className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-3.5 h-3.5" />
           <span>Export CSV</span>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="dd-surface p-2 inline-flex flex-wrap gap-1.5">
+      <div className="dd-surface p-1 inline-flex flex-wrap gap-1">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium transition-colors ${
               activeTab === tab.id
-                ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
-                : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
+                ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
+                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
             }`}
           >
             {tab.label}

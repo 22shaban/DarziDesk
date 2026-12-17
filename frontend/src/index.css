@@ -3,36 +3,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Light Mode — Warm Off-White Atelier */
+/* Light Mode — Off-White ERP Canvas */
 :root {
   --dd-canvas: #f6f5f1;
   --dd-surface: #ffffff;
+  --dd-popover: #ffffff;
   --dd-hover: #f0efe9;
   --dd-border: #e4e2dc;
-  --dd-border-strong: #111111;
+  --dd-border-strong: #c8c5bc;
   --dd-ink: #111111;
   --dd-muted: #666560;
+  --dd-accent: #1d4ed8;
+  --dd-accent-hover: #1e40af;
+  --dd-accent-ink: #ffffff;
+  --dd-accent-soft: rgba(29, 78, 216, 0.08);
 }
 
 /* Dark Mode — True AMOLED Black */
 .dark {
   --dd-canvas: #000000;
   --dd-surface: #0a0a0a;
-  --dd-hover: #111111;
+  --dd-popover: #111111;
+  --dd-hover: #141414;
   --dd-border: #1f1f1f;
   --dd-border-strong: #333333;
-  --dd-ink: #fafafa;
+  --dd-ink: #f5f5f5;
   --dd-muted: #8e8e93;
+  --dd-accent: #3b82f6;
+  --dd-accent-hover: #2563eb;
+  --dd-accent-ink: #ffffff;
+  --dd-accent-soft: rgba(59, 130, 246, 0.14);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -42,11 +53,16 @@
     color: var(--dd-ink);
     margin: 0;
   }
-}
 
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--dd-accent);
+    outline-offset: 1px;
+  }
 }
 
 .font-mono-num {
@@ -54,41 +70,93 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 3-Level Elevation: canvas -> surface -> popover (no drop shadows, no gradients) */
 .dd-surface {
   background-color: var(--dd-surface);
   border: 1px solid var(--dd-border);
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
+.dd-popover {
+  background-color: var(--dd-popover);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: 4px;
+}
+
+/* Explicit interactive states: default, hover, active, disabled, focus-visible */
 .dd-btn-primary {
-  background-color: var(--dd-ink);
-  color: var(--dd-canvas);
-  border: 1px solid var(--dd-ink);
-  border-radius: 2px;
+  background-color: var(--dd-accent);
+  color: var(--dd-accent-ink);
+  border: 1px solid var(--dd-accent);
+  border-radius: 3px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
+  cursor: pointer;
 }
 
-.dd-btn-primary:hover {
-  opacity: 0.85;
+.dd-btn-primary:hover:not(:disabled) {
+  background-color: var(--dd-accent-hover);
+  border-color: var(--dd-accent-hover);
+}
+
+.dd-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.dd-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .dd-btn-outline {
-  background-color: transparent;
+  background-color: var(--dd-surface);
   color: var(--dd-ink);
   border: 1px solid var(--dd-border-strong);
-  border-radius: 2px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border-radius: 3px;
+  font-weight: 500;
+  font-size: 12px;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
+  cursor: pointer;
 }
 
-.dd-btn-outline:hover {
-  background-color: var(--dd-ink);
-  color: var(--dd-canvas);
+.dd-btn-outline:hover:not(:disabled) {
+  background-color: var(--dd-hover);
+  border-color: var(--dd-ink);
+}
+
+.dd-btn-outline:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.dd-btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dd-input {
+  background-color: var(--dd-surface);
+  color: var(--dd-ink);
+  border: 1px solid var(--dd-border);
+  border-radius: 3px;
+  font-size: 13px;
+  transition: border-color 0.12s ease;
+}
+
+.dd-input:hover:not(:disabled) {
+  border-color: var(--dd-border-strong);
+}
+
+.dd-input:focus {
+  outline: none;
+  border-color: var(--dd-accent);
+  box-shadow: 0 0 0 1px var(--dd-accent);
+}
+
+.dd-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Custom subtle scrollbars */
@@ -106,10 +174,11 @@
   border-radius: 0px;
 }
 
-/* Print Styles for Invoices — Crisp White-Paper Atelier Receipt */
+/* Print Styles for Invoices — Crisp White-Paper Receipt */
 @media print {
   .no-print,
   header,
+  aside,
   footer {
     display: none !important;
   }

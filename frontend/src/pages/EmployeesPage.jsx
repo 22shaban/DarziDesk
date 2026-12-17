@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ListOrdered, Pencil, Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { Pencil, Plus } from 'lucide-react'
 import apiClient from '../api/client'
+import { DataGrid } from '../components/erp/DataGrid'
+import { SplitPaneInspector } from '../components/erp/SplitPaneInspector'
+import { LoadingButton } from '../components/erp/States'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { formatCurrency } from '../constants/tailoring'
@@ -13,13 +17,13 @@ const INITIAL_FORM = {
   status: 'Active',
 }
 
-const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
+const INPUT_CLS = 'dd-input w-full h-8 px-2.5 text-[12.5px]'
 
 function EmployeesPage() {
   const [employees, setEmployees] = useState([])
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState(null)
   const [selectedEmployee, setSelectedEmployee] = useState(null)
@@ -29,6 +33,7 @@ function EmployeesPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const [empRes, ordRes] = await Promise.all([
         apiClient.get('/employees'),
@@ -36,6 +41,8 @@ function EmployeesPage() {
       ])
       setEmployees(empRes.data.employees || [])
       setOrders(ordRes.data.orders || [])
+    } catch {
+      setError('Unable to load employees.')
     } finally {
       setLoading(false)
     }
@@ -52,7 +59,8 @@ function EmployeesPage() {
     setModalOpen(true)
   }
 
-  const openEditModal = (emp) => {
+  const openEditModal = (emp, e) => {
+    if (e) e.stopPropagation()
     setEditingEmployee(emp)
     setForm({
       name: emp.name || '',
@@ -76,8 +84,10 @@ function EmployeesPage() {
       }
       if (editingEmployee) {
         await apiClient.put(`/employees/${editingEmployee.id}`, payload)
+        toast.success(`Updated ${form.name}`)
       } else {
         await apiClient.post('/employees', payload)
+        toast.success(`Added ${form.name}`)
       }
       setModalOpen(false)
       await loadData()
@@ -88,163 +98,188 @@ function EmployeesPage() {
     }
   }
 
-  const assignedOrders = selectedEmployee
-    ? orders.filter((o) => o.employee_id === selectedEmployee.id)
-    : []
+  const assignedOrders = useMemo(
+    () =>
+      selectedEmployee ? orders.filter((o) => o.employee_id === selectedEmployee.id) : [],
+    [selectedEmployee, orders]
+  )
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Tailor Name',
+        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      },
+      {
+        accessorKey: 'role',
+        header: 'Role',
+      },
+      {
+        accessorKey: 'phone',
+        header: 'Phone',
+        cell: ({ row }) => (
+          <span className="font-mono-num text-[12px]">{row.original.phone || '—'}</span>
+        ),
+      },
+      {
+        accessorKey: 'salary',
+        header: 'Monthly Salary',
+        cell: ({ row }) => (
+          <span className="font-mono-num font-semibold">
+            {formatCurrency(row.original.salary)}
+          </span>
+        ),
+      },
+      {
+        id: 'workload',
+        header: 'Active Jobs',
+        accessorFn: (row) =>
+          orders.filter((o) => o.employee_id === row.id && o.status !== 'Delivered').length,
+        cell: ({ getValue }) => (
+          <span className="font-mono-num text-[12px]">{getValue()}</span>
+        ),
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        id: 'actions',
+        header: 'Action',
+        enableSorting: false,
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={(e) => openEditModal(row.original, e)}
+            className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+          >
+            <Pencil className="w-3 h-3" />
+            <span>Edit</span>
+          </button>
+        ),
+      },
+    ],
+    [orders]
+  )
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-            05 / Master Tailors
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">Employees</h1>
-        </div>
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Employee</span>
-        </button>
-      </div>
-
-      <div className="grid grid-cols-12 gap-4">
-        <div
-          className={`${
-            selectedEmployee ? 'col-span-8' : 'col-span-12'
-          } dd-surface overflow-hidden`}
-        >
-          {loading ? (
-            <div className="p-10 text-center text-xs text-zinc-500">Loading employees...</div>
-          ) : employees.length === 0 ? (
-            <div className="p-10 text-center text-xs text-zinc-500">No employees found.</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    <th className="py-2.5 px-4">Name</th>
-                    <th className="py-2.5 px-3">Phone</th>
-                    <th className="py-2.5 px-3">Role</th>
-                    <th className="py-2.5 px-3">Salary</th>
-                    <th className="py-2.5 px-3">Assigned Orders</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
-                  {employees.map((emp) => (
-                    <tr
-                      key={emp.id}
-                      className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
-                    >
-                      <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
-                        {emp.name}
-                      </td>
-                      <td className="py-3 px-3 font-mono-num text-zinc-600 dark:text-zinc-300">
-                        {emp.phone}
-                      </td>
-                      <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300">{emp.role}</td>
-                      <td className="py-3 px-3 font-mono-num text-zinc-900 dark:text-zinc-100">
-                        {formatCurrency(emp.salary)}
-                      </td>
-                      <td className="py-3 px-3">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedEmployee(emp)}
-                          className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-[11px] font-mono-num inline-flex items-center gap-1.5"
-                        >
-                          <ListOrdered className="w-3 h-3" />
-                          <span>{emp.assigned_orders_count} orders</span>
-                        </button>
-                      </td>
-                      <td className="py-3 px-3">
-                        <StatusBadge status={emp.status} />
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(emp)}
-                          title="Edit employee"
-                          className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        {selectedEmployee && (
-          <div className="col-span-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5 space-y-4">
-            <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div>
-                <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                  {selectedEmployee.name}
-                </h2>
-                <div className="text-xs text-zinc-500">{selectedEmployee.role}</div>
-              </div>
+    <div className="space-y-3">
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="flex-1 min-w-0 w-full">
+          <DataGrid
+            data={employees}
+            columns={columns}
+            loading={loading}
+            error={error}
+            onRetry={loadData}
+            searchPlaceholder="Search tailor name, role, phone..."
+            selectedRowId={selectedEmployee?.id}
+            onRowClick={(row) => setSelectedEmployee(row)}
+            emptyTitle="No tailors added"
+            emptyDescription="Add master tailors or cutters to assign production orders."
+            emptyActionLabel="Add Tailor"
+            onEmptyAction={openAddModal}
+            toolbarRight={
               <button
                 type="button"
-                onClick={() => setSelectedEmployee(null)}
-                aria-label="Close assigned orders"
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                onClick={openAddModal}
+                className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
               >
-                <X className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Tailor</span>
               </button>
-            </div>
+            }
+          />
+        </div>
 
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Assigned Orders ({assignedOrders.length})
-            </div>
-
-            {assignedOrders.length === 0 ? (
-              <div className="text-xs text-zinc-500">No orders currently assigned.</div>
-            ) : (
-              <div className="space-y-2">
-                {assignedOrders.map((o) => (
-                  <div
-                    key={o.id}
-                    className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <div className="font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
-                        {o.order_number} · {o.garment_type}
-                      </div>
-                      <div className="text-[11px] text-zinc-500 mt-0.5">{o.customer_name}</div>
-                    </div>
-                    <StatusBadge status={o.status} />
+        <SplitPaneInspector
+          open={Boolean(selectedEmployee)}
+          onClose={() => setSelectedEmployee(null)}
+          title={selectedEmployee?.name || ''}
+          subtitle={
+            selectedEmployee
+              ? `${selectedEmployee.role} · ${selectedEmployee.phone || 'No phone'}`
+              : ''
+          }
+          headerActions={
+            selectedEmployee && (
+              <button
+                type="button"
+                onClick={() => openEditModal(selectedEmployee)}
+                className="dd-btn-outline h-7 px-2 text-[11px] inline-flex items-center gap-1"
+              >
+                <Pencil className="w-3 h-3" />
+                <span>Edit</span>
+              </button>
+            )
+          }
+        >
+          {selectedEmployee && (
+            <>
+              <div className="grid grid-cols-2 gap-2 p-3 dd-surface bg-[var(--dd-canvas)] text-[12px]">
+                <div>
+                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Status</div>
+                  <div className="mt-1">
+                    <StatusBadge status={selectedEmployee.status} />
                   </div>
-                ))}
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Salary</div>
+                  <div className="font-mono-num font-semibold mt-1">
+                    {formatCurrency(selectedEmployee.salary)}
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
-        )}
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                  Assigned Orders ({assignedOrders.length})
+                </div>
+                {assignedOrders.length === 0 ? (
+                  <div className="p-3 dd-surface text-[12px] text-[var(--dd-muted)]">
+                    No orders currently assigned.
+                  </div>
+                ) : (
+                  <div className="dd-surface divide-y divide-[var(--dd-border)]">
+                    {assignedOrders.map((o) => (
+                      <div key={o.id} className="p-2.5 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono-num text-[12px] font-semibold">
+                            {o.order_number}
+                          </div>
+                          <div className="text-[11px] text-[var(--dd-muted)]">
+                            {o.customer_name} · {o.garment_type}
+                          </div>
+                        </div>
+                        <StatusBadge status={o.status} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </SplitPaneInspector>
       </div>
 
+      {/* Add/Edit Employee Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingEmployee ? 'Edit Employee' : 'Add Employee'}
+        title={editingEmployee ? 'Edit Tailor' : 'Add Tailor'}
+        subtitle="Manage workshop staff, roles, and monthly compensation."
       >
         <form onSubmit={handleSave} className="flex-1 flex flex-col justify-between">
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-3.5">
             {formError && (
-              <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-[12px] rounded-[3px]">
                 {formError}
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                Full Name
-              </label>
+              <label className="block text-[11.5px] font-medium mb-1">Full Name</label>
               <input
                 type="text"
                 className={INPUT_CLS}
@@ -254,48 +289,39 @@ function EmployeesPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                Phone
-              </label>
+              <label className="block text-[11.5px] font-medium mb-1">Role</label>
               <input
                 type="text"
-                className={`${INPUT_CLS} font-mono-num`}
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={INPUT_CLS}
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
                 required
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Role
-                </label>
+                <label className="block text-[11.5px] font-medium mb-1">Phone</label>
                 <input
                   type="text"
-                  className={INPUT_CLS}
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  required
+                  className={`${INPUT_CLS} font-mono-num`}
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                  Salary (₹)
-                </label>
+                <label className="block text-[11.5px] font-medium mb-1">Monthly Salary (₹)</label>
                 <input
                   type="number"
+                  step="100"
                   min="0"
                   className={`${INPUT_CLS} font-mono-num`}
                   value={form.salary}
                   onChange={(e) => setForm({ ...form, salary: e.target.value })}
-                  required
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                Status
-              </label>
+              <label className="block text-[11.5px] font-medium mb-1">Status</label>
               <select
                 className={INPUT_CLS}
                 value={form.status}
@@ -306,21 +332,18 @@ function EmployeesPage() {
               </select>
             </div>
           </div>
-          <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2 bg-zinc-50 dark:bg-zinc-900/40">
+
+          <div className="px-5 py-3.5 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+              className="dd-btn-outline h-8 px-3.5"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-            >
-              {submitting ? 'Saving...' : 'Save Employee'}
-            </button>
+            <LoadingButton type="submit" loading={submitting} className="dd-btn-primary h-8 px-4">
+              {editingEmployee ? 'Save Changes' : 'Add Tailor'}
+            </LoadingButton>
           </div>
         </form>
       </Modal>

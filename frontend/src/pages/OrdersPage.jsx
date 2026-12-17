@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, MessageCircle, Plus, Search, Trash2 } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import {
+  ArrowRight,
+  Check,
+  Download,
+  ExternalLink,
+  FileText,
+  MessageCircle,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import apiClient from '../api/client'
+import { DataGrid } from '../components/erp/DataGrid'
+import { SplitPaneInspector } from '../components/erp/SplitPaneInspector'
+import { LoadingButton } from '../components/erp/States'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import {
@@ -25,17 +37,49 @@ function createBlankItem(defaultFabricId = '') {
   }
 }
 
-const INITIAL_FORM = {
-  customer_id: '',
-  employee_id: '',
-  delivery_date: '',
-  advance_payment: '0',
-  status: 'New',
-  items: [createBlankItem()],
-}
+const INPUT_CLS = 'dd-input w-full h-8 px-2.5 text-[12.5px]'
 
-const INPUT_CLS =
-  'w-full h-9 px-3 rounded-[2px] border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
+function exportOrdersCsv(rows) {
+  const headers = [
+    'Order Number',
+    'Customer',
+    'Phone',
+    'Garment',
+    'Tailor',
+    'Status',
+    'Delivery Date',
+    'Total',
+    'Advance',
+    'Balance',
+  ]
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const lines = [
+    headers.map(escape).join(','),
+    ...rows.map((o) =>
+      [
+        o.order_number,
+        o.customer_name,
+        o.customer_phone,
+        o.garment_type,
+        o.employee_name || 'Unassigned',
+        o.status,
+        o.delivery_date || '',
+        o.total_amount,
+        o.advance_payment,
+        o.remaining_amount,
+      ]
+        .map(escape)
+        .join(',')
+    ),
+  ]
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `darzidesk-orders-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
 
 function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -46,16 +90,29 @@ function OrdersPage() {
   const [employees, setEmployees] = useState([])
   const [shopName, setShopName] = useState("Royal Men's Tailor")
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedOrderId, setSelectedOrderId] = useState(null)
+  const [rowSelection, setRowSelection] = useState({})
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [advancingId, setAdvancingId] = useState(null)
+
   const [modalOpen, setModalOpen] = useState(false)
-  const [form, setForm] = useState(INITIAL_FORM)
+  const [form, setForm] = useState({
+    customer_id: '',
+    employee_id: '',
+    delivery_date: '',
+    advance_payment: '0',
+    status: 'New',
+    items: [createBlankItem()],
+  })
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [toastMessage, setToastMessage] = useState('')
 
   const loadData = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const [ordersRes, custRes, fabRes, measRes, empRes, profRes] = await Promise.all([
         apiClient.get('/orders'),
@@ -71,6 +128,8 @@ function OrdersPage() {
       setMeasurements(measRes.data.measurements || [])
       setEmployees(empRes.data.employees || [])
       if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
+    } catch {
+      setError('Unable to load orders.')
     } finally {
       setLoading(false)
     }
@@ -99,12 +158,11 @@ function OrdersPage() {
       handleOpenModal()
       setSearchParams({}, { replace: true })
     }
+    const sel = searchParams.get('selected')
+    if (sel) {
+      setSelectedOrderId(Number(sel))
+    }
   }, [searchParams, setSearchParams, handleOpenModal])
-
-  const showToast = (msg) => {
-    setToastMessage(msg)
-    setTimeout(() => setToastMessage(''), 4000)
-  }
 
   const statusCounts = useMemo(() => {
     const counts = { All: orders.length }
@@ -120,16 +178,14 @@ function OrdersPage() {
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
       if (statusFilter !== 'All' && o.status !== statusFilter) return false
-      if (!searchQuery.trim()) return true
-      const q = searchQuery.toLowerCase()
-      return (
-        o.order_number?.toLowerCase().includes(q) ||
-        o.customer_name?.toLowerCase().includes(q) ||
-        o.garment_type?.toLowerCase().includes(q) ||
-        o.employee_name?.toLowerCase().includes(q)
-      )
+      return true
     })
-  }, [orders, statusFilter, searchQuery])
+  }, [orders, statusFilter])
+
+  const selectedOrder = useMemo(
+    () => orders.find((o) => o.id === selectedOrderId) || null,
+    [orders, selectedOrderId]
+  )
 
   const customerMeasurements = useMemo(() => {
     if (!form.customer_id) return measurements
@@ -171,7 +227,6 @@ function OrdersPage() {
     e.preventDefault()
     setFormError('')
     setSubmitting(true)
-
     try {
       const payload = {
         customer_id: Number(form.customer_id),
@@ -189,11 +244,11 @@ function OrdersPage() {
           item_price: parseFloat(it.item_price || 0),
         })),
       }
-
       const res = await apiClient.post('/orders', payload)
       setModalOpen(false)
       await loadData()
-      showToast(`Order #${res.data.order_number} created successfully.`)
+      setSelectedOrderId(res.data.id)
+      toast.success(`Order ${res.data.order_number} created`)
     } catch (err) {
       setFormError(err.response?.data?.error || 'Failed to create order.')
     } finally {
@@ -201,58 +256,171 @@ function OrdersPage() {
     }
   }
 
-  const handleStatusChange = async (order, newStatus) => {
+  const handleStatusChange = useCallback(async (order, newStatus, e) => {
+    if (e) e.stopPropagation()
+    setAdvancingId(order.id)
     try {
       const res = await apiClient.patch(`/orders/${order.id}/status`, { status: newStatus })
       setOrders((prev) => prev.map((o) => (o.id === order.id ? res.data : o)))
-      if (newStatus === 'Ready') {
-        showToast(`Order #${order.order_number} marked Ready — pickup notification logged!`)
-      } else {
-        showToast(`Order #${order.order_number} moved to ${newStatus}.`)
-      }
+      toast.success(
+        newStatus === 'Ready'
+          ? `${order.order_number} marked Ready — pickup alert logged`
+          : `${order.order_number} moved to ${newStatus}`
+      )
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to update status.')
+      toast.error(err.response?.data?.error || 'Failed to update status.')
+    } finally {
+      setAdvancingId(null)
+    }
+  }, [])
+
+  const handleBulkAdvance = async (selectedRows, clearSelection) => {
+    setBulkBusy(true)
+    try {
+      let updated = 0
+      for (const order of selectedRows) {
+        const idx = ORDER_STATUSES.indexOf(order.status)
+        if (idx >= 0 && idx < ORDER_STATUSES.length - 1) {
+          const next = ORDER_STATUSES[idx + 1]
+          await apiClient.patch(`/orders/${order.id}/status`, { status: next })
+          updated += 1
+        }
+      }
+      await loadData()
+      clearSelection()
+      toast.success(`Advanced ${updated} order(s) to next stage`)
+    } catch {
+      toast.error('Failed to advance selected orders')
+    } finally {
+      setBulkBusy(false)
     }
   }
 
+  const handleBulkMarkReady = async (selectedRows, clearSelection) => {
+    setBulkBusy(true)
+    try {
+      for (const order of selectedRows) {
+        if (order.status !== 'Ready' && order.status !== 'Delivered') {
+          await apiClient.patch(`/orders/${order.id}/status`, { status: 'Ready' })
+        }
+      }
+      await loadData()
+      clearSelection()
+      toast.success(`Marked ${selectedRows.length} order(s) Ready`)
+    } catch {
+      toast.error('Failed to mark selected orders Ready')
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: 'order_number',
+        header: 'Order #',
+        cell: ({ row }) => (
+          <span className="font-mono-num font-semibold">{row.original.order_number}</span>
+        ),
+      },
+      {
+        accessorKey: 'customer_name',
+        header: 'Customer',
+        cell: ({ row }) => (
+          <span className="font-medium truncate max-w-[160px] block">
+            {row.original.customer_name}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'garment_type',
+        header: 'Garment',
+        cell: ({ row }) => {
+          const count = row.original.items?.length || 1
+          return (
+            <span>
+              {row.original.garment_type}
+              {count > 1 && (
+                <span className="ml-1.5 font-mono-num text-[10px] px-1 py-0.5 rounded-[2px] bg-[var(--dd-hover)] text-[var(--dd-muted)]">
+                  +{count - 1}
+                </span>
+              )}
+            </span>
+          )
+        },
+      },
+      {
+        accessorKey: 'employee_name',
+        header: 'Tailor',
+        cell: ({ row }) => (
+          <span className="text-[var(--dd-muted)]">
+            {row.original.employee_name || 'Unassigned'}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'delivery_date',
+        header: 'Delivery',
+        cell: ({ row }) => (
+          <span className="font-mono-num text-[12px] text-[var(--dd-muted)]">
+            {row.original.delivery_date || '—'}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'remaining_amount',
+        header: 'Balance',
+        cell: ({ row }) => {
+          const bal = Number(row.original.remaining_amount || 0)
+          return (
+            <span
+              className={`font-mono-num font-semibold ${
+                bal > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              }`}
+            >
+              {bal > 0 ? formatCurrency(bal) : 'Paid'}
+            </span>
+          )
+        },
+      },
+      {
+        accessorKey: 'status',
+        header: 'Stage',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        id: 'actions',
+        header: 'Action',
+        enableSorting: false,
+        cell: ({ row }) => {
+          const order = row.original
+          const idx = ORDER_STATUSES.indexOf(order.status)
+          const next = idx >= 0 && idx < ORDER_STATUSES.length - 1 ? ORDER_STATUSES[idx + 1] : null
+          if (!next) {
+            return <span className="text-[11px] text-[var(--dd-muted)]">Completed</span>
+          }
+          return (
+            <LoadingButton
+              type="button"
+              loading={advancingId === order.id}
+              onClick={(e) => handleStatusChange(order, next, e)}
+              className="dd-btn-outline h-6 px-2 text-[11px]"
+            >
+              <span>Advance</span>
+              <ArrowRight className="w-3 h-3" />
+            </LoadingButton>
+          )
+        },
+      },
+    ],
+    [advancingId, handleStatusChange]
+  )
+
   return (
-    <div className="space-y-5">
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-5 right-5 z-50 px-4 py-3 border border-[var(--dd-border-strong)] bg-[var(--dd-ink)] text-[var(--dd-canvas)] flex items-center gap-2.5 text-xs font-medium"
-            role="status"
-          >
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Header */}
-      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-            01 / Production Pipeline
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">Orders</h1>
-        </div>
-        <button
-          type="button"
-          onClick={handleOpenModal}
-          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Order</span>
-        </button>
-      </div>
-
-      {/* Filter Tabs + Search */}
-      <div className="dd-surface p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-3">
+      {/* Header + Status Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1">
           {['All', ...ORDER_STATUSES].map((st) => {
             const active = statusFilter === st
             return (
@@ -260,18 +428,14 @@ function OrdersPage() {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1.5 rounded-[2px] text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${
                   active
-                    ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
-                    : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
+                    ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
+                    : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
                 }`}
               >
                 <span>{st}</span>
-                <span
-                  className={`font-mono-num text-[10px] px-1.5 rounded-[2px] ${
-                    active ? 'bg-current/15' : 'bg-[var(--dd-hover)]'
-                  }`}
-                >
+                <span className="font-mono-num text-[10px] opacity-75">
                   {statusCounts[st] ?? 0}
                 </span>
               </button>
@@ -279,175 +443,228 @@ function OrdersPage() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 h-8 px-2.5 rounded-[2px] border border-[var(--dd-border)] bg-[var(--dd-canvas)] w-64 focus-within:border-[var(--dd-border-strong)]">
-          <Search className="w-3.5 h-3.5 opacity-60 shrink-0" />
-          <input
-            type="text"
-            className="w-full bg-transparent text-xs placeholder-[var(--dd-muted)] outline-none"
-            placeholder="Search order #, customer..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenModal}
+          className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>New Order</span>
+        </button>
       </div>
 
-      {/* Orders Table */}
-      <div className="dd-surface overflow-hidden">
-        {loading ? (
-          <div className="p-10 text-center text-xs text-[var(--dd-muted)]">Loading orders...</div>
-        ) : filteredOrders.length === 0 ? (
-          <div className="p-10 text-center text-xs text-[var(--dd-muted)]">
-            No orders match your filter.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--dd-border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--dd-muted)]">
-                  <th className="py-2.5 px-4">Order</th>
-                  <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Garment &amp; Items</th>
-                  <th className="py-2.5 px-3">Tailor</th>
-                  <th className="py-2.5 px-3">Delivery</th>
-                  <th className="py-2.5 px-3">Payment</th>
-                  <th className="py-2.5 px-3">Stage (1–7)</th>
-                  <th className="py-2.5 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--dd-border)] text-xs">
-                {filteredOrders.map((order) => {
-                  const currentIdx = ORDER_STATUSES.indexOf(order.status)
-                  const stageNum = currentIdx + 1
-                  const nextStatus =
-                    currentIdx >= 0 && currentIdx < ORDER_STATUSES.length - 1
-                      ? ORDER_STATUSES[currentIdx + 1]
-                      : null
-                  const waUrl =
-                    order.status === 'Ready'
-                      ? buildReadyWhatsAppUrl({
-                          phone: order.customer_phone,
-                          customerName: order.customer_name,
-                          garmentType: order.garment_type,
-                          orderNumber: order.order_number,
-                          shopName,
-                        })
-                      : null
+      {/* Master-Detail Split-Pane Layout */}
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="flex-1 min-w-0 w-full">
+          <DataGrid
+            data={filteredOrders}
+            columns={columns}
+            loading={loading}
+            error={error}
+            onRetry={loadData}
+            searchPlaceholder="Search order #, customer, tailor..."
+            globalFilter={searchQuery}
+            onGlobalFilterChange={setSearchQuery}
+            enableRowSelection
+            rowSelection={rowSelection}
+            onRowSelectionChange={setRowSelection}
+            selectedRowId={selectedOrderId}
+            onRowClick={(row) => setSelectedOrderId(row.id)}
+            emptyTitle="No orders match this filter"
+            emptyDescription="Clear the active status filter or create a new tailoring order."
+            emptyActionLabel="Create Order"
+            onEmptyAction={handleOpenModal}
+            bulkActions={(selectedRows, clearSelection) => (
+              <>
+                <LoadingButton
+                  type="button"
+                  loading={bulkBusy}
+                  onClick={() => handleBulkAdvance(selectedRows, clearSelection)}
+                  className="dd-btn-outline h-6 px-2 text-[11px]"
+                >
+                  <ArrowRight className="w-3 h-3" />
+                  <span>Advance Selected</span>
+                </LoadingButton>
+                <LoadingButton
+                  type="button"
+                  loading={bulkBusy}
+                  onClick={() => handleBulkMarkReady(selectedRows, clearSelection)}
+                  className="dd-btn-outline h-6 px-2 text-[11px]"
+                >
+                  <Check className="w-3 h-3" />
+                  <span>Mark Ready</span>
+                </LoadingButton>
+                <button
+                  type="button"
+                  onClick={() => {
+                    exportOrdersCsv(selectedRows)
+                    toast.success(`Exported ${selectedRows.length} order(s) to CSV`)
+                  }}
+                  className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Export CSV</span>
+                </button>
+              </>
+            )}
+          />
+        </div>
 
-                  return (
-                    <tr
-                      key={order.id}
-                      className="hover:bg-[var(--dd-hover)] transition-colors"
+        {/* Right Split-Pane Inspector */}
+        <SplitPaneInspector
+          open={Boolean(selectedOrder)}
+          onClose={() => setSelectedOrderId(null)}
+          title={selectedOrder ? `Order ${selectedOrder.order_number}` : ''}
+          subtitle={
+            selectedOrder
+              ? `${selectedOrder.customer_name} · ${selectedOrder.customer_phone || 'No phone'}`
+              : ''
+          }
+        >
+          {selectedOrder && (
+            <>
+              {/* 7-Step Stage Controls */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                    Production Stage
+                  </span>
+                  <StatusBadge status={selectedOrder.status} />
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {ORDER_STATUSES.map((st, idx) => {
+                    const currentIdx = ORDER_STATUSES.indexOf(selectedOrder.status)
+                    const active = idx <= currentIdx
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        title={`Set stage to ${st}`}
+                        onClick={() => handleStatusChange(selectedOrder, st)}
+                        className="h-6 rounded-[2px] border text-[10px] font-mono-num font-semibold transition-colors"
+                        style={{
+                          borderColor: active
+                            ? STATUS_COLORS[st] || 'var(--dd-accent)'
+                            : 'var(--dd-border)',
+                          backgroundColor: active
+                            ? `${STATUS_COLORS[st]}22`
+                            : 'transparent',
+                          color: active ? 'var(--dd-ink)' : 'var(--dd-muted)',
+                        }}
+                      >
+                        {idx + 1}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--dd-muted)]">
+                  <span>Tailor: {selectedOrder.employee_name || 'Unassigned'}</span>
+                  <span className="font-mono-num">Due {selectedOrder.delivery_date || '—'}</span>
+                </div>
+              </div>
+
+              {/* Financial Summary */}
+              <div className="grid grid-cols-3 gap-2 p-3 dd-surface bg-[var(--dd-canvas)] font-mono-num text-[12px]">
+                <div>
+                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Total</div>
+                  <div className="font-semibold mt-0.5">
+                    {formatCurrency(selectedOrder.total_amount)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Advance</div>
+                  <div className="font-semibold mt-0.5">
+                    {formatCurrency(selectedOrder.advance_payment)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Balance</div>
+                  <div
+                    className={`font-semibold mt-0.5 ${
+                      Number(selectedOrder.remaining_amount || 0) > 0
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {formatCurrency(selectedOrder.remaining_amount)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Garment Items */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                  Garment Line Items ({selectedOrder.items?.length || 1})
+                </div>
+                <div className="dd-surface divide-y divide-[var(--dd-border)]">
+                  {(selectedOrder.items?.length
+                    ? selectedOrder.items
+                    : [
+                        {
+                          garment_type: selectedOrder.garment_type,
+                          fabric_source: selectedOrder.fabric_source,
+                          fabric_name: selectedOrder.fabric_name,
+                          fabric_meters_used: selectedOrder.fabric_meters_used,
+                          item_price: selectedOrder.total_amount,
+                        },
+                      ]
+                  ).map((item, idx) => (
+                    <div key={item.id || idx} className="p-2.5 flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[12.5px] font-medium">{item.garment_type}</div>
+                        <div className="text-[11px] text-[var(--dd-muted)]">
+                          {item.fabric_source === 'Shop Fabric' && item.fabric_name
+                            ? `${item.fabric_name} (${item.fabric_meters_used} m)`
+                            : item.fabric_source}
+                        </div>
+                      </div>
+                      <span className="font-mono-num text-[12px] font-semibold">
+                        {formatCurrency(item.item_price)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-[var(--dd-border)]">
+                <Link
+                  to="/invoices"
+                  className="dd-btn-outline h-8 px-3 inline-flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Invoice</span>
+                </Link>
+
+                {selectedOrder.status === 'Ready' &&
+                  buildReadyWhatsAppUrl({
+                    phone: selectedOrder.customer_phone,
+                    customerName: selectedOrder.customer_name,
+                    garmentType: selectedOrder.garment_type,
+                    orderNumber: selectedOrder.order_number,
+                    shopName,
+                  }) && (
+                    <a
+                      href={buildReadyWhatsAppUrl({
+                        phone: selectedOrder.customer_phone,
+                        customerName: selectedOrder.customer_name,
+                        garmentType: selectedOrder.garment_type,
+                        orderNumber: selectedOrder.order_number,
+                        shopName,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="h-8 px-3 rounded-[3px] border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-emerald-500/20"
                     >
-                      <td className="py-3 px-4 font-mono-num font-semibold">
-                        {order.order_number}
-                      </td>
-                      <td className="py-3 px-3 font-medium">{order.customer_name}</td>
-                      <td className="py-3 px-3">
-                        <div className="font-medium">{order.garment_type}</div>
-                        {order.items?.length > 1 ? (
-                          <div className="text-[11px] text-[var(--dd-muted)] mt-0.5 space-y-0.5">
-                            {order.items.map((it) => (
-                              <div key={it.id} className="font-mono-num">
-                                · {it.garment_type} ({formatCurrency(it.item_price)})
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="text-[11px] text-[var(--dd-muted)]">
-                            {order.fabric_source === 'Shop Fabric' && order.fabric_name
-                              ? `${order.fabric_name} (${order.fabric_meters_used}m)`
-                              : order.fabric_source}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-[var(--dd-muted)]">
-                        {order.employee_name || 'Unassigned'}
-                      </td>
-                      <td className="py-3 px-3 font-mono-num text-[var(--dd-muted)]">
-                        {order.delivery_date || '—'}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-mono-num font-semibold">
-                          {formatCurrency(order.total_amount)}
-                        </div>
-                        {order.remaining_amount > 0 ? (
-                          <div className="font-mono-num text-[11px] font-medium text-rose-500">
-                            {formatCurrency(order.remaining_amount)} Due
-                          </div>
-                        ) : (
-                          <div className="text-[11px] font-medium text-emerald-500">Paid</div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <StatusBadge status={order.status} />
-                          <select
-                            aria-label={`Status for ${order.order_number}`}
-                            value={order.status}
-                            onChange={(e) => handleStatusChange(order, e.target.value)}
-                            className="bg-transparent border border-[var(--dd-border)] rounded-[2px] px-1.5 py-0.5 text-[11px] outline-none cursor-pointer"
-                          >
-                            {ORDER_STATUSES.map((st) => (
-                              <option
-                                key={st}
-                                value={st}
-                                className="bg-[var(--dd-surface)] text-[var(--dd-ink)]"
-                              >
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {ORDER_STATUSES.map((st, idx) => (
-                            <span
-                              key={st}
-                              title={st}
-                              className="h-1 flex-1 transition-colors"
-                              style={{
-                                backgroundColor:
-                                  idx < stageNum
-                                    ? STATUS_COLORS[order.status] || '#111111'
-                                    : 'rgba(142, 142, 147, 0.22)',
-                              }}
-                            />
-                          ))}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          {nextStatus ? (
-                            <button
-                              type="button"
-                              onClick={() => handleStatusChange(order, nextStatus)}
-                              className="px-2.5 py-1 rounded-[2px] border border-[var(--dd-border)] hover:border-[var(--dd-border-strong)] text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
-                            >
-                              <span>{nextStatus}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          ) : (
-                            <span className="text-[11px] font-medium text-emerald-500">Done</span>
-                          )}
-                          {waUrl && (
-                            <a
-                              href={waUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-2.5 py-1 rounded-[2px] bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-zinc-950 border border-emerald-500/30 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
-                            >
-                              <MessageCircle className="w-3 h-3" />
-                              <span>WhatsApp</span>
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp Ready</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+              </div>
+            </>
+          )}
+        </SplitPaneInspector>
       </div>
 
       {/* New Multi-Item Order Slide-Over Drawer */}
@@ -458,16 +675,16 @@ function OrdersPage() {
         subtitle="Add one or more garments. Shop Fabric deducts stock per item."
       >
         <form onSubmit={handleCreateOrder} className="flex-1 flex flex-col justify-between">
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-4">
             {formError && (
-              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-xs">
+              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-[12px] rounded-[3px]">
                 {formError}
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Customer</label>
+                <label className="block text-[11.5px] font-medium mb-1">Customer</label>
                 <select
                   className={INPUT_CLS}
                   value={form.customer_id}
@@ -483,7 +700,7 @@ function OrdersPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Assigned Tailor</label>
+                <label className="block text-[11.5px] font-medium mb-1">Assigned Tailor</label>
                 <select
                   className={INPUT_CLS}
                   value={form.employee_id}
@@ -500,15 +717,15 @@ function OrdersPage() {
             </div>
 
             {/* Garment Line Items */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--dd-muted)]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
                   Garment Items ({form.items.length})
                 </span>
                 <button
                   type="button"
                   onClick={addItem}
-                  className="dd-btn-outline px-2.5 py-1 text-[10px] inline-flex items-center gap-1"
+                  className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Garment</span>
@@ -518,10 +735,10 @@ function OrdersPage() {
               {form.items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-3 border border-[var(--dd-border)] bg-[var(--dd-canvas)]/50 space-y-2.5"
+                  className="p-3 border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-canvas)] space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-num text-[10px] font-semibold uppercase text-[var(--dd-muted)]">
+                    <span className="font-mono-num text-[10.5px] font-semibold uppercase text-[var(--dd-muted)]">
                       Item #{idx + 1}
                     </span>
                     {form.items.length > 1 && (
@@ -649,7 +866,7 @@ function OrdersPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Delivery Date</label>
+                <label className="block text-[11.5px] font-medium mb-1">Delivery Date</label>
                 <input
                   type="date"
                   className={`${INPUT_CLS} font-mono-num`}
@@ -658,7 +875,7 @@ function OrdersPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Advance Payment (₹)</label>
+                <label className="block text-[11.5px] font-medium mb-1">Advance Payment (₹)</label>
                 <input
                   type="number"
                   step="1"
@@ -670,35 +887,31 @@ function OrdersPage() {
               </div>
             </div>
 
-            <div className="p-3 border border-[var(--dd-border)] bg-[var(--dd-canvas)] space-y-1.5 text-xs">
+            <div className="p-3 border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-canvas)] space-y-1 text-[12px]">
               <div className="flex items-center justify-between">
                 <span className="text-[var(--dd-muted)]">Running Total ({form.items.length} items)</span>
                 <span className="font-mono-num font-semibold">{formatCurrency(runningTotal)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[var(--dd-muted)]">Remaining Balance</span>
-                <span className="font-mono-num font-bold text-sm">
+                <span className="font-mono-num font-bold text-[13px]">
                   {formatCurrency(remainingAmount)}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="px-6 py-4 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
+          <div className="px-5 py-3.5 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="dd-btn-outline h-9 px-3.5 text-xs"
+              className="dd-btn-outline h-8 px-3.5"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="dd-btn-primary h-9 px-4 text-xs"
-            >
-              {submitting ? 'Creating...' : 'Create Order'}
-            </button>
+            <LoadingButton type="submit" loading={submitting} className="dd-btn-primary h-8 px-4">
+              Create Order
+            </LoadingButton>
           </div>
         </form>
       </Modal>

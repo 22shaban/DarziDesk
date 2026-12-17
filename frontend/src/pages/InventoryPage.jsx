@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Info, Pencil, Plus, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import { Pencil, Plus, RefreshCw } from 'lucide-react'
 import apiClient from '../api/client'
+import { DataGrid } from '../components/erp/DataGrid'
+import { LoadingButton } from '../components/erp/States'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { formatCurrency } from '../constants/tailoring'
@@ -13,12 +17,16 @@ const INITIAL_FORM = {
   low_stock_threshold: '10',
 }
 
-const INPUT_CLS =
-  'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
+const INPUT_CLS = 'dd-input w-full h-8 px-2.5 text-[12.5px]'
 
 function InventoryPage() {
+  const [searchParams] = useSearchParams()
   const [fabrics, setFabrics] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '')
+  const [stockFilter, setStockFilter] = useState('All') // 'All' | 'Low Stock'
+
   const [modalOpen, setModalOpen] = useState(false)
   const [editingFabric, setEditingFabric] = useState(null)
   const [restockMode, setRestockMode] = useState(false)
@@ -27,11 +35,19 @@ function InventoryPage() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  useEffect(() => {
+    const q = searchParams.get('q')
+    if (q !== null) setSearchQuery(q)
+  }, [searchParams])
+
   const loadFabrics = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const res = await apiClient.get('/fabrics')
       setFabrics(res.data.fabrics || [])
+    } catch {
+      setError('Unable to load fabric inventory.')
     } finally {
       setLoading(false)
     }
@@ -76,6 +92,7 @@ function InventoryPage() {
         await apiClient.put(`/fabrics/${editingFabric.id}`, {
           quantity_meters: updatedQty,
         })
+        toast.success(`Restocked ${editingFabric.name} (+${added} m)`)
       } else if (editingFabric) {
         await apiClient.put(`/fabrics/${editingFabric.id}`, {
           name: form.name,
@@ -84,6 +101,7 @@ function InventoryPage() {
           unit_price: parseFloat(form.unit_price || 0),
           low_stock_threshold: parseFloat(form.low_stock_threshold || 10),
         })
+        toast.success(`Updated ${form.name}`)
       } else {
         await apiClient.post('/fabrics', {
           name: form.name,
@@ -92,6 +110,7 @@ function InventoryPage() {
           unit_price: parseFloat(form.unit_price || 0),
           low_stock_threshold: parseFloat(form.low_stock_threshold || 10),
         })
+        toast.success(`Added ${form.name}`)
       }
       setModalOpen(false)
       await loadFabrics()
@@ -102,131 +121,145 @@ function InventoryPage() {
     }
   }
 
+  const filteredFabrics = useMemo(() => {
+    if (stockFilter !== 'Low Stock') return fabrics
+    return fabrics.filter(
+      (f) => Number(f.quantity_meters) <= Number(f.low_stock_threshold ?? 10)
+    )
+  }, [fabrics, stockFilter])
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Fabric Name',
+        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      },
+      {
+        accessorKey: 'color',
+        header: 'Color / Shade',
+        cell: ({ row }) => <span className="text-[var(--dd-muted)]">{row.original.color}</span>,
+      },
+      {
+        accessorKey: 'quantity_meters',
+        header: 'Stock (m)',
+        cell: ({ row }) => {
+          const isLow =
+            Number(row.original.quantity_meters) <= Number(row.original.low_stock_threshold ?? 10)
+          return (
+            <span
+              className={`font-mono-num font-semibold ${
+                isLow ? 'text-rose-600 dark:text-rose-400' : ''
+              }`}
+            >
+              {row.original.quantity_meters} m
+            </span>
+          )
+        },
+      },
+      {
+        accessorKey: 'unit_price',
+        header: 'Rate / m',
+        cell: ({ row }) => (
+          <span className="font-mono-num">{formatCurrency(row.original.unit_price)}</span>
+        ),
+      },
+      {
+        id: 'stock_value',
+        header: 'Total Value',
+        accessorFn: (row) => Number(row.quantity_meters || 0) * Number(row.unit_price || 0),
+        cell: ({ getValue }) => (
+          <span className="font-mono-num font-semibold">{formatCurrency(getValue())}</span>
+        ),
+      },
+      {
+        id: 'status',
+        header: 'Status',
+        accessorFn: (row) =>
+          Number(row.quantity_meters) <= Number(row.low_stock_threshold ?? 10)
+            ? 'Low Stock'
+            : 'In Stock',
+        cell: ({ getValue }) => <StatusBadge status={getValue()} />,
+      },
+      {
+        id: 'actions',
+        header: 'Actions',
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                openEditModal(row.original, true)
+              }}
+              className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Restock</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                openEditModal(row.original, false)
+              }}
+              className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+            >
+              <Pencil className="w-3 h-3" />
+              <span>Edit</span>
+            </button>
+          </div>
+        ),
+      },
+    ],
+    []
+  )
+
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between pb-3 border-b border-[var(--dd-border)]">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-            04 / Textile Stock
+    <div className="space-y-3">
+      <DataGrid
+        data={filteredFabrics}
+        columns={columns}
+        loading={loading}
+        error={error}
+        onRetry={loadFabrics}
+        searchPlaceholder="Search fabric name or color..."
+        globalFilter={searchQuery}
+        onGlobalFilterChange={setSearchQuery}
+        emptyTitle="No fabrics in inventory"
+        emptyDescription="Add shop fabrics to track meterage and auto-deduct during order creation."
+        emptyActionLabel="Add Fabric"
+        onEmptyAction={openAddModal}
+        filterSlot={
+          <div className="flex items-center gap-1">
+            {['All', 'Low Stock'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setStockFilter(tab)}
+                className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium transition-colors ${
+                  stockFilter === tab
+                    ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
+                    : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
           </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">
-            Fabric &amp; Inventory
-          </h1>
-        </div>
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="dd-btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Fabric</span>
-        </button>
-      </div>
-
-      {/* Business Rule Indicator */}
-      <div className="dd-surface px-4 py-3 flex items-center gap-3 text-xs">
-        <Info className="w-4 h-4 text-[var(--dd-ink)] shrink-0" />
-        <span>
-          <strong>Inventory Deduction Rule:</strong> Orders using <strong>Shop Fabric</strong>{' '}
-          automatically deduct meters used from stock. Orders using{' '}
-          <strong>Customer Fabric</strong> leave shop inventory unchanged.
-        </span>
-      </div>
-
-      {/* Inventory Table */}
-      <div className="dd-surface overflow-hidden">
-        {loading ? (
-          <div className="p-10 text-center text-xs text-zinc-500">Loading inventory...</div>
-        ) : fabrics.length === 0 ? (
-          <div className="p-10 text-center text-xs text-zinc-500">No fabrics in inventory.</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <th className="py-2.5 px-4">Fabric Name</th>
-                  <th className="py-2.5 px-3">Color</th>
-                  <th className="py-2.5 px-3">Stock Level</th>
-                  <th className="py-2.5 px-3">Unit Price</th>
-                  <th className="py-2.5 px-3">Inventory Value</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/80 text-xs">
-                {fabrics.map((fabric) => {
-                  const maxScale = Math.max(fabric.low_stock_threshold * 3, fabric.quantity_meters, 30)
-                  const pct = Math.min(100, Math.round((fabric.quantity_meters / maxScale) * 100))
-                  return (
-                    <tr
-                      key={fabric.id}
-                      className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
-                    >
-                      <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100">
-                        {fabric.name}
-                      </td>
-                      <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300">{fabric.color}</td>
-                      <td className="py-3 px-3 w-48">
-                        <div className="flex items-center justify-between font-mono-num mb-1">
-                          <span
-                            className={`font-semibold ${
-                              fabric.is_low_stock
-                                ? 'text-rose-500'
-                                : 'text-zinc-900 dark:text-zinc-100'
-                            }`}
-                          >
-                            {fabric.quantity_meters} m
-                          </span>
-                          <span className="text-[10px] text-zinc-400">
-                            min {fabric.low_stock_threshold}m
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              fabric.is_low_stock ? 'bg-rose-500' : 'bg-emerald-500'
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 font-mono-num text-zinc-600 dark:text-zinc-300">
-                        {formatCurrency(fabric.unit_price)} / m
-                      </td>
-                      <td className="py-3 px-3 font-mono-num font-semibold text-zinc-900 dark:text-zinc-100">
-                        {formatCurrency(fabric.inventory_value)}
-                      </td>
-                      <td className="py-3 px-3">
-                        <StatusBadge status={fabric.is_low_stock ? 'Low Stock' : 'In Stock'} />
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(fabric, true)}
-                            className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-medium inline-flex items-center gap-1"
-                          >
-                            <RefreshCw className="w-3 h-3" />
-                            <span>Restock</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(fabric, false)}
-                            title="Edit fabric"
-                            className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        }
+        toolbarRight={
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Fabric</span>
+          </button>
+        }
+      />
 
       <Modal
         open={modalOpen}
@@ -235,72 +268,66 @@ function InventoryPage() {
           restockMode
             ? `Restock ${editingFabric?.name}`
             : editingFabric
-              ? 'Edit Fabric'
-              : 'Add Fabric'
+            ? 'Edit Fabric'
+            : 'Add Fabric'
+        }
+        subtitle={
+          restockMode
+            ? `Current stock: ${editingFabric?.quantity_meters} m`
+            : 'Manage fabric roll stock and per-meter pricing.'
         }
       >
         <form onSubmit={handleSave} className="flex-1 flex flex-col justify-between">
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-3.5">
             {formError && (
-              <div className="px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-[12px] rounded-[3px]">
                 {formError}
               </div>
             )}
 
             {restockMode ? (
-              <>
-                <div className="text-xs text-zinc-500">
-                  Current stock:{' '}
-                  <strong className="font-mono-num text-zinc-900 dark:text-zinc-100">
-                    {editingFabric?.quantity_meters} m
-                  </strong>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                    Meters to Add
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0.5"
-                    className={`${INPUT_CLS} font-mono-num`}
-                    value={restockMeters}
-                    onChange={(e) => setRestockMeters(e.target.value)}
-                    required
-                  />
-                </div>
-              </>
+              <div>
+                <label className="block text-[11.5px] font-medium mb-1">
+                  Meters to Add (m)
+                </label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  className={`${INPUT_CLS} font-mono-num`}
+                  value={restockMeters}
+                  onChange={(e) => setRestockMeters(e.target.value)}
+                  required
+                />
+              </div>
             ) : (
               <>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                    Fabric Name
-                  </label>
-                  <input
-                    type="text"
-                    className={INPUT_CLS}
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                    Color
-                  </label>
-                  <input
-                    type="text"
-                    className={INPUT_CLS}
-                    value={form.color}
-                    onChange={(e) => setForm({ ...form, color: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                      Quantity (m)
-                    </label>
+                    <label className="block text-[11.5px] font-medium mb-1">Fabric Name</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-medium mb-1">Color</label>
+                    <input
+                      type="text"
+                      className={INPUT_CLS}
+                      value={form.color}
+                      onChange={(e) => setForm({ ...form, color: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11.5px] font-medium mb-1">Meters</label>
                     <input
                       type="number"
                       step="0.1"
@@ -312,9 +339,7 @@ function InventoryPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                      Unit Price (₹)
-                    </label>
+                    <label className="block text-[11.5px] font-medium mb-1">Rate (₹/m)</label>
                     <input
                       type="number"
                       step="1"
@@ -326,16 +351,16 @@ function InventoryPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1">
-                      Min Threshold
-                    </label>
+                    <label className="block text-[11.5px] font-medium mb-1">Low Alert (m)</label>
                     <input
                       type="number"
-                      step="0.5"
+                      step="1"
                       min="0"
                       className={`${INPUT_CLS} font-mono-num`}
                       value={form.low_stock_threshold}
-                      onChange={(e) => setForm({ ...form, low_stock_threshold: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, low_stock_threshold: e.target.value })
+                      }
                       required
                     />
                   </div>
@@ -343,21 +368,18 @@ function InventoryPage() {
               </>
             )}
           </div>
-          <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2 bg-zinc-50 dark:bg-zinc-900/40">
+
+          <div className="px-5 py-3.5 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+              className="dd-btn-outline h-8 px-3.5"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-            >
-              {submitting ? 'Saving...' : restockMode ? 'Confirm Restock' : 'Save Fabric'}
-            </button>
+            <LoadingButton type="submit" loading={submitting} className="dd-btn-primary h-8 px-4">
+              {restockMode ? 'Add Stock' : editingFabric ? 'Save Changes' : 'Add Fabric'}
+            </LoadingButton>
           </div>
         </form>
       </Modal>

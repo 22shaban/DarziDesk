@@ -33,14 +33,14 @@ function LoginPage() {
   return (
     <div className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
       <div className="w-full max-w-md border border-[#1F1F1F] bg-[#0A0A0A] text-[#FAFAFA] p-8">
-        <div className="flex flex-col items-center text-center mb-7 pb-5 border-b border-[#1F1F1F]">
-          <div className="text-[10px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#8E8E93] mb-2">
-            DARZIDESK // 02
+        <div className="flex flex-col items-center text-center mb-6 pb-5 border-b border-[#1F1F1F]">
+          <div className="text-[10px] font-mono-num font-semibold uppercase tracking-[0.2em] text-[#3b82f6] mb-1.5">
+            DARZIDESK ERP
           </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-[#FAFAFA]">
-            DarziDesk
+          <h1 className="text-[20px] font-semibold tracking-tight text-[#FAFAFA]">
+            Sign in to DarziDesk
           </h1>
-          <p className="text-xs text-[#8E8E93] mt-1">Tailor Shop Management System</p>
+          <p className="text-[12px] text-[#8E8E93] mt-1">Tailor Shop Operations &amp; Inventory</p>
         </div>
 
         {error && (

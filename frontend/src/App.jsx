@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { Toaster } from 'sonner'
 import { authStorage } from './api/client'
-import { ThemeProvider } from './context/ThemeContext'
+import { ThemeProvider, useTheme } from './context/ThemeContext'
 import AppLayout from './layouts/AppLayout'
 import CustomersPage from './pages/CustomersPage'
 import DashboardPage from './pages/DashboardPage'
@@ -20,9 +21,23 @@ function ProtectedRoute({ children }) {
   return children
 }
 
-function App() {
+function AppRoutes() {
+  const { theme } = useTheme()
   return (
-    <ThemeProvider>
+    <>
+      <Toaster
+        theme={theme}
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: 'var(--dd-popover)',
+            color: 'var(--dd-ink)',
+            border: '1px solid var(--dd-border-strong)',
+            borderRadius: '4px',
+            fontSize: '12.5px',
+          },
+        }}
+      />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route
@@ -44,6 +59,14 @@ function App() {
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AppRoutes />
     </ThemeProvider>
   )
 }

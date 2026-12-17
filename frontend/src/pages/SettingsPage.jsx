@@ -153,16 +153,18 @@ function SettingsPage() {
   ]
 
   return (
-    <div className="space-y-5">
-      <div className="pb-3 border-b border-[var(--dd-border)]">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dd-muted)] mb-1">
-          08 / Atelier Preferences
+    <div className="space-y-4">
+      <div className="pb-3 border-b border-[var(--dd-border)] flex items-center justify-between">
+        <div>
+          <h1 className="text-[15px] font-semibold tracking-tight">System Settings</h1>
+          <p className="text-[12px] text-[var(--dd-muted)]">
+            Store profile, account security, and SQLite backup &amp; restore
+          </p>
         </div>
-        <h1 className="font-display text-4xl font-bold tracking-tight">Settings</h1>
       </div>
 
       {/* Tabs */}
-      <div className="dd-surface p-2 inline-flex flex-wrap gap-1.5">
+      <div className="dd-surface p-1 inline-flex flex-wrap gap-1">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -172,10 +174,10 @@ function SettingsPage() {
               setStatusMsg('')
               setErrorMsg('')
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-[3px] text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-colors ${
               activeTab === id
-                ? 'bg-[var(--dd-ink)] text-[var(--dd-canvas)]'
-                : 'opacity-75 hover:opacity-100 hover:bg-[var(--dd-hover)]'
+                ? 'bg-[var(--dd-accent-soft)] text-[var(--dd-accent)] font-semibold'
+                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-hover)]'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
