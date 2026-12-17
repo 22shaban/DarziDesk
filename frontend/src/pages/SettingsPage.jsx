@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Database,
   Download,
   KeyRound,
+  Palette,
   Save,
   Upload,
   User,
 } from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
+import { useTheme } from '../context/ThemeContext'
 
 const INPUT_CLS =
   'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'
 
 function SettingsPage() {
+  const { theme, setTheme } = useTheme()
   const [activeTab, setActiveTab] = useState('profile')
   const [profile, setProfile] = useState({
     shop_name: "Royal Men's Tailor",
@@ -148,8 +152,30 @@ function SettingsPage() {
 
   const tabs = [
     { id: 'profile', label: 'Store Profile', icon: User },
+    { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'password', label: 'Change Password', icon: KeyRound },
     { id: 'backup', label: 'Backup & Restore', icon: Database },
+  ]
+
+  const themeCards = [
+    {
+      id: 'neo-brutal',
+      title: 'Neo-Brutalism',
+      desc: 'Warm cream canvas, crisp 1.5px outlines, and Butter Yellow tactile offsets.',
+      swatches: ['#FAF8F2', '#F6E266', '#F5B8A8', '#B5CBF9', '#18181B'],
+    },
+    {
+      id: 'stoqo',
+      title: 'Stoqo Clean',
+      desc: 'Airy warm stone surfaces, hairline borders, matte black pills, and violet charts.',
+      swatches: ['#F7F7F5', '#FFFFFF', '#141414', '#8B5CF6', '#FDE8B0'],
+    },
+    {
+      id: 'amoled',
+      title: 'AMOLED Dark',
+      desc: 'Pure #000000 canvas with sharp dark surfaces and high-contrast pastel accents.',
+      swatches: ['#000000', '#0E0E10', '#F6E266', '#D4B5F9', '#FAFAFA'],
+    },
   ]
 
   return (
@@ -174,10 +200,10 @@ function SettingsPage() {
               setStatusMsg('')
               setErrorMsg('')
             }}
-            className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+            className={`h-7 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
               activeTab === id
-                ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
-                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--dd-tint)]'
+                ? 'dd-nav-active'
+                : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -199,6 +225,51 @@ function SettingsPage() {
       )}
 
       <div className="dd-surface p-6">
+        {activeTab === 'appearance' && (
+          <div className="space-y-4 max-w-3xl">
+            <div>
+              <h2 className="text-[14px] font-bold">Workspace Theme</h2>
+              <p className="text-[12px] text-[var(--dd-muted)] mt-0.5">
+                Switch seamlessly between Neo-Brutalism, Stoqo Clean, and AMOLED Dark.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {themeCards.map((card) => {
+                const selected = theme === card.id
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => setTheme(card.id)}
+                    className={`p-4 rounded-[14px] border text-left flex flex-col justify-between gap-3 transition-all ${
+                      selected
+                        ? 'dd-nav-active'
+                        : 'border-[var(--dd-border)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]'
+                    }`}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13.5px] font-extrabold">{card.title}</span>
+                        {selected && <Check className="w-4 h-4 shrink-0" />}
+                      </div>
+                      <p className="text-[11.5px] opacity-80 leading-snug">{card.desc}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      {card.swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          className="w-5 h-5 rounded-full border border-[#18181B]/40"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'profile' && (
           <form onSubmit={handleSaveProfile} className="grid grid-cols-2 gap-4 max-w-2xl">
             <div>

@@ -26,7 +26,7 @@ function AppRoutes() {
   return (
     <>
       <Toaster
-        theme={theme}
+        theme={theme === 'amoled' ? 'dark' : 'light'}
         position="bottom-right"
         toastOptions={{
           style: {

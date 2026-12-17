@@ -3,11 +3,17 @@
 > **Purpose:** Document the **Stoqo-Structured Soft Neo-Brutalist** atelier workspace architecture in DarziDesk 2.0.
 > **Owner:** `ui-ux-designer`
 
-## 1. Visual Direction & Tokens
+## 1. Visual Direction & 3-Theme System (`<html data-theme="...">`)
 
-- **Style & Tone:** Soft Neo-Brutalist / Tactile Pastel workspace — Warm Cream canvas (`#FAF8F2`), Pure White cards (`#FFFFFF`), Warm Tint secondary surfaces (`#F4F1EA`), crisp `1.5px solid #18181B` borders, `14px`–`16px` card radius, `10px` button/input radius, and tactile `2px 2px 0px #18181B` offset shadows on active nav pills, primary buttons, and spotlight cards.
-- **Dark Mode (AMOLED Toggle):** `#000000` canvas, `#0E0E10` cards, `1.5px solid #2E2E34` borders, keeping `#18181B` ink on pastel badges and buttons.
-- **Signature Pastels:** Butter Yellow (`#F6E266`), Coral (`#F5B8A8`), Periwinkle (`#B5CBF9`), Lavender (`#D4B5F9`), Mint (`#B7E4C7`).
+Users can switch seamlessly at any time via the **TopBar Theme Switcher** or **Settings → Appearance** (persisted in `localStorage` under `darzidesk_theme_v4`):
+
+1. **`neo-brutal` (Default — Soft Neo-Brutalist / Tactile Pastel):**
+   - Warm Cream canvas (`#FAF8F2`), Pure White cards (`#FFFFFF`), Warm Tint (`#F4F1EA`), `1.5px solid #18181B` borders, `2px 2px 0px #18181B` tactile offset shadows, Butter Yellow (`#F6E266`) active nav & primary CTAs, and pastel fills (`#F5B8A8`, `#B5CBF9`, `#D4B5F9`, `#B7E4C7`).
+2. **`stoqo` (Clean Minimalist Retail/Atelier):**
+   - Soft warm stone canvas (`#F7F7F5`), `#FFFFFF` cards, `#F5F5F3` sidebar, `1px solid #EAEAE6` hairlines, whisper-soft card shadow (`0 1px 2px rgba(0,0,0,0.03)`), matte black (`#141414`) pill-shaped (`9999px`) primary buttons, `#EBEBE8` active nav pill, Violet (`#8B5CF6` / `#9333EA`) charts & progress bars, warm sunlit amber gradient `Atelier Insight` card, and borderless translucent status pills.
+3. **`amoled` (True AMOLED Dark Mode):**
+   - Pure `#000000` canvas, `#0E0E10` cards, `1.5px solid #27272A` borders, `#FAFAFA` ink, and high-contrast pastel accents.
+
 - **Typography:** `Plus Jakarta Sans` (`500`–`800`) + `JetBrains Mono` (`tabular-nums`) for Order IDs, `₹` amounts, stock meters, measurements, and dates.
 
 ## 2. Shell & Page Architecture

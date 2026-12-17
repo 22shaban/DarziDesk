@@ -40,19 +40,36 @@ export function Sidebar({
   return (
     <aside
       aria-label="Workspace Navigation"
-      className="no-print w-[230px] shrink-0 h-screen sticky top-0 flex flex-col border-r-[1.5px] border-[var(--dd-border)] bg-[var(--dd-canvas)]"
+      style={{
+        backgroundColor: 'var(--bg-sidebar)',
+        borderRight: 'var(--border-width) solid var(--border-color)',
+      }}
+      className="no-print w-[230px] shrink-0 h-screen sticky top-0 flex flex-col"
     >
       {/* Top Brand + Shop Switcher Card */}
-      <div className="p-3.5 space-y-2.5 border-b-[1.5px] border-[var(--dd-border-soft)] shrink-0">
+      <div className="p-3.5 space-y-2.5 border-b border-[var(--dd-border-soft)] shrink-0">
         <div className="flex items-center gap-2.5 px-1">
-          <span className="w-7 h-7 rounded-[9px] bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B] flex items-center justify-center shrink-0">
+          <span
+            style={{
+              backgroundColor: 'var(--btn-primary-bg)',
+              color: 'var(--btn-primary-text)',
+              border: 'var(--border-width) solid var(--btn-primary-border)',
+            }}
+            className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0"
+          >
             <TailorMark />
           </span>
           <span className="text-[16px] font-extrabold tracking-tight">DarziDesk</span>
         </div>
 
-        <div className="px-3 py-2 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-surface)] flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-[8px] bg-[var(--dd-periwinkle)] text-[#18181B] border-[1.25px] border-[#18181B] flex items-center justify-center shrink-0">
+        <div
+          style={{ border: 'var(--border-width) solid var(--border-color)' }}
+          className="px-3 py-2 rounded-[12px] bg-[var(--bg-surface)] flex items-center gap-2.5"
+        >
+          <div
+            style={{ border: 'var(--badge-border)' }}
+            className="w-7 h-7 rounded-[8px] bg-[var(--dd-periwinkle)] text-[#18181B] flex items-center justify-center shrink-0"
+          >
             <Store className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -82,8 +99,8 @@ export function Sidebar({
                     className={({ isActive }) =>
                       `h-9 px-2.5 rounded-[10px] flex items-center justify-between gap-2 text-[12.5px] transition-all ${
                         isActive
-                          ? 'bg-[var(--dd-butter)] text-[#18181B] font-bold border-[1.5px] border-[#18181B] shadow-[2px_2px_0px_#18181B] dark:shadow-[2px_2px_0px_#FAFAFA]'
-                          : 'font-semibold text-[var(--dd-muted)] border-[1.5px] border-transparent hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
+                          ? 'dd-nav-active'
+                          : 'font-semibold text-[var(--dd-muted)] border border-transparent hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
                       }`
                     }
                   >
@@ -105,10 +122,13 @@ export function Sidebar({
       </nav>
 
       {/* Bottom Footer: SQLite Status Card + Owner Profile Row */}
-      <div className="p-3 border-t-[1.5px] border-[var(--dd-border-soft)] space-y-2.5 shrink-0">
-        <div className="px-3 py-2 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)]">
+      <div className="p-3 border-t border-[var(--dd-border-soft)] space-y-2.5 shrink-0">
+        <div
+          style={{ border: 'var(--border-width) solid var(--border-color)' }}
+          className="px-3 py-2 rounded-[12px] bg-[var(--bg-subtle)]"
+        >
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 border border-[#18181B]" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span>Local DB Ready</span>
           </div>
           <div className="font-mono-num text-[10px] text-[var(--dd-muted)] mt-0.5">
@@ -118,7 +138,10 @@ export function Sidebar({
 
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-full border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] font-extrabold text-[11px] flex items-center justify-center shrink-0">
+            <div
+              style={{ border: 'var(--badge-border)' }}
+              className="w-8 h-8 rounded-full bg-[var(--dd-coral)] text-[#18181B] font-extrabold text-[11px] flex items-center justify-center shrink-0"
+            >
               {getInitials(ownerName)}
             </div>
             <div className="min-w-0">

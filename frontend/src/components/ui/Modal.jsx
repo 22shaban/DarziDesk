@@ -33,9 +33,9 @@ export function Modal({ open, onClose, title, subtitle, children, width = 'max-w
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className={`relative z-10 w-full ${width} max-h-[90vh] flex flex-col rounded-[16px] border-[1.5px] border-[var(--dd-border-strong)] bg-[var(--dd-surface)] text-[var(--dd-ink)] shadow-[4px_4px_0px_#18181B] dark:shadow-[4px_4px_0px_#FAFAFA] overflow-hidden`}
+            className={`relative z-10 w-full ${width} max-h-[90vh] flex flex-col dd-modal-card overflow-hidden`}
           >
-            <div className="flex items-start justify-between px-5 py-4 border-b-[1.5px] border-[var(--dd-border)] shrink-0">
+            <div className="flex items-start justify-between px-5 py-4 border-b border-[var(--dd-border)] shrink-0">
               <div>
                 <h2 className="text-[16px] font-extrabold tracking-tight">{title}</h2>
                 {subtitle && (

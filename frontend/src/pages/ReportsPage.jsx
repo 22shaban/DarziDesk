@@ -300,9 +300,9 @@ function ReportsPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setChartMetric(t.id)}
-                  className={`h-6.5 px-2.5 rounded-[8px] text-[11px] font-bold transition-colors ${
+                  className={`h-6.5 px-2.5 rounded-[var(--radius-btn)] text-[11px] font-bold transition-colors ${
                     chartMetric === t.id
-                      ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                      ? 'dd-nav-active'
                       : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                   }`}
                 >
@@ -346,8 +346,8 @@ function ReportsPage() {
                 />
                 <Bar
                   dataKey={chartMetric}
-                  fill="#B5CBF9"
-                  stroke="#18181B"
+                  fill="var(--chart-bar)"
+                  stroke="var(--chart-bar-stroke)"
                   strokeWidth={1.25}
                   radius={[6, 6, 0, 0]}
                   barSize={28}
@@ -355,9 +355,9 @@ function ReportsPage() {
                 <Line
                   type="monotone"
                   dataKey={chartMetric}
-                  stroke="#18181B"
+                  stroke="var(--chart-line)"
                   strokeWidth={2}
-                  dot={{ r: 3.5, fill: '#F6E266', stroke: '#18181B', strokeWidth: 1.5 }}
+                  dot={{ r: 3.5, fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-line)', strokeWidth: 1.5 }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -384,10 +384,10 @@ function ReportsPage() {
                       <span className="text-[var(--dd-muted)] font-semibold">({g.pct}%)</span>
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
+                  <div className="h-2.5 w-full rounded-full border border-[var(--dd-border)] bg-[var(--bg-subtle)] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--dd-lavender)] border-r border-[#18181B] rounded-full"
-                      style={{ width: `${Math.max(6, g.pct)}%` }}
+                      className="h-full rounded-full"
+                      style={{ width: `${Math.max(6, g.pct)}%`, backgroundColor: 'var(--progress-fill)' }}
                     />
                   </div>
                 </div>

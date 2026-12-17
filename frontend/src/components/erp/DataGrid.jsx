@@ -100,7 +100,7 @@ export function DataGrid({
   return (
     <div className="dd-surface flex flex-col overflow-hidden">
       {/* Toolbar */}
-      <div className="px-3.5 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--dd-surface)]">
+      <div className="px-3.5 py-2.5 border-b border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-surface)]">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
           <div className="relative w-64 max-w-full">
             <Search className="w-3.5 h-3.5 text-[var(--dd-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -167,7 +167,7 @@ export function DataGrid({
 
       {/* Contextual Bulk Action Bar */}
       {enableRowSelection && selectedRows.length > 0 && bulkActions && (
-        <div className="px-3.5 py-2 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-between gap-3">
+        <div className="px-3.5 py-2 border-b border-[var(--dd-border)] bg-[var(--bg-subtle)] text-[var(--dd-ink)] flex items-center justify-between gap-3">
           <span className="text-[12px] font-bold font-mono-num">
             {selectedRows.length} selected
           </span>
@@ -192,7 +192,7 @@ export function DataGrid({
       ) : (
         <div className="overflow-x-auto max-h-[calc(100vh-210px)]">
           <table className="w-full border-collapse text-left">
-            <thead className="sticky top-0 z-10 bg-[var(--dd-tint)] border-b-[1.5px] border-[var(--dd-border)]">
+            <thead className="sticky top-0 z-10 bg-[var(--bg-subtle)] border-b border-[var(--dd-border)]">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id} className="h-9">
                   {headerGroup.headers.map((header) => {
@@ -253,8 +253,8 @@ export function DataGrid({
                       onRowClick ? 'cursor-pointer' : ''
                     } ${
                       isSelected
-                        ? 'bg-[var(--dd-butter)]/35'
-                        : 'hover:bg-[var(--dd-tint)]'
+                        ? 'bg-[var(--bg-subtle)]'
+                        : 'hover:bg-[var(--bg-subtle)]/60'
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (

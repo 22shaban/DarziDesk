@@ -213,13 +213,27 @@ function DashboardPage() {
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`h-7 px-2.5 rounded-[8px] text-[11.5px] font-bold inline-flex items-center gap-1 transition-colors ${
+                style={
                   range === r
-                    ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                    ? {
+                        backgroundColor: 'var(--btn-primary-bg)',
+                        color: 'var(--btn-primary-text)',
+                        border: 'var(--border-width) solid var(--btn-primary-border)',
+                      }
+                    : undefined
+                }
+                className={`h-7 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1 transition-colors ${
+                  range === r
+                    ? ''
                     : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                 }`}
               >
-                {range === r && <span className="w-1.5 h-1.5 rounded-full bg-[#18181B]" />}
+                {range === r && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: 'var(--btn-primary-text)' }}
+                  />
+                )}
                 <span>{r}</span>
               </button>
             ))}
@@ -253,7 +267,10 @@ function DashboardPage() {
         <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Gross Revenue</span>
-            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-center shrink-0">
+            <span
+              style={{ border: 'var(--badge-border)' }}
+              className="w-8 h-8 rounded-[10px] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-center shrink-0"
+            >
               <IndianRupee className="w-4 h-4" />
             </span>
           </div>
@@ -271,7 +288,10 @@ function DashboardPage() {
         <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Active Orders</span>
-            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] flex items-center justify-center shrink-0">
+            <span
+              style={{ border: 'var(--badge-border)' }}
+              className="w-8 h-8 rounded-[10px] bg-[var(--dd-periwinkle)] text-[#18181B] flex items-center justify-center shrink-0"
+            >
               <ClipboardList className="w-4 h-4" />
             </span>
           </div>
@@ -288,7 +308,10 @@ function DashboardPage() {
         <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Inventory Value</span>
-            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] flex items-center justify-center shrink-0">
+            <span
+              style={{ border: 'var(--badge-border)' }}
+              className="w-8 h-8 rounded-[10px] bg-[var(--dd-lavender)] text-[#18181B] flex items-center justify-center shrink-0"
+            >
               <Layers className="w-4 h-4" />
             </span>
           </div>
@@ -305,7 +328,10 @@ function DashboardPage() {
         <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
           <div className="flex items-start justify-between gap-2">
             <span className="text-[12px] font-bold text-[var(--dd-muted)]">Low Stock Fabrics</span>
-            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-center shrink-0">
+            <span
+              style={{ border: 'var(--badge-border)' }}
+              className="w-8 h-8 rounded-[10px] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-center shrink-0"
+            >
               <AlertTriangle className="w-4 h-4" />
             </span>
           </div>
@@ -333,7 +359,14 @@ function DashboardPage() {
                   <span className="font-mono-num text-[22px] font-extrabold">
                     {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] text-[10.5px] font-bold">
+                  <span
+                    style={{
+                      backgroundColor: 'var(--badge-mint-bg)',
+                      color: 'var(--badge-mint-text)',
+                      border: 'var(--badge-border)',
+                    }}
+                    className="px-2 py-0.5 rounded-full text-[10.5px] font-bold"
+                  >
                     +{chartData.length} mo
                   </span>
                 </div>
@@ -378,8 +411,8 @@ function DashboardPage() {
                   />
                   <Bar
                     dataKey="revenue"
-                    fill="#D4B5F9"
-                    stroke="#18181B"
+                    fill="var(--chart-bar)"
+                    stroke="var(--chart-bar-stroke)"
                     strokeWidth={1.25}
                     radius={[6, 6, 0, 0]}
                     barSize={28}
@@ -387,9 +420,9 @@ function DashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="revenue"
-                    stroke="#18181B"
+                    stroke="var(--chart-line)"
                     strokeWidth={2}
-                    dot={{ r: 3.5, fill: '#F6E266', stroke: '#18181B', strokeWidth: 1.5 }}
+                    dot={{ r: 3.5, fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-line)', strokeWidth: 1.5 }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -476,9 +509,12 @@ function DashboardPage() {
 
         {/* Right Column */}
         <aside className="space-y-4">
-          {/* Live Atelier Insight Card (Butter Yellow + 3px offset) */}
-          <section className="dd-spotlight bg-[var(--dd-butter)] text-[#18181B] p-4 space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white text-[10.5px] font-bold">
+          {/* Live Atelier Insight Card */}
+          <section className="dd-spotlight p-4 space-y-2.5">
+            <span
+              style={{ border: 'var(--badge-border)' }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#18181B] text-[10.5px] font-bold"
+            >
               <Sparkles className="w-3 h-3" />
               <span>Atelier Insight · Live</span>
             </span>
@@ -486,7 +522,8 @@ function DashboardPage() {
             <div className="flex items-center gap-2 pt-0.5">
               <Link
                 to="/orders"
-                className="h-7 px-2.5 rounded-[8px] border-[1.5px] border-[#18181B] bg-white text-[11px] font-bold inline-flex items-center gap-1"
+                style={{ border: 'var(--badge-border)' }}
+                className="h-7 px-2.5 rounded-[var(--radius-btn)] bg-white text-[#18181B] text-[11px] font-bold inline-flex items-center gap-1"
               >
                 <span>Open Queue</span>
                 <ArrowRight className="w-3 h-3" />
@@ -496,9 +533,16 @@ function DashboardPage() {
 
           {/* Needs Attention Card */}
           <section className="dd-surface overflow-hidden">
-            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
+            <div className="px-4 py-2.5 border-b border-[var(--dd-border)] flex items-center justify-between">
               <span className="text-[13px] font-bold">Needs attention</span>
-              <span className="font-mono-num text-[10.5px] font-bold px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B]">
+              <span
+                style={{
+                  backgroundColor: 'var(--badge-coral-bg)',
+                  color: 'var(--badge-coral-text)',
+                  border: 'var(--badge-border)',
+                }}
+                className="font-mono-num text-[10.5px] font-bold px-2 py-0.5 rounded-full"
+              >
                 {attentionCount} open
               </span>
             </div>
@@ -583,10 +627,10 @@ function DashboardPage() {
                     </span>
                     <span className="font-mono-num font-bold">{item.count}</span>
                   </div>
-                  <div className="h-2 w-full rounded-full border border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
+                  <div className="h-2 w-full rounded-full border border-[var(--dd-border)] bg-[var(--bg-subtle)] overflow-hidden">
                     <div
-                      className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full"
-                      style={{ width: `${item.pct}%` }}
+                      className="h-full rounded-full"
+                      style={{ width: `${item.pct}%`, backgroundColor: 'var(--progress-fill)' }}
                     />
                   </div>
                 </div>

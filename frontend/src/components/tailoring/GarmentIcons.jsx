@@ -136,7 +136,8 @@ export function GarmentChip({ type, className = '' }) {
   const bg = GARMENT_PASTEL[type] || 'bg-[#F4F1EA]'
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[8px] border-[1.25px] border-[#18181B] text-[#18181B] text-[11px] font-bold whitespace-nowrap ${bg} ${className}`}
+      style={{ border: 'var(--badge-border)' }}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[8px] text-[#18181B] text-[11px] font-bold whitespace-nowrap ${bg} ${className}`}
     >
       <GarmentIcon type={type} className="w-3.5 h-3.5 shrink-0" />
       <span>{type}</span>

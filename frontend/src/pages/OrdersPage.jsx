@@ -471,10 +471,10 @@ function OrdersPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`h-7.5 px-2.5 rounded-[10px] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+              className={`h-7.5 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
                 active
-                  ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
-                  : 'bg-[var(--dd-surface)] text-[var(--dd-muted)] border-[1.5px] border-[var(--dd-border)] hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
+                  ? 'dd-nav-active'
+                  : 'bg-[var(--bg-surface)] text-[var(--dd-muted)] border border-[var(--dd-border)] hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
               }`}
             >
               <span>{st}</span>
@@ -567,9 +567,12 @@ function OrdersPage() {
                 <div className="flex flex-col items-end gap-1.5">
                   <StatusBadge status={selectedOrder.status} />
                   <span
-                    className={`px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] text-[#18181B] font-mono-num text-[10px] font-bold ${
-                      selectedBalance > 0 ? 'bg-[var(--dd-coral)]' : 'bg-[var(--dd-mint)]'
-                    }`}
+                    style={{
+                      backgroundColor: selectedBalance > 0 ? 'var(--badge-coral-bg)' : 'var(--badge-mint-bg)',
+                      color: selectedBalance > 0 ? 'var(--badge-coral-text)' : 'var(--badge-mint-text)',
+                      border: 'var(--badge-border)',
+                    }}
+                    className="px-2 py-0.5 rounded-full font-mono-num text-[10px] font-bold"
                   >
                     {selectedBalance > 0 ? `${formatCurrency(selectedBalance)} Due` : 'Paid'}
                   </span>
