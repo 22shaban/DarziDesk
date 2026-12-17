@@ -1,6 +1,6 @@
 from flask import Blueprint
 
-from models import Fabric, db
+from models import Fabric, Order, OrderItem, db
 from utils.response import (
     error_response,
     get_json_data,
@@ -105,6 +105,17 @@ def delete_fabric(fabric_id: int):
     fabric = db.session.get(Fabric, fabric_id)
     if not fabric:
         return error_response("Fabric not found.", 404)
+
+    active_item = (
+        OrderItem.query.join(Order)
+        .filter(OrderItem.fabric_id == fabric_id, Order.status != "Delivered")
+        .first()
+    )
+    active_legacy = Order.query.filter(
+        Order.fabric_id == fabric_id, Order.status != "Delivered"
+    ).first()
+    if active_item or active_legacy:
+        return error_response("Cannot delete fabric referenced by active orders.", 409)
 
     name = fabric.name
     db.session.delete(fabric)

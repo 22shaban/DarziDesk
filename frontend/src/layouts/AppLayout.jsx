@@ -69,6 +69,7 @@ function AppLayout() {
       }
 
       const tag = e.target?.tagName
+      const hasOpenDialog = Boolean(document.querySelector('[role="dialog"]'))
       if (
         tag === 'INPUT' ||
         tag === 'TEXTAREA' ||
@@ -77,21 +78,26 @@ function AppLayout() {
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
-        cmdOpen
+        cmdOpen ||
+        (hasOpenDialog && e.key !== '?')
       ) {
-        return
-      }
-
-      const match = ALL_NAV_MODULES.find((item) => item.shortcut === e.key)
-      if (match) {
-        e.preventDefault()
-        navigate(match.to)
         return
       }
 
       if (e.key === '?') {
         e.preventDefault()
-        setShortcutsOpen((prev) => !prev)
+        if (!hasOpenDialog || shortcutsOpen) {
+          setShortcutsOpen((prev) => !prev)
+        }
+        return
+      }
+
+      if (shortcutsOpen) return
+
+      const match = ALL_NAV_MODULES.find((item) => item.shortcut === e.key)
+      if (match) {
+        e.preventDefault()
+        navigate(match.to)
         return
       }
 
@@ -103,7 +109,7 @@ function AppLayout() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [navigate, cmdOpen])
+  }, [navigate, cmdOpen, shortcutsOpen])
 
   const handleLogout = () => {
     authStorage.clearAuth()

@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingButton } from '../components/erp/States'
 import { GarmentChip } from '../components/tailoring/GarmentIcons'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from '../context/useTheme'
 import { formatCurrency } from '../constants/tailoring'
 
 const INITIAL_FORM = {

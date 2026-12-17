@@ -29,7 +29,7 @@ import apiClient from '../api/client'
 import { ErrorState, TableSkeleton } from '../components/erp/States'
 import { GarmentIcon } from '../components/tailoring/GarmentIcons'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from '../context/useTheme'
 import { buildReadyWhatsAppUrl, formatCurrency } from '../constants/tailoring'
 
 function getGreeting() {

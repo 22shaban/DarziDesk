@@ -27,6 +27,8 @@ orders_blueprint = Blueprint("orders", __name__, url_prefix="/orders")
 def _generate_order_number() -> str:
     last_order = Order.query.order_by(Order.id.desc()).first()
     next_num = (last_order.id + 101) if last_order else 101
+    while Order.query.filter_by(order_number=f"ORD-{next_num}").first():
+        next_num += 1
     return f"ORD-{next_num}"
 
 
@@ -409,7 +411,8 @@ def delete_order(order_id: int):
     if not order:
         return error_response("Order not found.", 404)
 
-    _restore_order_stock(order)
+    if order.status != "Delivered":
+        _restore_order_stock(order)
 
     order_number = order.order_number
     db.session.delete(order)

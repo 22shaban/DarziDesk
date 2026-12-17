@@ -19,7 +19,7 @@ import { GarmentChip, GarmentIcon } from '../components/tailoring/GarmentIcons'
 import { StylePicker, StyleSpecBadges } from '../components/tailoring/StylePicker'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from '../context/useTheme'
 import {
   FABRIC_SOURCES,
   GARMENT_TYPES,
@@ -233,7 +233,15 @@ function OrdersPage() {
     const onArrowKey = (e) => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
       const tag = e.target?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || modalOpen) return
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        modalOpen ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return
+      }
       if (filteredOrders.length === 0) return
 
       e.preventDefault()

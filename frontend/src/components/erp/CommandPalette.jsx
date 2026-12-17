@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import apiClient from '../../api/client'
-import { useTheme } from '../../context/ThemeContext'
+import { useTheme } from '../../context/useTheme'
 import { ALL_NAV_MODULES } from '../../constants/navigation'
 
 export function CommandPalette({ open, onOpenChange }) {

@@ -14,10 +14,11 @@ if BACKEND_DIR not in sys.path:
 
 # Ensure SQLite DB is stored in a writable local directory even when bundled as an .exe
 if getattr(sys, "frozen", False):
-    exe_dir = os.path.dirname(sys.executable)
+    data_dir = os.path.join(os.path.dirname(sys.executable), "data")
+    os.makedirs(data_dir, exist_ok=True)
     os.environ.setdefault(
         "SQLALCHEMY_DATABASE_URI",
-        f"sqlite:///{os.path.join(exe_dir, 'darzidesk.db').replace(os.sep, '/')}",
+        f"sqlite:///{os.path.join(data_dir, 'darzidesk.db').replace(os.sep, '/')}",
     )
 
 from app import create_app  # noqa: E402

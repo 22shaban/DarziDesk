@@ -12,7 +12,7 @@ import {
   User,
 } from 'lucide-react'
 import apiClient, { authStorage } from '../api/client'
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from '../context/useTheme'
 
 const INPUT_CLS =
   'w-full h-9 px-3 rounded-lg border border-[var(--dd-border)] bg-[var(--dd-canvas)] text-xs text-[var(--dd-ink)] focus:border-[var(--dd-border-strong)] outline-none transition-colors'

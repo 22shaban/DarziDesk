@@ -19,6 +19,7 @@ from models import (
     StoreProfile,
     db,
 )
+from models.migrations import ensure_schema_migrations
 from utils.response import error_response, log_activity
 
 
@@ -259,6 +260,7 @@ def restore_database():
         db.session.remove()
         db.engine.dispose()
         shutil.copyfile(tmp_path, db_path)
+        ensure_schema_migrations(db)
 
         log_activity("Database restored from backup", "settings")
         db.session.commit()

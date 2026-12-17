@@ -1,10 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-
-export const THEME_OPTIONS = [
-  { id: 'neo-brutal', label: 'Neo-Brutal', fullName: 'Neo-Brutalism' },
-  { id: 'stoqo', label: 'Stoqo', fullName: 'Stoqo Clean' },
-  { id: 'amoled', label: 'AMOLED', fullName: 'AMOLED Dark' },
-]
+import { useEffect, useState } from 'react'
+import { ThemeContext } from './useTheme'
 
 const VALID_THEMES = new Set(['neo-brutal', 'stoqo', 'amoled'])
 
@@ -13,12 +8,6 @@ function normalizeTheme(raw) {
   if (raw === 'light') return 'neo-brutal'
   return VALID_THEMES.has(raw) ? raw : 'neo-brutal'
 }
-
-const ThemeContext = createContext({
-  theme: 'neo-brutal',
-  setTheme: () => {},
-  cycleTheme: () => {},
-})
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
@@ -54,8 +43,4 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   )
-}
-
-export function useTheme() {
-  return useContext(ThemeContext)
 }

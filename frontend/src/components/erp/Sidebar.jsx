@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { LogOut, Store } from 'lucide-react'
 import { SIDEBAR_GROUPS } from '../../constants/navigation'
-import { useTheme } from '../../context/ThemeContext'
+import { useTheme } from '../../context/useTheme'
 
 function TailorMark() {
   return (

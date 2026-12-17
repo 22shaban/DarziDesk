@@ -1,5 +1,6 @@
 import os
 import secrets
+import sys
 
 from dotenv import load_dotenv
 
@@ -7,8 +8,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DEFAULT_DB_PATH = os.path.join(BACKEND_DIR, "darzidesk.db").replace("\\", "/")
-SECRET_KEY_FILE = os.path.join(BACKEND_DIR, ".secret_key")
+if getattr(sys, "frozen", False):
+    DATA_DIR = os.path.join(os.path.dirname(sys.executable), "data")
+    os.makedirs(DATA_DIR, exist_ok=True)
+else:
+    DATA_DIR = BACKEND_DIR
+
+DEFAULT_DB_PATH = os.path.join(DATA_DIR, "darzidesk.db").replace("\\", "/")
+SECRET_KEY_FILE = os.path.join(DATA_DIR, ".secret_key")
 
 
 def _load_or_create_secret_key() -> str:

@@ -14,7 +14,8 @@ def error_response(message: str, status_code: int = 400):
 
 
 def get_json_data() -> dict:
-    return request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 
 def log_activity(message: str, activity_type: str = "info") -> ActivityLog:

@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from models import Customer, db
+from models import Customer, Order, db
 from utils.response import error_response, get_json_data, log_activity
 
 
@@ -78,6 +78,9 @@ def delete_customer(customer_id: int):
     customer = db.session.get(Customer, customer_id)
     if not customer:
         return error_response("Customer not found.", 404)
+
+    if Order.query.filter_by(customer_id=customer_id).first():
+        return error_response("Cannot delete customer with existing orders.", 409)
 
     name = customer.name
     db.session.delete(customer)

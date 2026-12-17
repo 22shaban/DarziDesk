@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Check, ChevronDown, Keyboard, Palette, Plus, Search } from 'lucide-react'
-import { THEME_OPTIONS, useTheme } from '../../context/ThemeContext'
+import { THEME_OPTIONS, useTheme } from '../../context/useTheme'
 
 const AVATAR_COLORS = ['bg-[#B5CBF9]', 'bg-[#F5B8A8]', 'bg-[#D4B5F9]', 'bg-[#B7E4C7]']
 
