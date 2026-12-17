@@ -2,29 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import apiClient, { authStorage } from '../api/client'
 import { CommandPalette } from '../components/erp/CommandPalette'
-import { ModuleRail, NAV_GROUPS } from '../components/erp/ModuleRail'
 import { TopBar } from '../components/erp/TopBar'
-
-const ALL_SHORTCUTS = NAV_GROUPS.flatMap((g) => g.items)
+import { ALL_NAV_MODULES } from '../constants/navigation'
 
 function AppLayout() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [collapsed, setCollapsed] = useState(() => {
-    return localStorage.getItem('darzidesk_rail_collapsed') === '1'
-  })
   const [shopName, setShopName] = useState("Royal Men's Tailor")
   const [notifications, setNotifications] = useState([])
   const [cmdOpen, setCmdOpen] = useState(false)
-
-  const toggleCollapse = () => {
-    setCollapsed((prev) => {
-      const next = !prev
-      localStorage.setItem('darzidesk_rail_collapsed', next ? '1' : '0')
-      return next
-    })
-  }
 
   const refreshNotifications = useCallback(() => {
     apiClient
@@ -81,7 +68,7 @@ function AppLayout() {
         return
       }
 
-      const match = ALL_SHORTCUTS.find((item) => item.shortcut === e.key)
+      const match = ALL_NAV_MODULES.find((item) => item.shortcut === e.key)
       if (match) {
         e.preventDefault()
         navigate(match.to)
@@ -104,25 +91,26 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[var(--dd-canvas)] text-[var(--dd-ink)]">
-      <ModuleRail
-        collapsed={collapsed}
-        onToggleCollapse={toggleCollapse}
+    <div className="min-h-screen flex flex-col bg-[var(--dd-canvas)] text-[var(--dd-ink)]">
+      <TopBar
         shopName={shopName}
         onLogout={handleLogout}
+        onOpenCmd={() => setCmdOpen(true)}
+        notifications={notifications}
+        onRefreshNotifications={refreshNotifications}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar
-          onOpenCmd={() => setCmdOpen(true)}
-          notifications={notifications}
-          onRefreshNotifications={refreshNotifications}
-        />
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-8 py-6">
+        <Outlet />
+      </main>
 
-        <main className="flex-1 w-full px-5 py-4">
-          <Outlet />
-        </main>
-      </div>
+      <footer className="no-print py-3.5 px-8 border-t-[1.5px] border-[var(--dd-border-soft)] max-w-[1440px] w-full mx-auto flex items-center justify-between text-[10.5px] font-mono-num uppercase tracking-[0.12em] text-[var(--dd-muted)]">
+        <span>DarziDesk // 02</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          SQLite · Local Workspace
+        </span>
+      </footer>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
     </div>

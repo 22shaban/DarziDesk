@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import apiClient from '../../api/client'
 import { useTheme } from '../../context/ThemeContext'
-import { NAV_GROUPS } from './ModuleRail'
+import { ALL_NAV_MODULES } from '../../constants/navigation'
 
 export function CommandPalette({ open, onOpenChange }) {
   const navigate = useNavigate()
@@ -203,31 +203,26 @@ export function CommandPalette({ open, onOpenChange }) {
             heading="Go to Module"
             className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.1em] [&_[cmdk-group-heading]]:text-[var(--dd-muted)]"
           >
-            {NAV_GROUPS.flatMap((g) =>
-              g.items.map((item) => {
-                const Icon = item.icon
-                return (
-                  <Command.Item
-                    key={item.to}
-                    value={`${g.section} ${item.label} ${item.to}`}
-                    onSelect={() => runAction(() => navigate(item.to))}
-                    className="px-3 py-1.5 rounded-[10px] text-[12.5px] font-semibold flex items-center justify-between cursor-pointer aria-selected:bg-[var(--dd-butter)] aria-selected:text-[#18181B]"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span>{item.label}</span>
-                      <span className="text-[10px] uppercase tracking-wider opacity-60">
-                        {g.section}
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num opacity-70">
-                      <span>{item.shortcut}</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </Command.Item>
-                )
-              })
-            )}
+            {ALL_NAV_MODULES.map((item) => {
+              const Icon = item.icon
+              return (
+                <Command.Item
+                  key={item.to}
+                  value={`${item.shortLabel || item.label} ${item.to}`}
+                  onSelect={() => runAction(() => navigate(item.to))}
+                  className="px-3 py-1.5 rounded-[10px] text-[12.5px] font-semibold flex items-center justify-between cursor-pointer aria-selected:bg-[var(--dd-butter)] aria-selected:text-[#18181B]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.shortLabel || item.label}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num opacity-70">
+                    <span>{item.shortcut}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                </Command.Item>
+              )
+            })}
           </Command.Group>
         </Command.List>
 

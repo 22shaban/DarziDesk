@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { toast } from 'sonner'
 import {
   ArrowRight,
   ChevronRight,
   ExternalLink,
-  Layers,
   MessageCircle,
   Plus,
   RefreshCw,
@@ -57,29 +57,26 @@ function DashboardPage() {
   const navigate = useNavigate()
   const [summary, setSummary] = useState(null)
   const [orders, setOrders] = useState([])
-  const [fabrics, setFabrics] = useState([])
   const [shopName, setShopName] = useState("Royal Men's Tailor")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeTab, setActiveTab] = useState('due') // 'due' | 'production' | 'recent'
+  const [activeTab, setActiveTab] = useState('recent') // 'recent' | 'production' | 'due'
   const [advancingId, setAdvancingId] = useState(null)
   const [quickOrder, setQuickOrder] = useState(null)
 
   const loadDashboard = useCallback(async () => {
     setError('')
     try {
-      const [sumRes, ordRes, fabRes, profRes] = await Promise.all([
+      const [sumRes, ordRes, profRes] = await Promise.all([
         apiClient.get('/dashboard/summary'),
         apiClient.get('/orders'),
-        apiClient.get('/fabrics'),
         apiClient.get('/store-profile'),
       ])
       setSummary(sumRes.data)
       setOrders(Array.isArray(ordRes.data) ? ordRes.data : ordRes.data?.orders || [])
-      setFabrics(Array.isArray(fabRes.data) ? fabRes.data : fabRes.data?.fabrics || [])
       if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
     } catch {
-      setError('Unable to load operational summary.')
+      setError('Unable to load atelier summary.')
     } finally {
       setLoading(false)
     }
@@ -122,15 +119,8 @@ function DashboardPage() {
         ['New', 'Measurements', 'Cutting', 'Stitching', 'Quality Check'].includes(o.status)
       )
     }
-    return orders.slice(0, 15)
+    return orders.slice(0, 10)
   }, [orders, activeTab, todayStr])
-
-  const lowStockItems = useMemo(() => {
-    return fabrics.filter((f) => {
-      const threshold = Number(f.low_stock_threshold ?? 10)
-      return Number(f.quantity_meters ?? 0) <= threshold
-    })
-  }, [fabrics])
 
   const pipelineCounts = useMemo(() => {
     const stages = ['New', 'Cutting', 'Stitching', 'Quality Check', 'Ready']
@@ -150,8 +140,19 @@ function DashboardPage() {
   }
 
   const kpis = summary?.kpis || {}
+  const revenueOverview = summary?.revenue_overview || []
   const readyForPickup = summary?.ready_for_pickup || []
   const recentActivity = summary?.recent_activity || []
+
+  const sparkData =
+    revenueOverview.length > 1
+      ? revenueOverview
+      : [
+          { month: 'Prev', revenue: Math.round((kpis.monthly_revenue || 0) * 0.72) },
+          ...(revenueOverview.length
+            ? revenueOverview
+            : [{ month: 'Current', revenue: kpis.monthly_revenue || 0 }]),
+        ]
 
   const quickNextStatus = quickOrder
     ? (() => {
@@ -161,89 +162,143 @@ function DashboardPage() {
     : null
 
   return (
-    <div className="space-y-4">
-      {/* 1. Top 4 Pastel KPI Cards */}
+    <div className="space-y-6">
+      {/* BAND 1 — Asymmetric 60% / 40% Tactile Hero */}
       <section
-        aria-label="Key Performance Indicators"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+        aria-label="Revenue and Key Metrics"
+        className="grid grid-cols-1 lg:grid-cols-[60fr_40fr] gap-4 items-stretch"
       >
-        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
-            Monthly Revenue
-          </span>
-          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
+        {/* Left 60%: Tactile Coral Monthly Revenue + Sparkline */}
+        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] p-6 flex flex-col justify-between shadow-[3px_3px_0px_#18181B] dark:shadow-[3px_3px_0px_#FAFAFA]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
+              01 / Monthly Revenue · {shopName}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white/60 font-mono-num text-[10.5px] font-bold">
+              {readyForPickup.length} Ready
+            </span>
+          </div>
+
+          <div className="font-mono-num text-[52px] sm:text-[60px] font-extrabold tracking-tight leading-none my-4">
             {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
           </div>
-        </div>
 
-        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
-            Active Orders
-          </span>
-          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
-            {loading ? '—' : String(kpis.active_orders ?? 0).padStart(2, '0')}
+          <div className="h-[72px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={sparkData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1.5px solid #18181B',
+                    borderRadius: '10px',
+                    color: '#18181B',
+                    fontSize: '11.5px',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontWeight: 700,
+                  }}
+                  formatter={(val) => [formatCurrency(val), 'Revenue']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#18181B"
+                  strokeWidth={2.25}
+                  fill="#18181B"
+                  fillOpacity={0.12}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
-            Inventory Value
-          </span>
-          <div className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none mt-2">
-            {loading ? '—' : formatCurrency(kpis.inventory_value ?? 0)}
+        {/* Right 40%: Three Stacked Tactile Pastel Metric Cards */}
+        <div className="flex flex-col gap-3 justify-between">
+          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
+                Active Orders
+              </div>
+              <div className="text-[12px] font-semibold opacity-75 mt-0.5">
+                In production &amp; ready
+              </div>
+            </div>
+            <div className="font-mono-num text-[32px] font-extrabold leading-none">
+              {loading ? '—' : String(kpis.active_orders ?? 0).padStart(2, '0')}
+            </div>
           </div>
-        </div>
 
-        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] p-4 flex flex-col justify-between min-h-[92px]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.06em] opacity-80">
-              Ready / Low Stock
-            </span>
+          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
+                Inventory Value
+              </div>
+              <div className="text-[12px] font-semibold opacity-75 mt-0.5">
+                Shop fabric valuation
+              </div>
+            </div>
+            <div className="font-mono-num text-[28px] font-extrabold leading-none">
+              {loading ? '—' : formatCurrency(kpis.inventory_value ?? 0)}
+            </div>
           </div>
-          <div className="flex items-baseline gap-2.5 mt-2">
-            <span className="font-mono-num text-[24px] font-extrabold tracking-tight leading-none">
-              {loading ? '—' : String(readyForPickup.length).padStart(2, '0')}
-            </span>
-            <span className="text-[11.5px] font-bold opacity-80">
-              ready · {loading ? '—' : kpis.low_stock_count ?? 0} low stock
-            </span>
+
+          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
+                Low Stock Alerts
+              </div>
+              <Link
+                to="/inventory"
+                className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white text-[11px] font-bold hover:bg-[#FAF8F2]"
+              >
+                <span>Restock</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="font-mono-num text-[32px] font-extrabold leading-none">
+              {loading ? '—' : String(kpis.low_stock_count ?? 0).padStart(2, '0')}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Main 2-Column Workspace (65% Left / 35% Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left (65% -> 8 cols): Priority Orders */}
-        <section className="lg:col-span-8 dd-surface overflow-hidden">
-          <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Work queue filter">
-              {[
-                { id: 'due', label: 'Due Today / Overdue' },
-                { id: 'production', label: 'In Production' },
-                { id: 'recent', label: 'All Recent' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`h-7 px-3 rounded-[9px] text-[11.5px] font-bold transition-colors ${
-                    activeTab === tab.id
-                      ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
-                      : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+      {/* BAND 2 — Asymmetric 65% / 35% Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-4 items-start">
+        {/* Left 65%: The Atelier Ledger */}
+        <section className="dd-surface overflow-hidden">
+          <div className="px-4 py-3 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--dd-muted)] mr-1">
+                02 / Atelier Ledger
+              </span>
+              <div className="flex items-center gap-1" role="tablist" aria-label="Ledger filter">
+                {[
+                  { id: 'recent', label: 'All Recent' },
+                  { id: 'production', label: 'In Production' },
+                  { id: 'due', label: 'Due Today / Overdue' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold transition-colors ${
+                      activeTab === tab.id
+                        ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
+                        : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={loadDashboard}
-                title="Refresh queue"
+                title="Refresh ledger"
                 className="dd-btn-outline h-7 w-7 inline-flex items-center justify-center"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -262,16 +317,8 @@ function DashboardPage() {
             <TableSkeleton rows={7} cols={6} />
           ) : queueRows.length === 0 ? (
             <EmptyState
-              title={
-                activeTab === 'due'
-                  ? 'No overdue or due-today orders'
-                  : 'No orders in this queue'
-              }
-              description={
-                activeTab === 'due'
-                  ? 'All active tailoring jobs are on schedule. Switch to In Production or create a new order.'
-                  : 'Create a new tailoring order to populate the production queue.'
-              }
+              title="No orders in this view"
+              description="Switch tabs or create a new tailoring order to populate the ledger."
               actionLabel={
                 <span className="inline-flex items-center gap-1">
                   <Plus className="w-3.5 h-3.5" />
@@ -285,12 +332,12 @@ function DashboardPage() {
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="h-9 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                    <th className="px-3.5">Order</th>
+                    <th className="px-4">Order</th>
                     <th className="px-3">Customer</th>
                     <th className="px-3">Stage</th>
                     <th className="px-3">Due</th>
                     <th className="px-3 text-right">Balance</th>
-                    <th className="px-3.5 text-right">Action</th>
+                    <th className="px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--dd-border-soft)]">
@@ -311,13 +358,13 @@ function DashboardPage() {
                             setQuickOrder(order)
                           }
                         }}
-                        className={`h-10 cursor-pointer transition-colors ${
+                        className={`h-10.5 cursor-pointer transition-colors ${
                           due.overdue
                             ? 'bg-[#F5B8A8]/20 hover:bg-[#F5B8A8]/35'
                             : 'hover:bg-[var(--dd-tint)]'
                         }`}
                       >
-                        <td className="px-3.5 font-mono-num text-[12px] font-bold whitespace-nowrap">
+                        <td className="px-4 font-mono-num text-[12px] font-bold whitespace-nowrap">
                           {order.order_number}
                         </td>
                         <td className="px-3 min-w-[140px]">
@@ -355,7 +402,7 @@ function DashboardPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-3.5 text-right whitespace-nowrap">
+                        <td className="px-4 text-right whitespace-nowrap">
                           {canAdvance ? (
                             <LoadingButton
                               type="button"
@@ -381,13 +428,13 @@ function DashboardPage() {
           )}
         </section>
 
-        {/* Right (35% -> 4 cols): Ready for Pickup, Pipeline & Low Stock, Activity */}
-        <aside className="lg:col-span-4 space-y-4">
+        {/* Right 35%: Action & Pipeline Rail */}
+        <aside className="space-y-4">
           {/* Ready for Pickup */}
           <section className="dd-surface overflow-hidden">
             <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
-                Ready for Pickup
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
+                03 / Ready for Pickup
               </span>
               <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--dd-mint)] text-[#18181B] border-[1.25px] border-[#18181B]">
                 {readyForPickup.length}
@@ -448,76 +495,36 @@ function DashboardPage() {
             )}
           </section>
 
-          {/* Order Pipeline & Low Stock */}
+          {/* Order Pipeline */}
           <section className="dd-surface overflow-hidden">
             <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
-                Order Pipeline &amp; Stock
-              </span>
-              <span className="font-mono-num text-[11px] font-bold text-[var(--dd-muted)]">
-                {lowStockItems.length} alerts
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
+                04 / Order Pipeline
               </span>
             </div>
-
-            <div className="p-3.5 space-y-3">
-              {/* Chunky Outlined Pipeline Bars */}
-              <div className="space-y-2">
-                {pipelineCounts.map((p) => (
-                  <div key={p.stage} className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
-                      <span>{p.stage}</span>
-                      <span className="font-mono-num font-bold">{p.count}</span>
-                    </div>
-                    <div className="h-2.5 w-full rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
-                      <div
-                        className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full transition-all"
-                        style={{ width: `${Math.max(p.count > 0 ? 8 : 0, p.pct)}%` }}
-                      />
-                    </div>
+            <div className="p-3.5 space-y-2.5">
+              {pipelineCounts.map((p) => (
+                <div key={p.stage} className="space-y-1">
+                  <div className="flex items-center justify-between text-[11.5px] font-semibold">
+                    <span>{p.stage}</span>
+                    <span className="font-mono-num font-bold">{p.count}</span>
                   </div>
-                ))}
-              </div>
-
-              {/* Low Stock Alerts */}
-              {lowStockItems.length === 0 ? (
-                <div className="pt-2 border-t-[1.5px] border-[var(--dd-border-soft)] text-[12px] text-[var(--dd-muted)] flex items-center gap-2">
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>All fabrics above threshold.</span>
-                </div>
-              ) : (
-                <div className="pt-2.5 border-t-[1.5px] border-[var(--dd-border-soft)] space-y-2">
-                  {lowStockItems.slice(0, 4).map((fab) => (
+                  <div className="h-2.5 w-full rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
                     <div
-                      key={fab.id}
-                      className="p-2.5 rounded-[10px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-[12px] font-bold truncate">
-                          {fab.name} ({fab.color})
-                        </div>
-                        <div className="font-mono-num text-[11px] font-semibold">
-                          {fab.quantity_meters} m left
-                        </div>
-                      </div>
-                      <Link
-                        to={`/inventory?q=${encodeURIComponent(fab.name)}`}
-                        className="h-6.5 px-2 rounded-[8px] border-[1.5px] border-[#18181B] bg-white text-[#18181B] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
-                      >
-                        <span>Restock</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  ))}
+                      className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full transition-all"
+                      style={{ width: `${Math.max(p.count > 0 ? 8 : 0, p.pct)}%` }}
+                    />
+                  </div>
                 </div>
-              )}
+              ))}
             </div>
           </section>
 
-          {/* Live Activity Log */}
+          {/* Live Activity */}
           <section className="dd-surface overflow-hidden">
             <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em]">
-                Live Activity Log
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
+                05 / Live Activity
               </span>
               <span className="font-mono-num text-[10.5px] font-semibold text-[var(--dd-muted)]">
                 Recent
@@ -582,7 +589,10 @@ function DashboardPage() {
                 </div>
                 <div className="dd-surface divide-y divide-[var(--dd-border-soft)]">
                   {quickOrder.items.map((item, i) => (
-                    <div key={item.id || i} className="px-3 py-2 flex items-center justify-between text-[12px]">
+                    <div
+                      key={item.id || i}
+                      className="px-3 py-2 flex items-center justify-between text-[12px]"
+                    >
                       <div>
                         <span className="font-bold">{item.garment_type}</span>
                         <span className="text-[var(--dd-muted)] ml-2 text-[11px]">
