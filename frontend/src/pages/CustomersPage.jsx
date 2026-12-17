@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingButton } from '../components/erp/States'
 import { GarmentChip } from '../components/tailoring/GarmentIcons'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { useTheme } from '../context/ThemeContext'
 import { formatCurrency } from '../constants/tailoring'
 
 const INITIAL_FORM = {
@@ -37,6 +38,8 @@ function getInitials(name = '') {
 function CustomersPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const { theme } = useTheme()
+  const isStoqo = theme === 'stoqo'
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -233,13 +236,13 @@ function CustomersPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-tint)] p-0.5">
+          <div className="inline-flex border border-[var(--dd-border)] rounded-[var(--radius-btn)] bg-[var(--bg-subtle)] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`h-7 px-2.5 rounded-[8px] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+              className={`h-7 px-2.5 rounded-[var(--radius-btn)] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
                 viewMode === 'cards'
-                  ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                  ? 'dd-nav-active'
                   : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
               }`}
             >
@@ -249,9 +252,9 @@ function CustomersPage() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`h-7 px-2.5 rounded-[8px] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+              className={`h-7 px-2.5 rounded-[var(--radius-btn)] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                  ? 'dd-nav-active'
                   : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
               }`}
             >
@@ -330,7 +333,8 @@ function CustomersPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className={`w-10 h-10 rounded-[12px] border-[1.5px] border-[#18181B] text-[#18181B] font-extrabold text-[13px] flex items-center justify-center shrink-0 ${avatarBg}`}
+                            style={isStoqo ? undefined : { border: 'var(--badge-border)' }}
+                            className={`w-10 h-10 rounded-[12px] text-[#18181B] font-extrabold text-[13px] flex items-center justify-center shrink-0 ${avatarBg}`}
                           >
                             {getInitials(cust.name)}
                           </div>

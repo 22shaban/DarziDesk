@@ -29,9 +29,12 @@ Users can switch seamlessly at any time via the **TopBar Theme Switcher** or **S
 - **Bespoke Studio Modules:** Custom `<GarmentIcon />` / `<GarmentChip />` SVGs, interactive `<MeasurementBlueprint />`, `<StylePicker />` mini SVG cards, Visual Fabric **Swatch Gallery**, **Showroom Fitting Cards** (`Repeat Last Fit →`), and **Karigar Job Slip** (price-free cutting ticket).
 - **Modals (`Modal.jsx`):** Centered Neo-Brutalist dialogs (`16px` radius, `1.5px solid #18181B`, `4px 4px 0px` offset).
 
-## 3. Keyboard Shortcuts
+## 3. Keyboard Shortcuts & Motion
 
 - `1`–`9`: Navigate modules (`Dashboard`, `Orders`, `Customers`, `Measurements`, `Fabric Stock`, `Invoices`, `Reports`, `Employees`, `Settings`).
 - `N`: Open `+ New Order` modal.
 - `⌘K` / `Ctrl+K`: Open `cmdk` Command Palette.
+- `↑` / `↓` (on `/orders`): Navigate order rows and update the docked Order Detail Timeline.
+- `?`: Open Keyboard Shortcuts cheat-sheet modal (`ShortcutsModal.jsx`).
 - `Esc`: Close active modal, popover, or command palette.
+- **Motion:** `MotionConfig reducedMotion="user"`, `layoutId` active pills (`sidebar-active-pill`, `orders-status-pill`, `dashboard-range-pill`), `120ms` route fade/slide, and `30ms` stagger on Fabric Swatch cards.

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { LogOut, Store } from 'lucide-react'
 import { SIDEBAR_GROUPS } from '../../constants/navigation'
 import { useTheme } from '../../context/ThemeContext'
@@ -101,21 +102,32 @@ export function Sidebar({
                     key={item.to}
                     to={item.to}
                     className={({ isActive }) =>
-                      `h-9 px-2.5 rounded-[10px] flex items-center justify-between gap-2 text-[12.5px] transition-all ${
+                      `relative h-9 px-2.5 rounded-[10px] flex items-center justify-between gap-2 text-[12.5px] transition-colors ${
                         isActive
-                          ? 'dd-nav-active'
-                          : 'font-semibold text-[var(--dd-muted)] border border-transparent hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
+                          ? 'text-[var(--nav-active-text)] font-bold'
+                          : 'font-semibold text-[var(--dd-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
                       }`
                     }
                   >
-                    <span className="inline-flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {badgeVal > 0 && (
-                      <span className="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#18181B] text-[#FAF8F2] leading-none">
-                        {badgeVal}
-                      </span>
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <motion.span
+                            layoutId="sidebar-active-pill"
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                            className="absolute inset-0 dd-nav-active -z-0"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
+                          <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {badgeVal > 0 && (
+                          <span className="relative z-10 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#18181B] text-[#FAF8F2] leading-none">
+                            {badgeVal}
+                          </span>
+                        )}
+                      </>
                     )}
                   </NavLink>
                 )

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Check, ChevronDown, Palette, Plus, Search } from 'lucide-react'
+import { Bell, Check, ChevronDown, Keyboard, Palette, Plus, Search } from 'lucide-react'
 import { THEME_OPTIONS, useTheme } from '../../context/ThemeContext'
 
 const AVATAR_COLORS = ['bg-[#B5CBF9]', 'bg-[#F5B8A8]', 'bg-[#D4B5F9]', 'bg-[#B7E4C7]']
@@ -14,6 +14,7 @@ function initials(name = '') {
 
 export function TopBar({
   onOpenCmd,
+  onOpenShortcuts,
   notifications,
   onRefreshNotifications,
   employees = [],
@@ -134,6 +135,16 @@ export function TopBar({
             )}
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={onOpenShortcuts}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts (?)"
+          className="dd-btn-outline h-8 w-8 inline-flex items-center justify-center"
+        >
+          <Keyboard className="w-4 h-4" strokeWidth={2} />
+        </button>
 
         {/* 3-Theme Switcher Dropdown */}
         <div className="relative" ref={themeRef}>

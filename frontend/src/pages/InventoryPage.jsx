@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { toast } from 'sonner'
 import { LayoutGrid, List, Pencil, Plus, RefreshCw, Search, Upload, X } from 'lucide-react'
 import apiClient from '../api/client'
@@ -465,15 +466,18 @@ function InventoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredFabrics.map((fab) => {
+          {filteredFabrics.map((fab, idx) => {
             const threshold = Number(fab.low_stock_threshold ?? 10)
             const qty = Number(fab.quantity_meters ?? 0)
             const isLow = qty <= threshold
             const pct = Math.min(100, Math.round((qty / Math.max(threshold * 3, 30)) * 100))
 
             return (
-              <article
+              <motion.article
                 key={fab.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.16, delay: Math.min(idx * 0.03, 0.24), ease: 'easeOut' }}
                 className="dd-surface overflow-hidden flex flex-col justify-between"
               >
                 <div>
@@ -535,7 +539,7 @@ function InventoryPage() {
                     <span>Edit</span>
                   </button>
                 </div>
-              </article>
+              </motion.article>
             )
           })}
         </div>

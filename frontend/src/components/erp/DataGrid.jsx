@@ -241,6 +241,7 @@ export function DataGrid({
                 return (
                   <tr
                     key={row.id}
+                    data-row-id={row.original.id}
                     onClick={() => onRowClick && onRowClick(row.original)}
                     tabIndex={onRowClick ? 0 : undefined}
                     onKeyDown={(e) => {

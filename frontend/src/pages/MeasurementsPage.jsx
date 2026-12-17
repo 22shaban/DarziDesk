@@ -312,10 +312,10 @@ function MeasurementsPage() {
                       key={field}
                       type="button"
                       onClick={() => setInspectorActiveField(field)}
-                      className={`px-3 py-2 rounded-[10px] border-[1.5px] text-left flex items-center justify-between transition-colors ${
+                      className={`px-3 py-2 rounded-[10px] border text-left flex items-center justify-between transition-colors ${
                         isActive
-                          ? 'border-[#18181B] bg-[var(--dd-butter)] text-[#18181B]'
-                          : 'border-[var(--dd-border)] bg-[var(--dd-tint)]'
+                          ? 'dd-nav-active'
+                          : 'border-[var(--dd-border)] bg-[var(--bg-subtle)]'
                       }`}
                     >
                       <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -412,7 +412,7 @@ function MeasurementsPage() {
                       type="number"
                       step="0.25"
                       className={`${INPUT_CLS} font-mono-num ${
-                        activeField === field ? 'bg-[var(--dd-butter)]/40' : ''
+                        activeField === field ? 'bg-[var(--bg-subtle)]' : ''
                       }`}
                       value={val}
                       onFocus={() => setActiveField(field)}

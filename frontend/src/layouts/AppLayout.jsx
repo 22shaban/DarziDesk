@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import apiClient, { authStorage } from '../api/client'
 import { CommandPalette } from '../components/erp/CommandPalette'
+import { ShortcutsModal } from '../components/erp/ShortcutsModal'
 import { Sidebar } from '../components/erp/Sidebar'
 import { TopBar } from '../components/erp/TopBar'
 import { ALL_NAV_MODULES } from '../constants/navigation'
@@ -16,6 +18,7 @@ function AppLayout() {
   const [employees, setEmployees] = useState([])
   const [notifications, setNotifications] = useState([])
   const [cmdOpen, setCmdOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   const refreshShellData = useCallback(() => {
     Promise.all([
@@ -86,6 +89,12 @@ function AppLayout() {
         return
       }
 
+      if (e.key === '?') {
+        e.preventDefault()
+        setShortcutsOpen((prev) => !prev)
+        return
+      }
+
       if (e.key.toLowerCase() === 'n') {
         e.preventDefault()
         navigate('/orders?new=1')
@@ -113,17 +122,29 @@ function AppLayout() {
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar
           onOpenCmd={() => setCmdOpen(true)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
           notifications={notifications}
           onRefreshNotifications={refreshShellData}
           employees={employees}
         />
 
         <main className="flex-1 w-full px-6 py-5">
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.12, ease: 'easeOut' }}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   )
 }

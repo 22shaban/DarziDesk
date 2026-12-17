@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { toast } from 'sonner'
 import {
   ArrowRight,
@@ -108,6 +109,9 @@ function OrdersPage() {
   const [rowSelection, setRowSelection] = useState({})
   const [bulkBusy, setBulkBusy] = useState(false)
   const [advancingId, setAdvancingId] = useState(null)
+  const [quickDelivery, setQuickDelivery] = useState('')
+  const [quickAdvance, setQuickAdvance] = useState('')
+  const [savingQuickEdit, setSavingQuickEdit] = useState(false)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState({
@@ -217,6 +221,55 @@ function OrdersPage() {
       null,
     [orders, filteredOrders, selectedOrderId]
   )
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setQuickDelivery(selectedOrder.delivery_date || '')
+      setQuickAdvance(String(selectedOrder.advance_payment ?? 0))
+    }
+  }, [selectedOrder])
+
+  useEffect(() => {
+    const onArrowKey = (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || modalOpen) return
+      if (filteredOrders.length === 0) return
+
+      e.preventDefault()
+      const currentIdx = filteredOrders.findIndex((o) => o.id === selectedOrder?.id)
+      const delta = e.key === 'ArrowDown' ? 1 : -1
+      const nextIdx =
+        currentIdx < 0
+          ? 0
+          : Math.max(0, Math.min(filteredOrders.length - 1, currentIdx + delta))
+      const nextOrder = filteredOrders[nextIdx]
+      if (nextOrder) {
+        setSelectedOrderId(nextOrder.id)
+        const rowEl = document.querySelector(`tr[data-row-id="${nextOrder.id}"]`)
+        rowEl?.scrollIntoView({ block: 'nearest' })
+      }
+    }
+    window.addEventListener('keydown', onArrowKey)
+    return () => window.removeEventListener('keydown', onArrowKey)
+  }, [filteredOrders, selectedOrder, modalOpen])
+
+  const handleSaveQuickEdit = async () => {
+    if (!selectedOrder) return
+    setSavingQuickEdit(true)
+    try {
+      const res = await apiClient.put(`/orders/${selectedOrder.id}`, {
+        delivery_date: quickDelivery || null,
+        advance_payment: parseFloat(quickAdvance || 0),
+      })
+      setOrders((prev) => prev.map((o) => (o.id === selectedOrder.id ? res.data : o)))
+      toast.success(`Updated ${selectedOrder.order_number}`)
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update order')
+    } finally {
+      setSavingQuickEdit(false)
+    }
+  }
 
   const customerMeasurements = useMemo(() => {
     if (!form.customer_id) return measurements
@@ -495,20 +548,31 @@ function OrdersPage() {
               onClick={() => setStatusFilter(st)}
               className={
                 isStoqo
-                  ? `pb-2.5 text-[12px] font-semibold inline-flex items-center gap-1.5 border-b-2 transition-colors ${
+                  ? `relative pb-2.5 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                       active
-                        ? 'border-[#141414] text-[#141414]'
-                        : 'border-transparent text-[var(--dd-muted)] hover:text-[#141414]'
+                        ? 'text-[#141414]'
+                        : 'text-[var(--dd-muted)] hover:text-[#141414]'
                     }`
-                  : `h-7.5 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+                  : `relative h-7.5 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
                       active
-                        ? 'dd-nav-active'
+                        ? 'text-[var(--nav-active-text)]'
                         : 'bg-[var(--bg-surface)] text-[var(--dd-muted)] border border-[var(--dd-border)] hover:bg-[var(--bg-subtle)] hover:text-[var(--dd-ink)]'
                     }`
               }
             >
-              <span>{st}</span>
-              <span className="font-mono-num text-[10px] opacity-75">
+              {active && (
+                <motion.span
+                  layoutId="orders-status-pill"
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className={
+                    isStoqo
+                      ? 'absolute bottom-0 left-0 right-0 h-[2px] bg-[#141414]'
+                      : 'absolute inset-0 dd-nav-active'
+                  }
+                />
+              )}
+              <span className="relative z-10">{st}</span>
+              <span className="relative z-10 font-mono-num text-[10px] opacity-75">
                 {statusCounts[st] ?? 0}
               </span>
             </button>
@@ -724,21 +788,54 @@ function OrdersPage() {
                 </div>
               </div>
 
-              {/* Billing Summary */}
-              <div className="p-3 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-surface)] space-y-1 text-[12px] font-mono-num">
+              {/* Billing Summary & Inline Quick-Edit */}
+              <div className="p-3 rounded-[12px] border border-[var(--dd-border)] bg-[var(--bg-surface)] space-y-2 text-[12px] font-mono-num">
                 <div className="flex justify-between">
                   <span className="text-[var(--dd-muted)]">Subtotal</span>
                   <span className="font-semibold">{formatCurrency(selectedOrder.total_amount)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--dd-muted)]">Advance Paid</span>
-                  <span className="font-semibold">
-                    {formatCurrency(selectedOrder.advance_payment)}
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="quick-advance" className="text-[var(--dd-muted)]">
+                    Advance Paid (₹)
+                  </label>
+                  <input
+                    id="quick-advance"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={quickAdvance}
+                    onChange={(e) => setQuickAdvance(e.target.value)}
+                    className="dd-input h-7 w-24 px-2 text-right font-mono-num text-[12px]"
+                  />
                 </div>
-                <div className="flex justify-between pt-1.5 border-t border-[var(--dd-border-soft)] font-extrabold text-[13px]">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="quick-delivery" className="text-[var(--dd-muted)]">
+                    Delivery Date
+                  </label>
+                  <input
+                    id="quick-delivery"
+                    type="date"
+                    value={quickDelivery}
+                    onChange={(e) => setQuickDelivery(e.target.value)}
+                    className="dd-input h-7 w-32 px-2 font-mono-num text-[11.5px]"
+                  />
+                </div>
+                <div className="flex items-center justify-between pt-1.5 border-t border-[var(--dd-border-soft)] font-extrabold text-[13px]">
                   <span>Balance Due</span>
-                  <span>{formatCurrency(selectedOrder.remaining_amount)}</span>
+                  <div className="flex items-center gap-2">
+                    <span>{formatCurrency(selectedOrder.remaining_amount)}</span>
+                    {(quickDelivery !== (selectedOrder.delivery_date || '') ||
+                      Number(quickAdvance || 0) !== Number(selectedOrder.advance_payment || 0)) && (
+                      <LoadingButton
+                        type="button"
+                        loading={savingQuickEdit}
+                        onClick={handleSaveQuickEdit}
+                        className="dd-btn-primary h-6 px-2.5 text-[10.5px]"
+                      >
+                        Save
+                      </LoadingButton>
+                    )}
+                  </div>
                 </div>
               </div>
 

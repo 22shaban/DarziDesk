@@ -32,7 +32,9 @@ Set-Location $RootDir
     --onefile `
     --windowed `
     --name "DarziDesk" `
+    --icon "assets\darzidesk.ico" `
     --paths $BackendDir `
+    --add-data "assets;assets" `
     --add-data "frontend\dist;frontend\dist" `
     --add-data "backend\app.py;backend" `
     --add-data "backend\seed.py;backend" `

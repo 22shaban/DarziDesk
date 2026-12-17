@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'sonner'
 import { authStorage } from './api/client'
 import { ThemeProvider, useTheme } from './context/ThemeContext'
@@ -76,9 +77,11 @@ function AppRoutes() {
 
 function App() {
   return (
-    <ThemeProvider>
-      <AppRoutes />
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AppRoutes />
+      </ThemeProvider>
+    </MotionConfig>
   )
 }
 

@@ -76,15 +76,15 @@ function InvoicesPage() {
         </div>
         <div className="flex items-center gap-2">
           {/* Format Switcher */}
-          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] p-0.5">
+          <div className="inline-flex border border-[var(--dd-border)] rounded-[var(--radius-btn)] bg-[var(--bg-surface)] p-0.5">
             {RECEIPT_FORMATS.map((fmt) => (
               <button
                 key={fmt.id}
                 type="button"
                 onClick={() => setReceiptFormat(fmt.id)}
-                className={`px-2.5 py-1 rounded-[8px] text-[11px] font-bold transition-colors ${
+                className={`px-2.5 py-1 rounded-[var(--radius-btn)] text-[11px] font-bold transition-colors ${
                   receiptFormat === fmt.id
-                    ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                    ? 'dd-nav-active'
                     : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                 }`}
               >
@@ -125,10 +125,10 @@ function InvoicesPage() {
                     key={o.id}
                     type="button"
                     onClick={() => setSelectedOrder(o)}
-                    className={`w-full text-left p-3 rounded-[12px] border-[1.5px] transition-colors ${
+                    className={`w-full text-left p-3 rounded-[12px] border transition-colors ${
                       isSelected
-                        ? 'border-[#18181B] bg-[var(--dd-butter)] text-[#18181B]'
-                        : 'border-[var(--dd-border)] hover:bg-[var(--dd-tint)]'
+                        ? 'dd-nav-active'
+                        : 'border-[var(--dd-border)] hover:bg-[var(--bg-subtle)]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">

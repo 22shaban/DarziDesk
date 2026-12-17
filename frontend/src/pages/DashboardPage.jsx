@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
   Bar,
   CartesianGrid,
@@ -210,34 +211,36 @@ function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] p-0.5">
+          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[var(--radius-btn)] bg-[var(--dd-surface)] p-0.5">
             {['Today', 'Week', 'Month'].map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                style={
+                className={`relative h-7 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1 transition-colors ${
                   range === r
-                    ? {
-                        backgroundColor: 'var(--btn-primary-bg)',
-                        color: 'var(--btn-primary-text)',
-                        border: 'var(--border-width) solid var(--btn-primary-border)',
-                      }
-                    : undefined
-                }
-                className={`h-7 px-2.5 rounded-[var(--radius-btn)] text-[11.5px] font-bold inline-flex items-center gap-1 transition-colors ${
-                  range === r
-                    ? ''
+                    ? 'text-[var(--btn-primary-text)]'
                     : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
                 }`}
               >
                 {range === r && (
+                  <motion.span
+                    layoutId="dashboard-range-pill"
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{
+                      backgroundColor: 'var(--btn-primary-bg)',
+                      border: 'var(--border-width) solid var(--btn-primary-border)',
+                    }}
+                    className="absolute inset-0 rounded-[var(--radius-btn)]"
+                  />
+                )}
+                {range === r && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className="relative z-10 w-1.5 h-1.5 rounded-full"
                     style={{ backgroundColor: 'var(--btn-primary-text)' }}
                   />
                 )}
-                <span>{r}</span>
+                <span className="relative z-10">{r}</span>
               </button>
             ))}
           </div>
@@ -432,6 +435,17 @@ function DashboardPage() {
                             borderRadius: '12px',
                             boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                             color: '#141414',
+                            fontSize: '12px',
+                            fontFamily: 'JetBrains Mono, monospace',
+                            fontWeight: 700,
+                          }
+                        : theme === 'amoled'
+                        ? {
+                            backgroundColor: '#0E0E10',
+                            border: '1.5px solid #27272A',
+                            borderRadius: '10px',
+                            boxShadow: '2px 2px 0px #FAFAFA',
+                            color: '#FAFAFA',
                             fontSize: '12px',
                             fontFamily: 'JetBrains Mono, monospace',
                             fontWeight: 700,

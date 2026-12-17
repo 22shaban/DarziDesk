@@ -332,16 +332,40 @@ function ReportsPage() {
                   tickFormatter={(v) => (chartMetric === 'sales' ? `₹${Math.round(v / 1000)}k` : String(v))}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1.5px solid #18181B',
-                    borderRadius: '10px',
-                    boxShadow: '2px 2px 0px #18181B',
-                    color: '#18181B',
-                    fontSize: '12px',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontWeight: 700,
-                  }}
+                  contentStyle={
+                    isStoqo
+                      ? {
+                          backgroundColor: '#FFFFFF',
+                          border: '1px solid #EAEAE6',
+                          borderRadius: '12px',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                          color: '#141414',
+                          fontSize: '12px',
+                          fontFamily: 'JetBrains Mono, monospace',
+                          fontWeight: 700,
+                        }
+                      : theme === 'amoled'
+                      ? {
+                          backgroundColor: '#0E0E10',
+                          border: '1.5px solid #27272A',
+                          borderRadius: '10px',
+                          boxShadow: '2px 2px 0px #FAFAFA',
+                          color: '#FAFAFA',
+                          fontSize: '12px',
+                          fontFamily: 'JetBrains Mono, monospace',
+                          fontWeight: 700,
+                        }
+                      : {
+                          backgroundColor: '#FFFFFF',
+                          border: '1.5px solid #18181B',
+                          borderRadius: '10px',
+                          boxShadow: '2px 2px 0px #18181B',
+                          color: '#18181B',
+                          fontSize: '12px',
+                          fontFamily: 'JetBrains Mono, monospace',
+                          fontWeight: 700,
+                        }
+                  }
                   formatter={(val) => [
                     chartMetric === 'sales' ? formatCurrency(val) : `${val} orders`,
                     chartMetric === 'sales' ? 'Sales' : 'Orders',
