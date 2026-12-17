@@ -13,17 +13,15 @@ import {
 } from 'lucide-react'
 import apiClient from '../api/client'
 import { DataGrid } from '../components/erp/DataGrid'
-import { SplitPaneInspector } from '../components/erp/SplitPaneInspector'
 import { LoadingButton } from '../components/erp/States'
+import { GarmentChip, GarmentIcon } from '../components/tailoring/GarmentIcons'
+import { StylePicker, StyleSpecBadges } from '../components/tailoring/StylePicker'
 import { Modal } from '../components/ui/Modal'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { GarmentChip } from '../components/tailoring/GarmentIcons'
-import { StylePicker, StyleSpecBadges } from '../components/tailoring/StylePicker'
 import {
   FABRIC_SOURCES,
   GARMENT_TYPES,
   ORDER_STATUSES,
-  STATUS_COLORS,
   buildReadyWhatsAppUrl,
   formatCurrency,
 } from '../constants/tailoring'
@@ -41,6 +39,13 @@ function createBlankItem(defaultFabricId = '') {
 }
 
 const INPUT_CLS = 'dd-input w-full h-8 px-2.5 text-[12.5px]'
+
+function initials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'CL'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
 
 function exportOrdersCsv(rows) {
   const headers = [
@@ -125,12 +130,14 @@ function OrdersPage() {
         apiClient.get('/employees'),
         apiClient.get('/store-profile'),
       ])
-      setOrders(ordersRes.data.orders || [])
+      const list = ordersRes.data.orders || []
+      setOrders(list)
       setCustomers(custRes.data.customers || [])
       setFabrics(fabRes.data.fabrics || [])
       setMeasurements(measRes.data.measurements || [])
       setEmployees(empRes.data.employees || [])
       if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
+      setSelectedOrderId((prev) => prev || list[0]?.id || null)
     } catch {
       setError('Unable to load orders.')
     } finally {
@@ -200,8 +207,12 @@ function OrdersPage() {
   }, [orders, statusFilter])
 
   const selectedOrder = useMemo(
-    () => orders.find((o) => o.id === selectedOrderId) || null,
-    [orders, selectedOrderId]
+    () =>
+      orders.find((o) => o.id === selectedOrderId) ||
+      filteredOrders[0] ||
+      orders[0] ||
+      null,
+    [orders, filteredOrders, selectedOrderId]
   )
 
   const customerMeasurements = useMemo(() => {
@@ -338,14 +349,14 @@ function OrdersPage() {
         accessorKey: 'order_number',
         header: 'Order #',
         cell: ({ row }) => (
-          <span className="font-mono-num font-semibold">{row.original.order_number}</span>
+          <span className="font-mono-num font-bold">{row.original.order_number}</span>
         ),
       },
       {
         accessorKey: 'customer_name',
         header: 'Customer',
         cell: ({ row }) => (
-          <span className="font-medium truncate max-w-[160px] block">
+          <span className="font-semibold truncate max-w-[140px] block">
             {row.original.customer_name}
           </span>
         ),
@@ -368,15 +379,6 @@ function OrdersPage() {
         },
       },
       {
-        accessorKey: 'employee_name',
-        header: 'Tailor',
-        cell: ({ row }) => (
-          <span className="text-[var(--dd-muted)]">
-            {row.original.employee_name || 'Unassigned'}
-          </span>
-        ),
-      },
-      {
         accessorKey: 'delivery_date',
         header: 'Delivery',
         cell: ({ row }) => (
@@ -392,7 +394,7 @@ function OrdersPage() {
           const bal = Number(row.original.remaining_amount || 0)
           return (
             <span
-              className={`font-mono-num font-semibold ${
+              className={`font-mono-num font-bold ${
                 bal > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
               }`}
             >
@@ -406,74 +408,87 @@ function OrdersPage() {
         header: 'Stage',
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
-      {
-        id: 'actions',
-        header: 'Action',
-        enableSorting: false,
-        cell: ({ row }) => {
-          const order = row.original
-          const idx = ORDER_STATUSES.indexOf(order.status)
-          const next = idx >= 0 && idx < ORDER_STATUSES.length - 1 ? ORDER_STATUSES[idx + 1] : null
-          if (!next) {
-            return <span className="text-[11px] text-[var(--dd-muted)]">Completed</span>
-          }
-          return (
-            <LoadingButton
-              type="button"
-              loading={advancingId === order.id}
-              onClick={(e) => handleStatusChange(order, next, e)}
-              className="dd-btn-outline h-6 px-2 text-[11px]"
-            >
-              <span>Advance</span>
-              <ArrowRight className="w-3 h-3" />
-            </LoadingButton>
-          )
-        },
-      },
     ],
-    [advancingId, handleStatusChange]
+    []
   )
 
-  return (
-    <div className="space-y-3">
-      {/* Header + Status Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1">
-          {['All', ...ORDER_STATUSES].map((st) => {
-            const active = statusFilter === st
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
-                  active
-                    ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
-                    : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:text-[var(--dd-ink)] hover:bg-[var(--dd-tint)]'
-                }`}
-              >
-                <span>{st}</span>
-                <span className="font-mono-num text-[10px] opacity-75">
-                  {statusCounts[st] ?? 0}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+  const selectedIdx = selectedOrder ? ORDER_STATUSES.indexOf(selectedOrder.status) : -1
+  const selectedNextStatus =
+    selectedIdx >= 0 && selectedIdx < ORDER_STATUSES.length - 1
+      ? ORDER_STATUSES[selectedIdx + 1]
+      : null
+  const selectedBalance = Number(selectedOrder?.remaining_amount || 0)
+  const selectedWaUrl =
+    selectedOrder && selectedOrder.status === 'Ready'
+      ? buildReadyWhatsAppUrl({
+          phone: selectedOrder.customer_phone,
+          customerName: selectedOrder.customer_name,
+          garmentType: selectedOrder.garment_type,
+          orderNumber: selectedOrder.order_number,
+          shopName,
+        })
+      : null
 
-        <button
-          type="button"
-          onClick={handleOpenModal}
-          className="dd-btn-primary h-7 px-3 inline-flex items-center gap-1.5"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>New Order</span>
-        </button>
+  return (
+    <div className="space-y-4">
+      {/* 1. Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] font-extrabold tracking-tight leading-tight">Orders</h1>
+          <p className="text-[12.5px] font-medium text-[var(--dd-muted)]">
+            {orders.length} total tailoring orders · Showing {filteredOrders.length}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              exportOrdersCsv(filteredOrders)
+              toast.success(`Exported ${filteredOrders.length} orders`)
+            }}
+            className="dd-btn-outline h-8 px-3 inline-flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenModal()}
+            className="dd-btn-primary h-8 px-3.5 inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
+            <span>New order</span>
+          </button>
+        </div>
       </div>
 
-      {/* Master-Detail Split-Pane Layout */}
-      <div className="flex flex-col lg:flex-row gap-4 items-start">
-        <div className="flex-1 min-w-0 w-full">
+      {/* 2. Inline Status Summary Strip */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {['All', ...ORDER_STATUSES].map((st) => {
+          const active = statusFilter === st
+          return (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`h-7.5 px-2.5 rounded-[10px] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+                active
+                  ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
+                  : 'bg-[var(--dd-surface)] text-[var(--dd-muted)] border-[1.5px] border-[var(--dd-border)] hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
+              }`}
+            >
+              <span>{st}</span>
+              <span className="font-mono-num text-[10px] opacity-75">
+                {statusCounts[st] ?? 0}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* 3. Persistent 2-Column Split (64% Table / 36% Docked Detail Panel) */}
+      <div className="grid grid-cols-1 xl:grid-cols-[64fr_36fr] gap-4 items-start">
+        <div className="min-w-0">
           <DataGrid
             data={filteredOrders}
             columns={columns}
@@ -486,19 +501,19 @@ function OrdersPage() {
             enableRowSelection
             rowSelection={rowSelection}
             onRowSelectionChange={setRowSelection}
-            selectedRowId={selectedOrderId}
+            selectedRowId={selectedOrder?.id}
             onRowClick={(row) => setSelectedOrderId(row.id)}
             emptyTitle="No orders match this filter"
             emptyDescription="Clear the active status filter or create a new tailoring order."
             emptyActionLabel="Create Order"
-            onEmptyAction={handleOpenModal}
+            onEmptyAction={() => handleOpenModal()}
             bulkActions={(selectedRows, clearSelection) => (
               <>
                 <LoadingButton
                   type="button"
                   loading={bulkBusy}
                   onClick={() => handleBulkAdvance(selectedRows, clearSelection)}
-                  className="dd-btn-outline h-6 px-2 text-[11px]"
+                  className="dd-btn-outline h-6.5 px-2 text-[11px]"
                 >
                   <ArrowRight className="w-3 h-3" />
                   <span>Advance Selected</span>
@@ -507,7 +522,7 @@ function OrdersPage() {
                   type="button"
                   loading={bulkBusy}
                   onClick={() => handleBulkMarkReady(selectedRows, clearSelection)}
-                  className="dd-btn-outline h-6 px-2 text-[11px]"
+                  className="dd-btn-outline h-6.5 px-2 text-[11px]"
                 >
                   <Check className="w-3 h-3" />
                   <span>Mark Ready</span>
@@ -518,7 +533,7 @@ function OrdersPage() {
                     exportOrdersCsv(selectedRows)
                     toast.success(`Exported ${selectedRows.length} order(s) to CSV`)
                   }}
-                  className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+                  className="dd-btn-outline h-6.5 px-2 text-[11px] inline-flex items-center gap-1"
                 >
                   <Download className="w-3 h-3" />
                   <span>Export CSV</span>
@@ -528,93 +543,105 @@ function OrdersPage() {
           />
         </div>
 
-        {/* Right Split-Pane Inspector */}
-        <SplitPaneInspector
-          open={Boolean(selectedOrder)}
-          onClose={() => setSelectedOrderId(null)}
-          title={selectedOrder ? `Order ${selectedOrder.order_number}` : ''}
-          subtitle={
-            selectedOrder
-              ? `${selectedOrder.customer_name} · ${selectedOrder.customer_phone || 'No phone'}`
-              : ''
-          }
+        {/* Persistent Right-Hand Order Detail Card */}
+        <aside
+          aria-label="Order Detail Panel"
+          className="dd-surface p-4 space-y-4 sticky top-[72px]"
         >
-          {selectedOrder && (
+          {!selectedOrder ? (
+            <div className="py-12 text-center text-[12px] text-[var(--dd-muted)]">
+              Select an order to inspect its timeline and garment items.
+            </div>
+          ) : (
             <>
-              {/* 7-Step Stage Controls */}
+              {/* Header */}
+              <div className="flex items-start justify-between gap-2 pb-3 border-b-[1.5px] border-[var(--dd-border-soft)]">
+                <div>
+                  <div className="font-mono-num text-[17px] font-extrabold tracking-tight">
+                    #{selectedOrder.order_number}
+                  </div>
+                  <div className="text-[11.5px] font-mono-num text-[var(--dd-muted)] mt-0.5">
+                    Due {selectedOrder.delivery_date || 'TBD'}
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-1.5">
+                  <StatusBadge status={selectedOrder.status} />
+                  <span
+                    className={`px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] text-[#18181B] font-mono-num text-[10px] font-bold ${
+                      selectedBalance > 0 ? 'bg-[var(--dd-coral)]' : 'bg-[var(--dd-mint)]'
+                    }`}
+                  >
+                    {selectedBalance > 0 ? `${formatCurrency(selectedBalance)} Due` : 'Paid'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Vertical 7-Step Stage Timeline */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                    Production Stage
+                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                    Production Timeline
                   </span>
-                  <StatusBadge status={selectedOrder.status} />
+                  {selectedNextStatus && (
+                    <LoadingButton
+                      type="button"
+                      loading={advancingId === selectedOrder.id}
+                      onClick={(e) => handleStatusChange(selectedOrder, selectedNextStatus, e)}
+                      className="dd-btn-outline h-6.5 px-2 text-[11px]"
+                    >
+                      <span>Advance to {selectedNextStatus}</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </LoadingButton>
+                  )}
                 </div>
-                <div className="grid grid-cols-7 gap-1">
+
+                <div className="relative pl-5 space-y-1.5">
+                  <div className="absolute left-[7px] top-2 bottom-2 w-[1.5px] bg-[var(--dd-border-soft)]" />
                   {ORDER_STATUSES.map((st, idx) => {
-                    const currentIdx = ORDER_STATUSES.indexOf(selectedOrder.status)
-                    const active = idx <= currentIdx
+                    const done = idx <= selectedIdx
+                    const current = idx === selectedIdx
                     return (
                       <button
                         key={st}
                         type="button"
-                        title={`Set stage to ${st}`}
                         onClick={() => handleStatusChange(selectedOrder, st)}
-                        className="h-6 rounded-[2px] border text-[10px] font-mono-num font-semibold transition-colors"
-                        style={{
-                          borderColor: active
-                            ? STATUS_COLORS[st] || 'var(--dd-accent)'
-                            : 'var(--dd-border)',
-                          backgroundColor: active
-                            ? `${STATUS_COLORS[st]}22`
-                            : 'transparent',
-                          color: active ? 'var(--dd-ink)' : 'var(--dd-muted)',
-                        }}
+                        className="relative w-full flex items-center justify-between text-left py-0.5 group"
                       >
-                        {idx + 1}
+                        <span
+                          className={`absolute -left-5 w-3.5 h-3.5 rounded-full border-[1.5px] border-[#18181B] transition-colors ${
+                            current
+                              ? 'bg-[var(--dd-butter)]'
+                              : done
+                              ? 'bg-[#18181B] dark:bg-[#FAFAFA]'
+                              : 'bg-[var(--dd-surface)]'
+                          }`}
+                        />
+                        <span
+                          className={`text-[12px] ${
+                            current
+                              ? 'font-extrabold text-[var(--dd-ink)]'
+                              : done
+                              ? 'font-semibold text-[var(--dd-ink)]'
+                              : 'font-medium text-[var(--dd-muted)] group-hover:text-[var(--dd-ink)]'
+                          }`}
+                        >
+                          {st}
+                        </span>
+                        <span className="font-mono-num text-[10px] text-[var(--dd-muted)]">
+                          0{idx + 1}
+                        </span>
                       </button>
                     )
                   })}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[var(--dd-muted)]">
-                  <span>Tailor: {selectedOrder.employee_name || 'Unassigned'}</span>
-                  <span className="font-mono-num">Due {selectedOrder.delivery_date || '—'}</span>
-                </div>
               </div>
 
-              {/* Financial Summary */}
-              <div className="grid grid-cols-3 gap-2 p-3 dd-surface bg-[var(--dd-canvas)] font-mono-num text-[12px]">
-                <div>
-                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Total</div>
-                  <div className="font-semibold mt-0.5">
-                    {formatCurrency(selectedOrder.total_amount)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Advance</div>
-                  <div className="font-semibold mt-0.5">
-                    {formatCurrency(selectedOrder.advance_payment)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase text-[var(--dd-muted)]">Balance</div>
-                  <div
-                    className={`font-semibold mt-0.5 ${
-                      Number(selectedOrder.remaining_amount || 0) > 0
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
-                  >
-                    {formatCurrency(selectedOrder.remaining_amount)}
-                  </div>
-                </div>
-              </div>
-
-              {/* Garment Items */}
+              {/* Items List */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                  Garment Line Items ({selectedOrder.items?.length || 1})
+                <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                  Garment Items ({selectedOrder.items?.length || 1})
                 </div>
-                <div className="dd-surface divide-y divide-[var(--dd-border)]">
+                <div className="space-y-2">
                   {(selectedOrder.items?.length
                     ? selectedOrder.items
                     : [
@@ -627,26 +654,79 @@ function OrdersPage() {
                         },
                       ]
                   ).map((item, idx) => (
-                    <div key={item.id || idx} className="p-2.5 flex items-start justify-between gap-2">
-                      <div>
-                        <GarmentChip type={item.garment_type} />
-                        <div className="text-[11px] text-[var(--dd-muted)] mt-1">
-                          {item.fabric_source === 'Shop Fabric' && item.fabric_name
-                            ? `${item.fabric_name} (${item.fabric_meters_used} m)`
-                            : item.fabric_source}
+                    <div
+                      key={item.id || idx}
+                      className="p-2.5 rounded-[12px] border-[1.25px] border-[var(--dd-border)] bg-[var(--dd-tint)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <span className="w-7 h-7 rounded-[8px] border border-[#18181B] bg-[var(--dd-surface)] flex items-center justify-center shrink-0">
+                            <GarmentIcon type={item.garment_type} className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <div className="text-[12.5px] font-bold">{item.garment_type}</div>
+                            <div className="text-[11px] text-[var(--dd-muted)]">
+                              {item.fabric_source === 'Shop Fabric' && item.fabric_name
+                                ? `${item.fabric_name} (${item.fabric_meters_used} m)`
+                                : item.fabric_source}
+                            </div>
+                          </div>
                         </div>
-                        <StyleSpecBadges specs={item.style_specs} />
+                        <span className="font-mono-num text-[12px] font-bold">
+                          {formatCurrency(item.item_price)}
+                        </span>
                       </div>
-                      <span className="font-mono-num text-[12px] font-semibold">
-                        {formatCurrency(item.item_price)}
-                      </span>
+                      <StyleSpecBadges specs={item.style_specs} />
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-[var(--dd-border)]">
+              {/* Billing Summary */}
+              <div className="p-3 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-surface)] space-y-1 text-[12px] font-mono-num">
+                <div className="flex justify-between">
+                  <span className="text-[var(--dd-muted)]">Subtotal</span>
+                  <span className="font-semibold">{formatCurrency(selectedOrder.total_amount)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--dd-muted)]">Advance Paid</span>
+                  <span className="font-semibold">
+                    {formatCurrency(selectedOrder.advance_payment)}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-1.5 border-t border-[var(--dd-border-soft)] font-extrabold text-[13px]">
+                  <span>Balance Due</span>
+                  <span>{formatCurrency(selectedOrder.remaining_amount)}</span>
+                </div>
+              </div>
+
+              {/* Customer & Tailor Mini-Rows */}
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] border border-[var(--dd-border)] bg-[var(--dd-tint)]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-8 h-8 rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                    {initials(selectedOrder.customer_name)}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[12.5px] font-bold truncate">
+                      {selectedOrder.customer_name}
+                    </div>
+                    <div className="font-mono-num text-[11px] text-[var(--dd-muted)]">
+                      {selectedOrder.customer_phone || 'No phone'}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">
+                    Tailor
+                  </div>
+                  <div className="text-[11.5px] font-semibold">
+                    {selectedOrder.employee_name || 'Unassigned'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Action Footer */}
+              <div className="pt-1 flex flex-wrap items-center gap-2">
                 <Link
                   to="/invoices"
                   className="dd-btn-outline h-8 px-3 inline-flex items-center gap-1.5"
@@ -655,55 +735,55 @@ function OrdersPage() {
                   <span>Invoice</span>
                 </Link>
 
-                {selectedOrder.status === 'Ready' &&
-                  buildReadyWhatsAppUrl({
-                    phone: selectedOrder.customer_phone,
-                    customerName: selectedOrder.customer_name,
-                    garmentType: selectedOrder.garment_type,
-                    orderNumber: selectedOrder.order_number,
-                    shopName,
-                  }) && (
-                    <a
-                      href={buildReadyWhatsAppUrl({
-                        phone: selectedOrder.customer_phone,
-                        customerName: selectedOrder.customer_name,
-                        garmentType: selectedOrder.garment_type,
-                        orderNumber: selectedOrder.order_number,
-                        shopName,
-                      })}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="h-8 px-3 rounded-[3px] border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-emerald-500/20"
+                {selectedWaUrl ? (
+                  <a
+                    href={selectedWaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="dd-btn-primary h-8 px-3 flex-1 justify-center inline-flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp Pickup</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  selectedNextStatus && (
+                    <LoadingButton
+                      type="button"
+                      loading={advancingId === selectedOrder.id}
+                      onClick={(e) => handleStatusChange(selectedOrder, selectedNextStatus, e)}
+                      className="dd-btn-primary h-8 px-3 flex-1 justify-center"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>WhatsApp Ready</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
+                      <span>Advance Stage</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </LoadingButton>
+                  )
+                )}
               </div>
             </>
           )}
-        </SplitPaneInspector>
+        </aside>
       </div>
 
-      {/* New Multi-Item Order Slide-Over Drawer */}
+      {/* Centered Neo-Brutalist New Multi-Item Order Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Create New Order"
         subtitle="Add one or more garments. Shop Fabric deducts stock per item."
+        width="max-w-[620px]"
       >
         <form onSubmit={handleCreateOrder} className="flex-1 flex flex-col justify-between">
           <div className="p-5 space-y-4">
             {formError && (
-              <div className="px-3 py-2 border border-rose-500/30 bg-rose-500/10 text-rose-500 text-[12px] rounded-[3px]">
+              <div className="px-3 py-2 border-[1.5px] border-rose-500 bg-rose-500/10 text-rose-600 text-[12px] rounded-[10px]">
                 {formError}
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11.5px] font-medium mb-1">Customer</label>
+                <label className="block text-[11.5px] font-semibold mb-1">Customer</label>
                 <select
                   className={INPUT_CLS}
                   value={form.customer_id}
@@ -719,7 +799,7 @@ function OrdersPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11.5px] font-medium mb-1">Assigned Tailor</label>
+                <label className="block text-[11.5px] font-semibold mb-1">Assigned Tailor</label>
                 <select
                   className={INPUT_CLS}
                   value={form.employee_id}
@@ -735,16 +815,15 @@ function OrdersPage() {
               </div>
             </div>
 
-            {/* Garment Line Items */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
                   Garment Items ({form.items.length})
                 </span>
                 <button
                   type="button"
                   onClick={addItem}
-                  className="dd-btn-outline h-6 px-2 text-[11px] inline-flex items-center gap-1"
+                  className="dd-btn-outline h-6.5 px-2.5 text-[11px] inline-flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Garment</span>
@@ -754,10 +833,10 @@ function OrdersPage() {
               {form.items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-3 border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-canvas)] space-y-2"
+                  className="p-3 border-[1.5px] border-[var(--dd-border)] rounded-[12px] bg-[var(--dd-tint)] space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-num text-[10.5px] font-semibold uppercase text-[var(--dd-muted)]">
+                    <span className="font-mono-num text-[10.5px] font-bold uppercase text-[var(--dd-muted)]">
                       Item #{idx + 1}
                     </span>
                     {form.items.length > 1 && (
@@ -891,7 +970,7 @@ function OrdersPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11.5px] font-medium mb-1">Delivery Date</label>
+                <label className="block text-[11.5px] font-semibold mb-1">Delivery Date</label>
                 <input
                   type="date"
                   className={`${INPUT_CLS} font-mono-num`}
@@ -900,7 +979,9 @@ function OrdersPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11.5px] font-medium mb-1">Advance Payment (₹)</label>
+                <label className="block text-[11.5px] font-semibold mb-1">
+                  Advance Payment (₹)
+                </label>
                 <input
                   type="number"
                   step="1"
@@ -912,21 +993,23 @@ function OrdersPage() {
               </div>
             </div>
 
-            <div className="p-3 border border-[var(--dd-border)] rounded-[3px] bg-[var(--dd-canvas)] space-y-1 text-[12px]">
+            <div className="p-3 border-[1.5px] border-[var(--dd-border)] rounded-[12px] bg-[var(--dd-tint)] space-y-1 text-[12px]">
               <div className="flex items-center justify-between">
-                <span className="text-[var(--dd-muted)]">Running Total ({form.items.length} items)</span>
-                <span className="font-mono-num font-semibold">{formatCurrency(runningTotal)}</span>
+                <span className="text-[var(--dd-muted)]">
+                  Running Total ({form.items.length} items)
+                </span>
+                <span className="font-mono-num font-bold">{formatCurrency(runningTotal)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[var(--dd-muted)]">Remaining Balance</span>
-                <span className="font-mono-num font-bold text-[13px]">
+                <span className="font-mono-num font-extrabold text-[13px]">
                   {formatCurrency(remainingAmount)}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="px-5 py-3.5 border-t border-[var(--dd-border)] flex items-center justify-end gap-2">
+          <div className="px-5 py-3.5 border-t-[1.5px] border-[var(--dd-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}

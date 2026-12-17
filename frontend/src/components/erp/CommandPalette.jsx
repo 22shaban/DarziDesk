@@ -208,13 +208,13 @@ export function CommandPalette({ open, onOpenChange }) {
               return (
                 <Command.Item
                   key={item.to}
-                  value={`${item.shortLabel || item.label} ${item.to}`}
+                  value={`${item.label} ${item.to}`}
                   onSelect={() => runAction(() => navigate(item.to))}
                   className="px-3 py-1.5 rounded-[10px] text-[12.5px] font-semibold flex items-center justify-between cursor-pointer aria-selected:bg-[var(--dd-butter)] aria-selected:text-[#18181B]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.shortLabel || item.label}</span>
+                    <span>{item.label}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-num opacity-70">
                     <span>{item.shortcut}</span>

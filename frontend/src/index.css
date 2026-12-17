@@ -37,8 +37,8 @@
   --dd-tint: #16161a;
   --dd-popover: #0e0e10;
   --dd-hover: #18181d;
-  --dd-border: #3a3a40;
-  --dd-border-soft: #26262b;
+  --dd-border: #2e2e34;
+  --dd-border-soft: #242429;
   --dd-border-strong: #fafafa;
   --dd-ink: #fafafa;
   --dd-muted: #a1a1aa;
@@ -95,6 +95,12 @@
   border: 1.5px solid var(--dd-border-strong);
   border-radius: 14px;
   box-shadow: var(--dd-tactile-shadow);
+}
+
+.dd-spotlight {
+  border: 1.5px solid var(--dd-border-strong);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0px var(--dd-border-strong);
 }
 
 /* Tactile Primary CTA (Butter Yellow + 1.5px border + 2px tactile offset) */

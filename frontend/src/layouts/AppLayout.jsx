@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import apiClient, { authStorage } from '../api/client'
 import { CommandPalette } from '../components/erp/CommandPalette'
+import { Sidebar } from '../components/erp/Sidebar'
 import { TopBar } from '../components/erp/TopBar'
 import { ALL_NAV_MODULES } from '../constants/navigation'
 
@@ -10,16 +11,27 @@ function AppLayout() {
   const location = useLocation()
 
   const [shopName, setShopName] = useState("Royal Men's Tailor")
+  const [ownerName, setOwnerName] = useState('Master Owner')
+  const [counts, setCounts] = useState({ activeOrders: 0, lowStock: 0 })
+  const [employees, setEmployees] = useState([])
   const [notifications, setNotifications] = useState([])
   const [cmdOpen, setCmdOpen] = useState(false)
 
-  const refreshNotifications = useCallback(() => {
-    apiClient
-      .get('/dashboard/summary')
-      .then((res) => {
-        if (Array.isArray(res.data?.recent_activity)) {
-          setNotifications(res.data.recent_activity.slice(0, 6))
+  const refreshShellData = useCallback(() => {
+    Promise.all([
+      apiClient.get('/dashboard/summary'),
+      apiClient.get('/employees'),
+    ])
+      .then(([sumRes, empRes]) => {
+        const kpis = sumRes.data?.kpis || {}
+        setCounts({
+          activeOrders: Number(kpis.active_orders ?? 0),
+          lowStock: Number(kpis.low_stock_count ?? 0),
+        })
+        if (Array.isArray(sumRes.data?.recent_activity)) {
+          setNotifications(sumRes.data.recent_activity.slice(0, 6))
         }
+        setEmployees(empRes.data?.employees || [])
       })
       .catch(() => {})
   }, [])
@@ -28,9 +40,8 @@ function AppLayout() {
     apiClient
       .get('/store-profile')
       .then((res) => {
-        if (res.data?.shop_name) {
-          setShopName(res.data.shop_name)
-        }
+        if (res.data?.shop_name) setShopName(res.data.shop_name)
+        if (res.data?.owner_name) setOwnerName(res.data.owner_name)
       })
       .catch(() => {})
   }, [])
@@ -43,8 +54,8 @@ function AppLayout() {
   }, [loadStoreProfile])
 
   useEffect(() => {
-    refreshNotifications()
-  }, [location.pathname, refreshNotifications])
+    refreshShellData()
+  }, [location.pathname, refreshShellData])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -91,26 +102,26 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--dd-canvas)] text-[var(--dd-ink)]">
-      <TopBar
+    <div className="min-h-screen flex bg-[var(--dd-canvas)] text-[var(--dd-ink)]">
+      <Sidebar
         shopName={shopName}
+        ownerName={ownerName}
+        counts={counts}
         onLogout={handleLogout}
-        onOpenCmd={() => setCmdOpen(true)}
-        notifications={notifications}
-        onRefreshNotifications={refreshNotifications}
       />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-8 py-6">
-        <Outlet />
-      </main>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar
+          onOpenCmd={() => setCmdOpen(true)}
+          notifications={notifications}
+          onRefreshNotifications={refreshShellData}
+          employees={employees}
+        />
 
-      <footer className="no-print py-3.5 px-8 border-t-[1.5px] border-[var(--dd-border-soft)] max-w-[1440px] w-full mx-auto flex items-center justify-between text-[10.5px] font-mono-num uppercase tracking-[0.12em] text-[var(--dd-muted)]">
-        <span>DarziDesk // 02</span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          SQLite · Local Workspace
-        </span>
-      </footer>
+        <main className="flex-1 w-full px-6 py-5">
+          <Outlet />
+        </main>
+      </div>
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
     </div>

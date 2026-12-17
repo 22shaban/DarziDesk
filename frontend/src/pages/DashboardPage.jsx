@@ -1,83 +1,109 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { toast } from 'sonner'
 import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
+  AlertTriangle,
   ArrowRight,
-  ChevronRight,
+  ArrowUpDown,
+  ClipboardList,
+  Download,
   ExternalLink,
+  IndianRupee,
+  Layers,
   MessageCircle,
   Plus,
-  RefreshCw,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react'
 import apiClient from '../api/client'
-import { EmptyState, ErrorState, LoadingButton, TableSkeleton } from '../components/erp/States'
-import { Modal } from '../components/ui/Modal'
+import { ErrorState, TableSkeleton } from '../components/erp/States'
+import { GarmentIcon } from '../components/tailoring/GarmentIcons'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { GarmentChip } from '../components/tailoring/GarmentIcons'
-import {
-  ORDER_STATUSES,
-  buildReadyWhatsAppUrl,
-  formatCurrency,
-} from '../constants/tailoring'
+import { buildReadyWhatsAppUrl, formatCurrency } from '../constants/tailoring'
 
-function formatTime(isoString) {
-  if (!isoString) return '—'
-  try {
-    const d = new Date(isoString)
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-  } catch {
-    return '—'
-  }
+function getGreeting() {
+  const hr = new Date().getHours()
+  if (hr < 12) return 'Good morning'
+  if (hr < 17) return 'Good afternoon'
+  return 'Good evening'
 }
 
-function getDueMeta(deliveryDate, status) {
-  if (!deliveryDate || status === 'Delivered') {
-    return { label: deliveryDate || '—', overdue: false, today: false }
-  }
-  const todayStr = new Date().toISOString().slice(0, 10)
-  if (deliveryDate < todayStr) return { label: `${deliveryDate} · Overdue`, overdue: true, today: false }
-  if (deliveryDate === todayStr) return { label: `${deliveryDate} · Today`, overdue: false, today: true }
-  return { label: deliveryDate, overdue: false, today: false }
+function formatTodayDate() {
+  return new Date().toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
-function StageProgressBar({ status }) {
-  const idx = ORDER_STATUSES.indexOf(status)
-  const pct = idx >= 0 ? Math.round(((idx + 1) / ORDER_STATUSES.length) * 100) : 14
-  return (
-    <div
-      className="w-16 h-2.5 rounded-full border-[1.25px] border-[#18181B] bg-[#F4F1EA] overflow-hidden"
-      title={`Stage ${idx + 1} of ${ORDER_STATUSES.length}: ${status}`}
-    >
-      <div className="h-full bg-[#18181B] rounded-full" style={{ width: `${pct}%` }} />
-    </div>
-  )
+function initials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'CL'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
+function exportDashboardCsv(orders) {
+  const headers = ['Order Number', 'Customer', 'Garment', 'Status', 'Delivery Date', 'Total', 'Balance']
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const lines = [
+    headers.map(esc).join(','),
+    ...orders.map((o) =>
+      [o.order_number, o.customer_name, o.garment_type, o.status, o.delivery_date || '', o.total_amount, o.remaining_amount]
+        .map(esc)
+        .join(',')
+    ),
+  ]
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `darzidesk-overview-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 function DashboardPage() {
   const navigate = useNavigate()
   const [summary, setSummary] = useState(null)
   const [orders, setOrders] = useState([])
-  const [shopName, setShopName] = useState("Royal Men's Tailor")
+  const [fabrics, setFabrics] = useState([])
+  const [profile, setProfile] = useState({ shop_name: "Royal Men's Tailor", owner_name: 'Master Owner' })
+  const [range, setRange] = useState('Month') // 'Today' | 'Week' | 'Month'
+  const [sortAsc, setSortAsc] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeTab, setActiveTab] = useState('recent') // 'recent' | 'production' | 'due'
-  const [advancingId, setAdvancingId] = useState(null)
-  const [quickOrder, setQuickOrder] = useState(null)
 
   const loadDashboard = useCallback(async () => {
     setError('')
     try {
-      const [sumRes, ordRes, profRes] = await Promise.all([
+      const [sumRes, ordRes, fabRes, profRes] = await Promise.all([
         apiClient.get('/dashboard/summary'),
         apiClient.get('/orders'),
+        apiClient.get('/fabrics'),
         apiClient.get('/store-profile'),
       ])
       setSummary(sumRes.data)
       setOrders(Array.isArray(ordRes.data) ? ordRes.data : ordRes.data?.orders || [])
-      if (profRes.data?.shop_name) setShopName(profRes.data.shop_name)
+      setFabrics(Array.isArray(fabRes.data) ? fabRes.data : fabRes.data?.fabrics || [])
+      if (profRes.data) {
+        setProfile({
+          shop_name: profRes.data.shop_name || "Royal Men's Tailor",
+          owner_name: profRes.data.owner_name || 'Master Owner',
+        })
+      }
     } catch {
-      setError('Unable to load atelier summary.')
+      setError('Unable to load atelier dashboard.')
     } finally {
       setLoading(false)
     }
@@ -87,49 +113,45 @@ function DashboardPage() {
     loadDashboard()
   }, [loadDashboard])
 
-  const handleAdvanceOrder = async (order, e) => {
-    if (e) e.stopPropagation()
-    const idx = ORDER_STATUSES.indexOf(order.status)
-    if (idx < 0 || idx >= ORDER_STATUSES.length - 1) return
-    const nextStatus = ORDER_STATUSES[idx + 1]
-    setAdvancingId(order.id)
-    try {
-      const res = await apiClient.patch(`/orders/${order.id}/status`, { status: nextStatus })
-      toast.success(`${order.order_number} moved to ${nextStatus}`)
-      if (quickOrder?.id === order.id) {
-        setQuickOrder(res.data)
-      }
-      await loadDashboard()
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to advance order stage')
-    } finally {
-      setAdvancingId(null)
-    }
-  }
-
   const todayStr = new Date().toISOString().slice(0, 10)
 
-  const queueRows = useMemo(() => {
-    if (activeTab === 'due') {
-      return orders.filter(
-        (o) => o.status !== 'Delivered' && o.delivery_date && o.delivery_date <= todayStr
-      )
-    }
-    if (activeTab === 'production') {
-      return orders.filter((o) =>
-        ['New', 'Measurements', 'Cutting', 'Stitching', 'Quality Check'].includes(o.status)
-      )
-    }
-    return orders.slice(0, 10)
-  }, [orders, activeTab, todayStr])
+  const lowStockItems = useMemo(
+    () =>
+      fabrics.filter(
+        (f) => Number(f.quantity_meters ?? 0) <= Number(f.low_stock_threshold ?? 10)
+      ),
+    [fabrics]
+  )
 
-  const pipelineCounts = useMemo(() => {
-    const stages = ['New', 'Cutting', 'Stitching', 'Quality Check', 'Ready']
-    const total = Math.max(1, orders.filter((o) => o.status !== 'Delivered').length)
-    return stages.map((st) => {
-      const count = orders.filter((o) => o.status === st).length
-      return { stage: st, count, pct: Math.round((count / total) * 100) }
+  const overdueOrders = useMemo(
+    () =>
+      orders.filter(
+        (o) => o.status !== 'Delivered' && o.delivery_date && o.delivery_date <= todayStr
+      ),
+    [orders, todayStr]
+  )
+
+  const recentOrders = useMemo(() => {
+    const list = [...orders].slice(0, 8)
+    if (sortAsc) list.reverse()
+    return list
+  }, [orders, sortAsc])
+
+  const topGarments = useMemo(() => {
+    const counts = {}
+    orders.forEach((o) => {
+      const g = o.garment_type || 'Suit'
+      counts[g] = (counts[g] || 0) + 1
     })
+    const sorted = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+    const maxCount = Math.max(1, sorted[0]?.[1] || 1)
+    return sorted.map(([garment, count]) => ({
+      garment,
+      count,
+      pct: Math.round((count / maxCount) * 100),
+    }))
   }, [orders])
 
   if (error && !summary) {
@@ -141,11 +163,10 @@ function DashboardPage() {
   }
 
   const kpis = summary?.kpis || {}
-  const revenueOverview = summary?.revenue_overview || []
   const readyForPickup = summary?.ready_for_pickup || []
-  const recentActivity = summary?.recent_activity || []
+  const revenueOverview = summary?.revenue_overview || []
 
-  const sparkData =
+  const chartData =
     revenueOverview.length > 1
       ? revenueOverview
       : [
@@ -155,486 +176,425 @@ function DashboardPage() {
             : [{ month: 'Current', revenue: kpis.monthly_revenue || 0 }]),
         ]
 
-  const quickNextStatus = quickOrder
-    ? (() => {
-        const idx = ORDER_STATUSES.indexOf(quickOrder.status)
-        return idx >= 0 && idx < ORDER_STATUSES.length - 1 ? ORDER_STATUSES[idx + 1] : null
-      })()
-    : null
+  const attentionCount = readyForPickup.length + overdueOrders.length + lowStockItems.length
+
+  const insightParts = []
+  if (lowStockItems.length > 0) {
+    insightParts.push(`${lowStockItems.length} fabric${lowStockItems.length > 1 ? 's' : ''} running low`)
+  }
+  if (readyForPickup.length > 0) {
+    insightParts.push(`${readyForPickup.length} order${readyForPickup.length > 1 ? 's' : ''} ready for pickup`)
+  }
+  if (overdueOrders.length > 0) {
+    insightParts.push(`${overdueOrders.length} due today/overdue`)
+  }
+  const insightHeadline =
+    insightParts.length > 0
+      ? insightParts.join(' & ')
+      : 'All atelier orders and fabric stocks are on track.'
 
   return (
-    <div className="space-y-6">
-      {/* BAND 1 — Asymmetric 60% / 40% Tactile Hero */}
+    <div className="space-y-5">
+      {/* 1. Greeting & Controls Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] font-extrabold tracking-tight leading-tight">
+            {getGreeting()}, {profile.owner_name}
+          </h1>
+          <p className="text-[12.5px] font-medium text-[var(--dd-muted)] mt-0.5">
+            {formatTodayDate()} · {profile.shop_name} · Local SQLite synced
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex border-[1.5px] border-[var(--dd-border)] rounded-[10px] bg-[var(--dd-surface)] p-0.5">
+            {['Today', 'Week', 'Month'].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRange(r)}
+                className={`h-7 px-2.5 rounded-[8px] text-[11.5px] font-bold inline-flex items-center gap-1 transition-colors ${
+                  range === r
+                    ? 'bg-[var(--dd-butter)] text-[#18181B] border border-[#18181B]'
+                    : 'text-[var(--dd-muted)] hover:text-[var(--dd-ink)]'
+                }`}
+              >
+                {range === r && <span className="w-1.5 h-1.5 rounded-full bg-[#18181B]" />}
+                <span>{r}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => exportDashboardCsv(orders)}
+            className="dd-btn-outline h-8 px-3 inline-flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/orders?new=1')}
+            className="dd-btn-primary h-8 px-3.5 inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
+            <span>New Order</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. 4 Equal KPI Cards (White Surface + Pastel Icon Square) */}
       <section
-        aria-label="Revenue and Key Metrics"
-        className="grid grid-cols-1 lg:grid-cols-[60fr_40fr] gap-4 items-stretch"
+        aria-label="Key Performance Indicators"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
       >
-        {/* Left 60%: Tactile Coral Monthly Revenue + Sparkline */}
-        <div className="rounded-[16px] border-[1.5px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] p-6 flex flex-col justify-between shadow-[3px_3px_0px_#18181B] dark:shadow-[3px_3px_0px_#FAFAFA]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
-              01 / Monthly Revenue · {shopName}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white/60 font-mono-num text-[10.5px] font-bold">
-              {readyForPickup.length} Ready
+        <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[12px] font-bold text-[var(--dd-muted)]">Gross Revenue</span>
+            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-center shrink-0">
+              <IndianRupee className="w-4 h-4" />
             </span>
           </div>
-
-          <div className="font-mono-num text-[52px] sm:text-[60px] font-extrabold tracking-tight leading-none my-4">
-            {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
-          </div>
-
-          <div className="h-[72px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={sparkData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1.5px solid #18181B',
-                    borderRadius: '10px',
-                    color: '#18181B',
-                    fontSize: '11.5px',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontWeight: 700,
-                  }}
-                  formatter={(val) => [formatCurrency(val), 'Revenue']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#18181B"
-                  strokeWidth={2.25}
-                  fill="#18181B"
-                  fillOpacity={0.12}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="mt-2">
+            <div className="font-mono-num text-[24px] font-extrabold leading-none">
+              {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
+            </div>
+            <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-1.5 inline-flex items-center gap-1">
+              <TrendingUp className="w-3 h-3" />
+              <span>{range} billed total</span>
+            </div>
           </div>
         </div>
 
-        {/* Right 40%: Three Stacked Tactile Pastel Metric Cards */}
-        <div className="flex flex-col gap-3 justify-between">
-          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
-                Active Orders
-              </div>
-              <div className="text-[12px] font-semibold opacity-75 mt-0.5">
-                In production &amp; ready
-              </div>
-            </div>
-            <div className="font-mono-num text-[32px] font-extrabold leading-none">
+        <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[12px] font-bold text-[var(--dd-muted)]">Active Orders</span>
+            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] flex items-center justify-center shrink-0">
+              <ClipboardList className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="font-mono-num text-[24px] font-extrabold leading-none">
               {loading ? '—' : String(kpis.active_orders ?? 0).padStart(2, '0')}
             </div>
-          </div>
-
-          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
-                Inventory Value
-              </div>
-              <div className="text-[12px] font-semibold opacity-75 mt-0.5">
-                Shop fabric valuation
-              </div>
+            <div className="text-[11px] font-semibold text-[var(--dd-muted)] mt-1.5">
+              {readyForPickup.length} ready for pickup
             </div>
-            <div className="font-mono-num text-[28px] font-extrabold leading-none">
+          </div>
+        </div>
+
+        <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[12px] font-bold text-[var(--dd-muted)]">Inventory Value</span>
+            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-lavender)] text-[#18181B] flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="font-mono-num text-[24px] font-extrabold leading-none">
               {loading ? '—' : formatCurrency(kpis.inventory_value ?? 0)}
             </div>
-          </div>
-
-          <div className="flex-1 rounded-[14px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] px-5 py-4 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.1em] opacity-80">
-                Low Stock Alerts
-              </div>
-              <Link
-                to="/inventory"
-                className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white text-[11px] font-bold hover:bg-[#FAF8F2]"
-              >
-                <span>Restock</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
+            <div className="text-[11px] font-semibold text-[var(--dd-muted)] mt-1.5">
+              {fabrics.length} fabrics tracked
             </div>
-            <div className="font-mono-num text-[32px] font-extrabold leading-none">
+          </div>
+        </div>
+
+        <div className="dd-surface p-4 flex flex-col justify-between min-h-[108px]">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[12px] font-bold text-[var(--dd-muted)]">Low Stock Fabrics</span>
+            <span className="w-8 h-8 rounded-[10px] border-[1.25px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="font-mono-num text-[24px] font-extrabold leading-none">
               {loading ? '—' : String(kpis.low_stock_count ?? 0).padStart(2, '0')}
+            </div>
+            <div className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5">
+              {lowStockItems.length} below threshold
             </div>
           </div>
         </div>
       </section>
 
-      {/* BAND 2 — Asymmetric 65% / 35% Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-4 items-start">
-        {/* Left 65%: The Atelier Ledger */}
-        <section className="dd-surface overflow-hidden">
-          <div className="px-4 py-3 border-b-[1.5px] border-[var(--dd-border)] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--dd-muted)] mr-1">
-                02 / Atelier Ledger
-              </span>
-              <div className="flex items-center gap-1" role="tablist" aria-label="Ledger filter">
-                {[
-                  { id: 'recent', label: 'All Recent' },
-                  { id: 'production', label: 'In Production' },
-                  { id: 'due', label: 'Due Today / Overdue' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`h-7 px-2.5 rounded-[9px] text-[11.5px] font-bold transition-colors ${
-                      activeTab === tab.id
-                        ? 'bg-[var(--dd-butter)] text-[#18181B] border-[1.5px] border-[#18181B]'
-                        : 'text-[var(--dd-muted)] border-[1.5px] border-transparent hover:bg-[var(--dd-tint)] hover:text-[var(--dd-ink)]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+      {/* 3. Main 2-Column Workspace (66% Left / 34% Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[66fr_34fr] gap-4 items-start">
+        {/* Left Column */}
+        <div className="space-y-4">
+          {/* Revenue Trends ComposedChart */}
+          <section className="dd-surface p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-[14px] font-bold">Revenue trends</h2>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="font-mono-num text-[22px] font-extrabold">
+                    {loading ? '—' : formatCurrency(kpis.monthly_revenue ?? 0)}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] text-[10.5px] font-bold">
+                    +{chartData.length} mo
+                  </span>
+                </div>
+              </div>
+              <Link
+                to="/reports"
+                className="dd-btn-outline h-7 px-2.5 text-[11px] inline-flex items-center gap-1"
+              >
+                <span>Full Reports</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+
+            <div className="h-[200px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--dd-border-soft)" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 11, fill: 'var(--dd-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: 'var(--dd-muted)' }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1.5px solid #18181B',
+                      borderRadius: '10px',
+                      boxShadow: '2px 2px 0px #18181B',
+                      color: '#18181B',
+                      fontSize: '12px',
+                      fontFamily: 'JetBrains Mono, monospace',
+                      fontWeight: 700,
+                    }}
+                    formatter={(val) => [formatCurrency(val), 'Revenue']}
+                  />
+                  <Bar
+                    dataKey="revenue"
+                    fill="#D4B5F9"
+                    stroke="#18181B"
+                    strokeWidth={1.25}
+                    radius={[6, 6, 0, 0]}
+                    barSize={28}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="#18181B"
+                    strokeWidth={2}
+                    dot={{ r: 3.5, fill: '#F6E266', stroke: '#18181B', strokeWidth: 1.5 }}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+
+          {/* Recent Orders Card */}
+          <section className="dd-surface overflow-hidden">
+            <div className="px-4 py-3 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between gap-2">
+              <h2 className="text-[14px] font-bold">Recent orders</h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSortAsc((prev) => !prev)}
+                  className="dd-btn-outline h-7 px-2.5 text-[11px] inline-flex items-center gap-1"
+                >
+                  <ArrowUpDown className="w-3 h-3" />
+                  <span>Sort</span>
+                </button>
+                <Link
+                  to="/orders"
+                  className="dd-btn-outline h-7 px-2.5 text-[11px] inline-flex items-center gap-1"
+                >
+                  <span>All Orders</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={loadDashboard}
-                title="Refresh ledger"
-                className="dd-btn-outline h-7 w-7 inline-flex items-center justify-center"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
-              <Link
-                to="/orders"
-                className="dd-btn-outline h-7 px-2.5 text-[11.5px] inline-flex items-center gap-1"
-              >
-                <span>All Orders</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {loading ? (
-            <TableSkeleton rows={7} cols={6} />
-          ) : queueRows.length === 0 ? (
-            <EmptyState
-              title="No orders in this view"
-              description="Switch tabs or create a new tailoring order to populate the ledger."
-              actionLabel={
-                <span className="inline-flex items-center gap-1">
-                  <Plus className="w-3.5 h-3.5" />
-                  New Order
-                </span>
-              }
-              onAction={() => navigate('/orders?new=1')}
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="h-9 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                    <th className="px-4">Order</th>
-                    <th className="px-3">Customer</th>
-                    <th className="px-3">Stage</th>
-                    <th className="px-3">Due</th>
-                    <th className="px-3 text-right">Balance</th>
-                    <th className="px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--dd-border-soft)]">
-                  {queueRows.map((order) => {
-                    const due = getDueMeta(order.delivery_date, order.status)
-                    const idx = ORDER_STATUSES.indexOf(order.status)
-                    const canAdvance = idx >= 0 && idx < ORDER_STATUSES.length - 1
-                    const balance = Number(order.remaining_amount || 0)
-
-                    return (
+            {loading ? (
+              <TableSkeleton rows={6} cols={5} />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="h-9 border-b-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
+                      <th className="px-4">Order</th>
+                      <th className="px-3">Customer</th>
+                      <th className="px-3">Garment</th>
+                      <th className="px-3">Status</th>
+                      <th className="px-4 text-right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--dd-border-soft)]">
+                    {recentOrders.map((order) => (
                       <tr
                         key={order.id}
-                        onClick={() => setQuickOrder(order)}
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setQuickOrder(order)
-                          }
-                        }}
-                        className={`h-10.5 cursor-pointer transition-colors ${
-                          due.overdue
-                            ? 'bg-[#F5B8A8]/20 hover:bg-[#F5B8A8]/35'
-                            : 'hover:bg-[var(--dd-tint)]'
-                        }`}
+                        onClick={() => navigate(`/orders?selected=${order.id}`)}
+                        className="h-10.5 hover:bg-[var(--dd-tint)] cursor-pointer transition-colors"
                       >
                         <td className="px-4 font-mono-num text-[12px] font-bold whitespace-nowrap">
                           {order.order_number}
                         </td>
-                        <td className="px-3 min-w-[160px]">
+                        <td className="px-3">
                           <div className="flex items-center gap-2">
-                            <GarmentChip type={order.garment_type} />
+                            <span className="w-6 h-6 rounded-full border border-[#18181B] bg-[var(--dd-periwinkle)] text-[#18181B] text-[9.5px] font-extrabold flex items-center justify-center shrink-0">
+                              {initials(order.customer_name)}
+                            </span>
                             <span className="text-[12.5px] font-semibold truncate max-w-[140px]">
                               {order.customer_name}
                             </span>
                           </div>
                         </td>
                         <td className="px-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <StageProgressBar status={order.status} />
-                            <StatusBadge status={order.status} />
-                          </div>
-                        </td>
-                        <td className="px-3 font-mono-num text-[11.5px] whitespace-nowrap">
-                          <span
-                            className={
-                              due.overdue
-                                ? 'text-rose-700 dark:text-rose-400 font-bold'
-                                : due.today
-                                ? 'text-amber-700 dark:text-amber-400 font-bold'
-                                : 'text-[var(--dd-muted)]'
-                            }
-                          >
-                            {due.label}
+                          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
+                            <GarmentIcon type={order.garment_type} className="w-3.5 h-3.5" />
+                            <span>{order.garment_type}</span>
                           </span>
                         </td>
-                        <td className="px-3 font-mono-num text-[12px] text-right whitespace-nowrap">
-                          {balance > 0 ? (
-                            <span className="text-rose-700 dark:text-rose-400 font-bold">
-                              {formatCurrency(balance)}
-                            </span>
-                          ) : (
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                              Paid
-                            </span>
-                          )}
+                        <td className="px-3 whitespace-nowrap">
+                          <StatusBadge status={order.status} />
                         </td>
-                        <td className="px-4 text-right whitespace-nowrap">
-                          {canAdvance ? (
-                            <LoadingButton
-                              type="button"
-                              loading={advancingId === order.id}
-                              onClick={(e) => handleAdvanceOrder(order, e)}
-                              className="dd-btn-outline h-6.5 px-2.5 text-[11px]"
-                            >
-                              <span>Advance</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </LoadingButton>
-                          ) : (
-                            <span className="text-[11px] font-semibold text-[var(--dd-muted)]">
-                              Done
-                            </span>
-                          )}
+                        <td className="px-4 font-mono-num text-[12.5px] font-bold text-right whitespace-nowrap">
+                          {formatCurrency(order.total_amount)}
                         </td>
                       </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {/* Right 35%: Action & Pipeline Rail */}
-        <aside className="space-y-4">
-          {/* Ready for Pickup */}
-          <section className="dd-surface overflow-hidden">
-            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
-                03 / Ready for Pickup
-              </span>
-              <span className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--dd-mint)] text-[#18181B] border-[1.25px] border-[#18181B]">
-                {readyForPickup.length}
-              </span>
-            </div>
-
-            {loading ? (
-              <TableSkeleton rows={3} cols={3} />
-            ) : readyForPickup.length === 0 ? (
-              <div className="p-4 text-[12px] text-[var(--dd-muted)]">
-                No orders currently waiting for pickup.
-              </div>
-            ) : (
-              <div className="p-3 space-y-2">
-                {readyForPickup.map((item) => {
-                  const waUrl = buildReadyWhatsAppUrl({
-                    phone: item.customer_phone,
-                    customerName: item.customer_name,
-                    garmentType: item.garment_type,
-                    orderNumber: item.order_number,
-                    shopName,
-                  })
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-3 rounded-[12px] border-[1.5px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-[12.5px] font-bold truncate">
-                          <span className="font-mono-num">{item.order_number}</span> ·{' '}
-                          {item.customer_name}
-                        </div>
-                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                          <GarmentChip type={item.garment_type} />
-                          {Number(item.remaining_amount || 0) > 0 && (
-                            <span className="font-mono-num text-[11px] font-bold">
-                              Due {formatCurrency(item.remaining_amount)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      {waUrl && (
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="h-7 px-2.5 rounded-[8px] border-[1.5px] border-[#18181B] bg-[var(--dd-butter)] text-[#18181B] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 shadow-[1.5px_1.5px_0px_#18181B]"
-                        >
-                          <MessageCircle className="w-3 h-3" />
-                          <span>WhatsApp</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </a>
-                      )}
-                    </div>
-                  )
-                })}
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
+        </div>
 
-          {/* Order Pipeline */}
+        {/* Right Column */}
+        <aside className="space-y-4">
+          {/* Live Atelier Insight Card (Butter Yellow + 3px offset) */}
+          <section className="dd-spotlight bg-[var(--dd-butter)] text-[#18181B] p-4 space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-white text-[10.5px] font-bold">
+              <Sparkles className="w-3 h-3" />
+              <span>Atelier Insight · Live</span>
+            </span>
+            <p className="text-[14px] font-extrabold leading-snug">{insightHeadline}</p>
+            <div className="flex items-center gap-2 pt-0.5">
+              <Link
+                to="/orders"
+                className="h-7 px-2.5 rounded-[8px] border-[1.5px] border-[#18181B] bg-white text-[11px] font-bold inline-flex items-center gap-1"
+              >
+                <span>Open Queue</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+          </section>
+
+          {/* Needs Attention Card */}
           <section className="dd-surface overflow-hidden">
             <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
-                04 / Order Pipeline
+              <span className="text-[13px] font-bold">Needs attention</span>
+              <span className="font-mono-num text-[10.5px] font-bold px-2 py-0.5 rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B]">
+                {attentionCount} open
               </span>
             </div>
-            <div className="p-3.5 space-y-2.5">
-              {pipelineCounts.map((p) => (
-                <div key={p.stage} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11.5px] font-semibold">
-                    <span>{p.stage}</span>
-                    <span className="font-mono-num font-bold">{p.count}</span>
+
+            <div className="p-3 space-y-2 max-h-[290px] overflow-y-auto">
+              {readyForPickup.map((item) => {
+                const waUrl = buildReadyWhatsAppUrl({
+                  phone: item.customer_phone,
+                  customerName: item.customer_name,
+                  garmentType: item.garment_type,
+                  orderNumber: item.order_number,
+                  shopName: profile.shop_name,
+                })
+                return (
+                  <div
+                    key={`ready-${item.id}`}
+                    className="p-2.5 rounded-[12px] border-[1.25px] border-[#18181B] bg-[var(--dd-mint)] text-[#18181B] flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[12px] font-bold truncate">
+                        {item.order_number} · {item.customer_name}
+                      </div>
+                      <div className="text-[11px] font-medium opacity-80">Ready for pickup</div>
+                    </div>
+                    {waUrl && (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="h-6.5 px-2 rounded-[8px] border-[1.25px] border-[#18181B] bg-[var(--dd-butter)] text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                      >
+                        <MessageCircle className="w-3 h-3" />
+                        <span>WhatsApp</span>
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    )}
                   </div>
-                  <div className="h-2.5 w-full rounded-full border-[1.25px] border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
+                )
+              })}
+
+              {lowStockItems.slice(0, 3).map((fab) => (
+                <div
+                  key={`fab-${fab.id}`}
+                  className="p-2.5 rounded-[12px] border-[1.25px] border-[#18181B] bg-[var(--dd-coral)] text-[#18181B] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[12px] font-bold truncate">{fab.name}</div>
+                    <div className="font-mono-num text-[11px] font-semibold">
+                      {fab.quantity_meters} m left
+                    </div>
+                  </div>
+                  <Link
+                    to={`/inventory?q=${encodeURIComponent(fab.name)}`}
+                    className="h-6.5 px-2 rounded-[8px] border-[1.25px] border-[#18181B] bg-white text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0"
+                  >
+                    <span>Restock</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              ))}
+
+              {attentionCount === 0 && (
+                <div className="py-4 text-center text-[12px] text-[var(--dd-muted)]">
+                  No urgent items right now.
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Top Garments Card */}
+          <section className="dd-surface p-4 space-y-3">
+            <h2 className="text-[13px] font-bold">Top garments</h2>
+            <div className="space-y-2.5">
+              {topGarments.map((item) => (
+                <div key={item.garment} className="space-y-1">
+                  <div className="flex items-center justify-between text-[12px] font-semibold">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-[7px] border border-[#18181B] bg-[var(--dd-tint)] flex items-center justify-center">
+                        <GarmentIcon type={item.garment} className="w-3.5 h-3.5" />
+                      </span>
+                      <span>{item.garment}</span>
+                    </span>
+                    <span className="font-mono-num font-bold">{item.count}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full border border-[#18181B] bg-[var(--dd-tint)] overflow-hidden">
                     <div
-                      className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full transition-all"
-                      style={{ width: `${Math.max(p.count > 0 ? 8 : 0, p.pct)}%` }}
+                      className="h-full bg-[#18181B] dark:bg-[#FAFAFA] rounded-full"
+                      style={{ width: `${item.pct}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
           </section>
-
-          {/* Live Activity */}
-          <section className="dd-surface overflow-hidden">
-            <div className="px-4 py-2.5 border-b-[1.5px] border-[var(--dd-border)] flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em]">
-                05 / Live Activity
-              </span>
-              <span className="font-mono-num text-[10.5px] font-semibold text-[var(--dd-muted)]">
-                Recent
-              </span>
-            </div>
-
-            {loading ? (
-              <TableSkeleton rows={4} cols={2} />
-            ) : recentActivity.length === 0 ? (
-              <div className="p-4 text-[12px] text-[var(--dd-muted)]">No activity logged yet.</div>
-            ) : (
-              <div className="divide-y divide-[var(--dd-border-soft)] max-h-56 overflow-y-auto">
-                {recentActivity.slice(0, 6).map((act) => (
-                  <div key={act.id} className="px-4 py-2.5 flex items-start justify-between gap-2">
-                    <span className="text-[12px] font-medium leading-snug">{act.message}</span>
-                    <span className="font-mono-num text-[10.5px] font-semibold text-[var(--dd-muted)] shrink-0">
-                      {formatTime(act.created_at)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
         </aside>
       </div>
-
-      {/* Quick Order Inspector Drawer */}
-      <Modal
-        open={Boolean(quickOrder)}
-        onClose={() => setQuickOrder(null)}
-        title={quickOrder ? `Order ${quickOrder.order_number}` : ''}
-        subtitle={quickOrder ? `${quickOrder.customer_name} · ${quickOrder.garment_type}` : ''}
-      >
-        {quickOrder && (
-          <div className="p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <StatusBadge status={quickOrder.status} />
-              <span className="font-mono-num text-[12px] font-semibold text-[var(--dd-muted)]">
-                Due {quickOrder.delivery_date || '—'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 p-3 rounded-[12px] border-[1.5px] border-[var(--dd-border)] bg-[var(--dd-tint)] font-mono-num text-[12px]">
-              <div>
-                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Total</div>
-                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.total_amount)}</div>
-              </div>
-              <div>
-                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Advance</div>
-                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.advance_payment)}</div>
-              </div>
-              <div>
-                <div className="text-[10px] font-bold uppercase text-[var(--dd-muted)]">Balance</div>
-                <div className="font-bold mt-0.5">{formatCurrency(quickOrder.remaining_amount)}</div>
-              </div>
-            </div>
-
-            {Array.isArray(quickOrder.items) && quickOrder.items.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--dd-muted)]">
-                  Garment Items ({quickOrder.items.length})
-                </div>
-                <div className="dd-surface divide-y divide-[var(--dd-border-soft)]">
-                  {quickOrder.items.map((item, i) => (
-                    <div
-                      key={item.id || i}
-                      className="px-3 py-2 flex items-center justify-between text-[12px]"
-                    >
-                      <div>
-                        <span className="font-bold">{item.garment_type}</span>
-                        <span className="text-[var(--dd-muted)] ml-2 text-[11px]">
-                          {item.fabric_source}
-                        </span>
-                      </div>
-                      <span className="font-mono-num font-bold">
-                        {formatCurrency(item.item_price)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="pt-2 flex flex-wrap items-center gap-2">
-              {quickNextStatus && (
-                <LoadingButton
-                  type="button"
-                  loading={advancingId === quickOrder.id}
-                  onClick={() => handleAdvanceOrder(quickOrder)}
-                  className="dd-btn-primary h-8 px-3.5"
-                >
-                  <span>Advance to {quickNextStatus}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </LoadingButton>
-              )}
-              <Link
-                to={`/orders?selected=${quickOrder.id}`}
-                onClick={() => setQuickOrder(null)}
-                className="dd-btn-outline h-8 px-3.5 inline-flex items-center gap-1.5"
-              >
-                <span>Open in Orders</span>
-              </Link>
-            </div>
-          </div>
-        )}
-      </Modal>
     </div>
   )
 }

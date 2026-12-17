@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 
-export function Modal({ open, onClose, title, subtitle, children, width = 'w-[480px]' }) {
+export function Modal({ open, onClose, title, subtitle, children, width = 'max-w-[560px]' }) {
   useEffect(() => {
     if (!open) return
     const onKeyDown = (e) => {
@@ -16,7 +16,7 @@ export function Modal({ open, onClose, title, subtitle, children, width = 'w-[48
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -29,15 +29,15 @@ export function Modal({ open, onClose, title, subtitle, children, width = 'w-[48
             className="fixed inset-0 bg-black/55"
           />
           <motion.div
-            initial={{ x: 480 }}
-            animate={{ x: 0 }}
-            exit={{ x: 480 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`relative z-10 ${width} max-w-full h-screen flex flex-col border-l-[1.5px] border-[var(--dd-border-strong)] bg-[var(--dd-surface)] text-[var(--dd-ink)] overflow-y-auto`}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className={`relative z-10 w-full ${width} max-h-[90vh] flex flex-col rounded-[16px] border-[1.5px] border-[var(--dd-border-strong)] bg-[var(--dd-surface)] text-[var(--dd-ink)] shadow-[4px_4px_0px_#18181B] dark:shadow-[4px_4px_0px_#FAFAFA] overflow-hidden`}
           >
             <div className="flex items-start justify-between px-5 py-4 border-b-[1.5px] border-[var(--dd-border)] shrink-0">
               <div>
-                <h2 className="text-[15.5px] font-bold tracking-tight">{title}</h2>
+                <h2 className="text-[16px] font-extrabold tracking-tight">{title}</h2>
                 {subtitle && (
                   <p className="text-[12px] font-medium text-[var(--dd-muted)] mt-0.5">
                     {subtitle}
@@ -53,7 +53,7 @@ export function Modal({ open, onClose, title, subtitle, children, width = 'w-[48
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 flex flex-col justify-between">{children}</div>
+            <div className="flex-1 overflow-y-auto flex flex-col justify-between">{children}</div>
           </motion.div>
         </div>
       )}
